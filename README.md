@@ -39,11 +39,12 @@ https://github.com/owner/repo  落纸.ipa  # beta
 | 不写 | 最新**正式版**（自动跳过 draft / prerelease） |
 | `# beta`（或 `测试版` / `测试`） | 最新**预发布版**；没有预发布版则退回最新正式版 |
 | 贴了具体 IPA 链接 | 先去最新正式版找**同名**资产；最新版没有才退回你贴的那个 tag |
-| 行尾多写一个名字 | 当作软件显示名（不写则取 IPA 的 `CFBundleDisplayName`） |
+| 行尾写了词（如 `落纸.ipa` / `Reza`） | **只当资产文件名过滤关键词用，不当软件名**（名字一律取 IPA 里的 `CFBundleDisplayName`） |
 
 ### 一个项目多个 IPA
 
 - 行尾写 `关键字.ipa`（不区分大小写，子串匹配），例如 `…/repo  App-官方版.ipa`
+  —— 这个关键字只用于挑资产，**不会**作为软件显示名出现在源里；源里的名字来自 IPA 的 `Info.plist`
 - 或贴具体版本的具体 IPA 链接，例如 `…/repo/releases/download/v1.0/App-官方版.ipa`
 - 什么都不写且有多个 `.ipa` → 该条会被跳过，并在 `APPS.md` 和 Action 日志里提示现有文件名
 
@@ -78,7 +79,20 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 - 也支持 `icon.jpg` / `icon.jpeg` / `icon.webp`（优先级 `icon.png` 最高）
 - 想用外链图片而不放文件：在 Action 里设 `SOURCE_ICON` 环境变量（或本地 `SOURCE_ICON=... python3 scripts/build_source.py`）
 - 都没有时兜底用 GitHub 头像（`https://github.com/phyasiko.png`）
-- 注意这是**源**的图标（SideStore 源列表里那个），不是每个 App 的图标；App 图标用的是其上游仓库 owner 的 GitHub 头像
+- `source.json` 里会**同时**写 `iconURL`（SideStore / AltStore 读）和 `sourceIcon`
+  （LCSign / 轻松签系读的字段），所以两个客户端都能显示源图标
+- 注意这是**源**的图标（源列表里那个），不是每个 App 的图标
+
+## App 图标（每个软件自己的图标）
+
+每个 App 的 `iconURL` 不再用作者头像，而是**IPA 包里自带的 AppIcon**：
+
+- 构建时用 HTTP `Range` 只读 zip 中央目录，从主 `.app` 里取 `AppIcon60x60@2x.png` 这类小 PNG
+  （10–50 KB，不会下载整个 IPA），存到仓库 `icons/<bundleId>.png`，`iconURL` 指向它并带 `?v=<哈希>`
+- 少数项目把图标只编进 `Assets.car`（编译后的资源包，Python 解不了）→ 自动回退到作者头像
+- 解析结果和图标都缓存在 `meta-cache.json` + `icons/`：**只有该项目发了新 Release
+  （资产链接变了）才会再去读一次 IPA**；版本没变每天直接复用缓存，零 Range 请求
+- `icons/` 和 `meta-cache.json` 由 Action 自动提交，不用手动管
 
 ## 自动更新
 
@@ -88,13 +102,15 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 | 保存 `ipalinks.txt` 到 `main` | 立即重新生成 |
 | Actions 页面「Run workflow」 | 手动触发 |
 
-每次运行后会提交 `source.json`（SideStore 读的源）和 `APPS.md`（给人看的索引 + 本次抓取详情，
-含哪些条目被跳过、为什么）。`APPS.md` 里也有一键复制用的添加链接。
+每次运行后会提交 `source.json`（SideStore 读的源）、`APPS.md`（给人看的索引 + 本次抓取详情，
+含哪些条目被跳过、为什么）、`icons/`（App 图标）和 `meta-cache.json`（解析缓存）。
+`APPS.md` 里也有一键复制用的添加链接。
 
 ## 实现要点
 
 - 版本号 / Bundle ID / 权限说明**不是**从 Release 标题猜的：用 HTTP `Range` 只读拉 IPA 的首尾
-  几 KB，解析 zip 中央目录，只解出主 `Info.plist`，所以不用下载整个 IPA（几 MB 的包也只拉几十 KB）
+  几 KB，解析 zip 中央目录，只解出主 `Info.plist` + 一个 AppIcon PNG，所以不用下载整个 IPA
+  （几十 MB 的包也只拉几百 KB，且同一版本只读一次，之后走缓存）
 - 权限：从 `Info.plist` 的 `NS*UsageDescription` 映射成 SideStore 的 PermissionType（camera、photos…）
 - 生成的 `source.json` 是 SideStore 官方 `Source` 结构：`versions` 列表第一条即最新版本
 

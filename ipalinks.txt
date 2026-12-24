@@ -1,26 +1,29 @@
 # ============================================================
+# ============================================================
 # ipa-source 软件清单（ipalinks.txt）
-# 一行一个 GitHub 项目，每隔一行空一行写；软件名写在行尾（可选）
-# 生成结果：source.json（SideStore / AltStore 直接添加的源）+ APPS.md（人类索引）
+# 一行一个 GitHub 项目，每隔一行空一行写
+# 生成结果：source.json（SideStore / LCSign 直接添加的源）+ APPS.md（人类索引）
 # ============================================================
 #
 # 写法说明
 # ─────────────────────────────────────────────────────────────
-# 1) 一个项目只有一个 .ipa：直接写链接，不用写名字
+# 1) 一个项目只有一个 .ipa：直接写链接，不用写任何词
 #       https://github.com/owner/repo
 #
-# 2) 一个项目有多个 .ipa：行尾写「关键字.ipa」，只取文件名里含该关键字的那个
+# 2) 一个项目有多个 .ipa：行尾写一个过滤关键词（建议写成「关键字.ipa」），
+#    只取文件名里含该关键词的那个。关键词只用来挑文件，不会当软件名。
+#    软件名一律取 IPA 里的 CFBundleDisplayName。
 #       https://github.com/owner/repo  落纸.ipa
 #
 # 3) 直接贴某个确定版本的 IPA 资产链接（解法一）：
-#       会自动去查该项目「最新正式版」的同名 IPA 资产，填最新版进源
+#    会自动去查该项目「最新正式版」的同名 IPA 资产，填最新版进源
 #       https://github.com/owner/repo/releases/download/v1.2/app.ipa
 #
 # 4) 想跟「测试版 / 预发布版」：行尾加 # beta
 #       https://github.com/owner/repo  # beta
 #       https://github.com/owner/repo  落纸.ipa  # beta
 #
-# 5) 行尾 # 后面若不是 beta / 测试版，则当作注释忽略
+# 5) 行尾 # 后面若不是 beta / 测试版，则只认「关键字.ipa」，其余当注释忽略
 # 6) 空行、以 # 开头的行忽略；重复项目自动去重
 # 7) 默认只收「最新正式版」（自动跳过 draft 与 prerelease）
 #
@@ -29,6 +32,6 @@
 
 https://github.com/copymuse/iReloc
 
-https://github.com/RegramDev/Regram-ios  Reza
+https://github.com/RegramDev/Regram-ios  Reza.ipa
 
 https://github.com/Kianuni/Erosion-CN

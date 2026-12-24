@@ -7,10 +7,12 @@ ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生
 约定：
   - 方案 A 纯索引：不下载/不转存 IPA 到本仓库，downloadURL 直接指原项目 Release 资产链接
   - 每个项目只出一张卡片，只放最新正式版（或行尾 # beta 时放最新预发布版）
-  - 一个项目多个 IPA 时，行尾 "关键字.ipa" 指定资产；直接贴具体版本 IPA 链接时
-    自动去原项目取最新版里同名资产（最新版没有才退回该 tag）
+  - 一个项目多个 IPA 时，行尾写的词只当「资产文件名过滤关键词」用，不当软件显示名；
+    软件名一律取 IPA 里的 CFBundleDisplayName / CFBundleName。
+    直接贴具体版本 IPA 链接时自动去原项目取最新版里同名资产（最新版没有才退回该 tag）
   - 版本/包名/权限不靠 Release 标题猜：用 HTTP Range 只读拉 IPA 的头和尾，
-    解析 zip 中央目录，只取 Info.plist
+    解析 zip 中央目录，只取 Info.plist；图标也是同一个 zip 目录里的小 PNG
+  - meta-cache.json + icons/：同一资产 URL 解析过就缓存，之后再跑不再碰 IPA
   - 单条出错只跳过该条写原因，不影响其它条目
 
 可选环境变量：
@@ -21,6 +23,7 @@ ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生
   SOURCE_ICON               源图标 URL（不设时自动用仓库 icon.png，再否则 GitHub 头像）
   SOURCE_REPO               仓库 owner/name（默认 phyasiko/ipa-source）
   APPS_FILE / SOURCE_FILE / INDEX_FILE  文件路径（测试用）
+  ICON_DIR / META_CACHE     图标目录 / 解析缓存路径（默认 icons / meta-cache.json）
   DRY_RUN=1                 不写文件，只打印
 """
 from __future__ import annotations
@@ -76,6 +79,12 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 APPS_FILE = os.environ.get("APPS_FILE", "ipalinks.txt")
 OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
 OUT_MD = os.environ.get("INDEX_FILE", "APPS.md")
+ICON_DIR = os.environ.get("ICON_DIR", "icons")          # app 图标存放目录（仓库内）
+ICON_URL_DIR = "icons"                                  # source.json 里图标 URL 的路径段
+META_CACHE_FILE = os.environ.get("META_CACHE", "meta-cache.json")
+META_CACHE: dict = {}       # downloadURL -> 解析结果（避免每天重复读 IPA）
+PREV_CACHE: dict = {}       # 上次落盘的缓存（用于清理旧图标）
+SEEN_URLS: set = set()
 
 UA = "ipa-source-builder/1.0"
 RANGE_TAIL = 131072          # 尾部读取上限 128KB（EOCD + 中央目录）
@@ -117,10 +126,9 @@ class Entry:
     raw: str
     owner: str = ""
     repo: str = ""
-    asset_keyword: str = ""   # 行尾「关键字.ipa」或从具体 IPA 链接前缀取出的匹配串
+    asset_keyword: str = ""   # 多 IPA 时的文件名过滤关键词（不是显示名）
     tag_from_link: str = ""   # 链接里的 releases/download/<tag>/ 或 releases/tag/<tag>
     beta: bool = False
-    name_hint: str = ""
     error: str = ""           # 行级错误（无法解析/重复）
 
 
@@ -147,7 +155,7 @@ def parse_apps(text: str) -> list[Entry]:
             tail = m2.group(3).strip()
         repo = repo[:-4] if repo.endswith(".git") else repo
 
-        tag_from_link, keyword, beta, name_hint = "", "", False, ""
+        tag_from_link, keyword, beta = "", "", False
 
         pd = re.search(r"/releases/download/([^/]+)/(.+)$", path)
         pt = re.search(r"/releases/tag/([^/]+)$", path)
@@ -159,23 +167,24 @@ def parse_apps(text: str) -> list[Entry]:
         elif pt:
             tag_from_link = urllib.parse.unquote(pt.group(1))
 
-        # 行尾：# 后是注释（beta 标记 / 关键字.ipa / 名字）；不带 # 的反而是「关键字.ipa」或名字
+        # 行尾：不带 # 的 token 一律当「过滤关键词」（有没有 .ipa 后缀都行），
+        # 只用于在多个 .ipa 里挑资产，绝不当软件显示名（名字取 IPA 里的 CFBundleDisplayName）。
+        # # 后面的只认 beta 标记和「关键字.ipa」，其余当注释。
         head, hash_part = (tail.split("#", 1) + [""])[:2] if "#" in tail else (tail, "")
         for tok in re.split(r"[\s,;]+", head.strip()):
             if not tok:
                 continue
             if tok.lower() in BETA_FLAGS:
                 beta = True
-            elif tok.lower().endswith(".ipa"):
-                keyword = tok[:-4]
-            elif not name_hint:
-                name_hint = tok
+            elif not keyword:
+                keyword = tok[:-4] if tok.lower().endswith(".ipa") else tok
         for tok in re.split(r"[\s,;]+", hash_part.strip()):
-            if tok not in ("",):
-                if tok.lower() in BETA_FLAGS:
-                    beta = True
-                elif not keyword and tok.lower().endswith(".ipa"):
-                    keyword = tok[:-4]
+            if not tok:
+                continue
+            if tok.lower() in BETA_FLAGS:
+                beta = True
+            elif not keyword and tok.lower().endswith(".ipa"):
+                keyword = tok[:-4]
 
         key = (owner.lower(), repo.lower())
         if key in seen:
@@ -183,7 +192,7 @@ def parse_apps(text: str) -> list[Entry]:
             continue
         seen.add(key)
         entries.append(Entry(lineno, raw, owner, repo, asset_keyword=keyword,
-                             tag_from_link=tag_from_link, beta=beta, name_hint=name_hint))
+                             tag_from_link=tag_from_link, beta=beta))
     return entries
 
 
@@ -392,7 +401,7 @@ class RemoteZip:
             raise FetchError("文件过大")
         return out
 
-    def main_info_plist(self) -> dict:
+    def main_plist_entry(self) -> dict:
         cands = []
         for e in self.entries:
             low = e["name"].lower()
@@ -403,15 +412,85 @@ class RemoteZip:
         if not cands:
             raise FetchError("IPA 内未找到主 Info.plist")
         cands.sort(key=lambda e: e["name"].count("/"))
-        raw = self.read_file(cands[0])
+        return cands[0]
+
+    def main_info_plist(self) -> dict:
+        raw = self.read_file(self.main_plist_entry())
         info = plistlib.loads(raw)
         if not isinstance(info, dict):
             raise FetchError("Info.plist 解析失败")
         return info
 
+    def app_icon(self, info: dict, app_dir: str) -> Optional[bytes]:
+        """在主 .app 目录里找图标 PNG（AppIcon*.png）。
+
+        iOS 图标一般直接以 AppIcon60x60@2x.png 放在包里；少数项目只编进 Assets.car
+        （Python 解析不了那种编译格式），这里找不到就返回 None，调用方回退到作者头像。
+        """
+        names: list = []
+        icons = info.get("CFBundleIcons")
+        if isinstance(icons, dict):
+            prim = icons.get("CFBundlePrimaryIcon")
+            if isinstance(prim, dict):
+                names += [str(x) for x in (prim.get("CFBundleIconFiles") or [])]
+                if prim.get("CFBundleIconName"):
+                    names.append(str(prim["CFBundleIconName"]))
+        for x in (info.get("CFBundleIconFiles") or []):
+            names.append(str(x))
+        if info.get("CFBundleIconFile"):
+            names.append(str(info["CFBundleIconFile"]))
+        stems = set()
+        for n in names:
+            n = n.strip()
+            if n.lower().endswith(".png"):
+                n = n[:-4]
+            if n:
+                stems.add(n.lower())
+        cands = []
+        for e in self.entries:
+            nm = e["name"]
+            if not nm.startswith(app_dir):
+                continue
+            rel = nm[len(app_dir):]
+            if "/" in rel or not rel.lower().endswith(".png"):
+                continue
+            stem = rel[:-4].lower()
+            if not (stem in stems or stem.startswith("appicon")):
+                continue
+            if not e.get("usize") or e["usize"] > MAX_PLIST_BYTES:
+                continue
+            cands.append((self._icon_score(rel), e))
+        if not cands:
+            return None
+        cands.sort(key=lambda t: t[0], reverse=True)
+        try:
+            return self.read_file(cands[0][1])
+        except Exception:
+            return None
+
+    @staticmethod
+    def _icon_score(name: str) -> int:
+        base = 1
+        m = re.search(r"(\d+)x(\d+)", name)
+        if m:
+            base = int(m.group(1))
+        s = 1
+        m2 = re.search(r"@(\d)x", name)
+        if m2:
+            s = int(m2.group(1))
+        return base * s
+
 
 def parse_ipa_metadata(url: str) -> dict:
-    info = RemoteZip(url).main_info_plist()
+    rz = RemoteZip(url)
+    plist_entry = rz.main_plist_entry()
+    info = rz.main_info_plist()
+    app_dir = plist_entry["name"].rsplit("/", 1)[0] + "/"
+    icon_png = None
+    try:
+        icon_png = rz.app_icon(info, app_dir)
+    except Exception:
+        icon_png = None
     return {
         "bundle_id": str(info.get("CFBundleIdentifier") or ""),
         "version": str(info.get("CFBundleShortVersionString") or ""),
@@ -421,6 +500,7 @@ def parse_ipa_metadata(url: str) -> dict:
         "permissions": extract_permissions(info),
         "usage_descriptions": {k: str(v) for k, v in info.items()
                                if isinstance(k, str) and k.startswith("NS") and k.endswith("UsageDescription")},
+        "icon_png": icon_png,
     }
 
 
@@ -506,6 +586,8 @@ class Info:
     date: str = ""
     beta: bool = False
     app: Optional[dict] = None
+    icon_bytes: Optional[bytes] = None
+    icon_name: str = ""
 
 
 def _iso(rel: dict) -> str:
@@ -521,6 +603,60 @@ def _repo_desc(owner: str, repo: str) -> str:
         return str(_jget(f"{GITHUB_API}/repos/{owner}/{repo}").get("description") or "")
     except Exception:
         return ""
+
+
+def _icon_filename(bundle_id: str) -> str:
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", bundle_id or "app")
+    return f"{safe or 'app'}.png"
+
+
+def _load_cache() -> None:
+    global PREV_CACHE
+    try:
+        with open(META_CACHE_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            PREV_CACHE = d
+            if isinstance(d.get("assets"), dict):
+                META_CACHE.update({k: v for k, v in d["assets"].items() if isinstance(v, dict)})
+    except Exception:
+        PREV_CACHE = {}
+
+
+def _meta_for_asset(url: str) -> tuple:
+    """返回 (meta, icon_bytes, error)。
+
+    meta-cache 命中且图标文件还在 → 直接复用，不碰 IPA（Range 请求为 0）；
+    只有该项目发了新 Release（资产 URL 变了）才会真的去读 IPA。
+    """
+    ent = META_CACHE.get(url)
+    if isinstance(ent, dict) and ent.get("bundle_id") and ent.get("version"):
+        icon_name = ent.get("icon") or ""
+        icon_bytes = None
+        ok = True
+        if icon_name:
+            try:
+                with open(os.path.join(ICON_DIR, icon_name), "rb") as f:
+                    icon_bytes = f.read()
+            except Exception:
+                ok = False   # 图标文件丢了 → 重新解析
+        if ok:
+            meta = {k: ent.get(k) for k in ("bundle_id", "version", "build", "name", "min_os")}
+            meta["permissions"] = ent.get("permissions") or []
+            SEEN_URLS.add(url)
+            return meta, icon_bytes, ""
+    try:
+        meta = parse_ipa_metadata(url)
+    except Exception as e:
+        return None, None, str(e)
+    icon_bytes = meta.pop("icon_png", None)
+    saved = {k: meta.get(k) for k in ("bundle_id", "version", "build", "name", "min_os")}
+    saved["permissions"] = meta.get("permissions") or []
+    if icon_bytes:
+        saved["icon"] = _icon_filename(meta.get("bundle_id") or "")
+    META_CACHE[url] = saved
+    SEEN_URLS.add(url)
+    return meta, icon_bytes, ""
 
 
 def resolve(entry: Entry) -> Info:
@@ -570,18 +706,16 @@ def resolve(entry: Entry) -> Info:
     if not url:
         inf.reason = "资产没有下载链接"
         return inf
-    try:
-        meta = parse_ipa_metadata(url)
-    except Exception as e:
-        inf.reason = f"解析 IPA 识别信息失败：{e}"
+    meta, icon_bytes, merr = _meta_for_asset(url)
+    if meta is None:
+        inf.reason = f"解析 IPA 识别信息失败：{merr}"
         return inf
     if not meta["bundle_id"] or not meta["version"]:
         inf.reason = "IPA 的 Info.plist 缺 bundleIdentifier 或版本号"
         return inf
 
-    name = entry.name_hint or meta["name"] or entry.repo
-    if name.lower().endswith(".ipa"):
-        name = meta["name"] or entry.repo
+    # 软件名只取 IPA 里的 CFBundleDisplayName（行尾的词只是过滤关键词，不当名字）
+    name = meta["name"] or entry.repo
     desc_repo = _repo_desc(entry.owner, entry.repo)
     blurb = f"{name}（{entry.owner}/{entry.repo}）"
     if desc_repo:
@@ -599,13 +733,20 @@ def resolve(entry: Entry) -> Info:
     }
     if meta["min_os"]:
         ver_obj["minOSVersion"] = meta["min_os"]
+    icon_name = _icon_filename(meta["bundle_id"]) if icon_bytes else ""
+    if icon_bytes:
+        ih = hashlib.sha256(icon_bytes).hexdigest()[:8]
+        icon_url = (f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/"
+                    f"{ICON_URL_DIR}/{icon_name}?v={ih}")
+    else:
+        icon_url = f"https://github.com/{entry.owner}.png?size=256"
     app = {
         "name": name,
         "bundleIdentifier": meta["bundle_id"],
         "developerName": entry.owner,
         "subtitle": (desc_repo or meta["name"] or name)[:80],
         "localizedDescription": blurb,
-        "iconURL": f"https://github.com/{entry.owner}.png?size=256",
+        "iconURL": icon_url,
         "tintColor": "#3580F0",
         "versions": [ver_obj],
         # 兼容旧字段
@@ -625,6 +766,7 @@ def resolve(entry: Entry) -> Info:
     inf.asset = asset.get("name", "")
     inf.min_os, inf.size, inf.date = meta["min_os"], ver_obj["size"], date
     inf.app = app
+    inf.icon_bytes, inf.icon_name = icon_bytes, icon_name
     return inf
 
 
@@ -662,6 +804,10 @@ def render(infos: list[Info]) -> tuple[str, str]:
         "subtitle": SOURCE_SUBTITLE,
         "description": f"{SOURCE_SUBTITLE}；由 ipalinks.txt 每日自动生成（GitHub Actions）",
         "iconURL": SOURCE_ICON,
+        # LCSign / 轻松签 系的源结构里，源图标字段叫 sourceIcon（不是 iconURL）；
+        # 两个都写上，SideStore / AltStore 读 iconURL，LCSign 读 sourceIcon
+        "sourceIcon": SOURCE_ICON,
+        "tintColor": "#3580F0",
         "website": f"https://github.com/{SOURCE_REPO}",
         "version": "1.0",
         "apps": apps,
@@ -691,14 +837,41 @@ def render(infos: list[Info]) -> tuple[str, str]:
             L.append(f"- ⚠️ 第 {i.line} 行跳过：{i.reason}")
     L += ["", "## 维护说明", "",
           "- 编辑 `ipalinks.txt`：一行一个 GitHub 链接（空行、`#` 注释行忽略）",
-          "- 同一项目多个 IPA：行尾写 `关键字.ipa` 指定；只贴某个版本的具体 IPA 链接时，自动取项目最新版里的同名 IPA",
+          "- 同一项目多个 IPA：行尾写 `关键字.ipa` 只用于过滤资产（不当软件名，名字取 IPA 里的 CFBundleDisplayName）；只贴某个版本的具体 IPA 链接时，自动取项目最新版里的同名 IPA",
           "- 想跟预发布/测试版：行尾加 `# beta`",
           "- 保存后自动触发 Action；每天北京时间 06:00 也会自动刷新",
           "- 每个项目只出一张卡片、只收最新版本（方案 A：不转存 IPA，链接直达原项目 Release）", ""]
     return json_text, "\n".join(L)
 
 
+def _write_icons(infos: list) -> set:
+    os.makedirs(ICON_DIR, exist_ok=True)
+    wanted = set()
+    for i in infos:
+        if not i.icon_bytes or not i.icon_name:
+            continue
+        wanted.add(i.icon_name)
+        p = os.path.join(ICON_DIR, i.icon_name)
+        try:
+            with open(p, "rb") as f:
+                old = f.read()
+        except Exception:
+            old = None
+        if old != i.icon_bytes:
+            with open(p, "wb") as f:
+                f.write(i.icon_bytes)
+    # 只清理「上次本脚本写过的、这次不再需要」的图标，不碰别的文件
+    prev = set(PREV_CACHE.get("icons") or []) if isinstance(PREV_CACHE, dict) else set()
+    for name in sorted(prev - wanted):
+        try:
+            os.remove(os.path.join(ICON_DIR, name))
+        except OSError:
+            pass
+    return wanted
+
+
 def main() -> int:
+    _load_cache()
     with open(APPS_FILE, encoding="utf-8") as f:
         entries = parse_apps(f.read())
     print(f"ipalinks.txt 解析出 {len(entries)} 条")
@@ -718,9 +891,21 @@ def main() -> int:
         f.write(json_text)
     with open(OUT_MD, "w", encoding="utf-8") as f:
         f.write(md_text)
+    wanted_icons = _write_icons(infos)
+    cache = {"assets": {u: META_CACHE[u] for u in META_CACHE if u in SEEN_URLS},
+             "icons": sorted(wanted_icons)}
+    cache_text = json.dumps(cache, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    try:
+        with open(META_CACHE_FILE, encoding="utf-8") as f:
+            old_cache = f.read()
+    except Exception:
+        old_cache = ""
+    if old_cache != cache_text:
+        with open(META_CACHE_FILE, "w", encoding="utf-8") as f:
+            f.write(cache_text)
     # 校验生成物可解析
     json.loads(json_text)
-    print(f"已写出 {OUT_JSON} / {OUT_MD}")
+    print(f"已写出 {OUT_JSON} / {OUT_MD} / {ICON_DIR}（{len(wanted_icons)} 个图标）/ {META_CACHE_FILE}")
     return 0
 
 

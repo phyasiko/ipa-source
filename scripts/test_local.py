@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "build_source.py")
 
 # ---------- 造假 IPA ----------
-def make_ipa(bundle_id, name, version, min_os="17.0", extra=None, with_ext=False, corrupt=False):
+def make_ipa(bundle_id, name, version, min_os="17.0", extra=None, with_ext=False, corrupt=False, with_icon=True):
     info = {
         "CFBundleIdentifier": bundle_id,
         "CFBundleDisplayName": name,
@@ -34,7 +34,8 @@ def make_ipa(bundle_id, name, version, min_os="17.0", extra=None, with_ext=False
         # 先放大 filler，模拟真实 IPA 体积（让中央目录不与文件头重叠）
         if not corrupt:
             z.writestr("Payload/" + name + ".app/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_XML))
-            z.writestr("Payload/" + name + ".app/AppIcon60x60@2x.png", b"\x89PNG\r\n\x1a\n" + os.urandom(200_000))
+            if with_icon:
+                z.writestr("Payload/" + name + ".app/AppIcon60x60@2x.png", b"\x89PNG\r\n\x1a\n" + os.urandom(200_000))
             if with_ext:
                 z.writestr("Payload/" + name + ".app/PlugIns/Ext.appex/Info.plist", plistlib.dumps({"CFBundleIdentifier": "ext.id"}))
                 z.writestr("Payload/" + name + ".app/Watch/W.app/Info.plist", plistlib.dumps({"CFBundleIdentifier": "watch.id"}))
@@ -177,7 +178,7 @@ IPA_DATA = {
     ("demo/tag-fallback", "v1.0", "OldName.ipa"): make_ipa("com.demo.fallback", "Fallback旧", "1.0.0"),
 }
 # 加一个大 IPA（5MB）验证 range
-BIG_IPA = make_ipa("com.demo.diff", "丁凤", "1.0.0", extra={"NSLocationWhenInUseUsageDescription": "定位"})
+BIG_IPA = make_ipa("com.demo.diff", "丁凤", "1.0.0", extra={"NSLocationWhenInUseUsageDescription": "定位"}, with_icon=False)
 # 把它补进映射（覆盖小的）
 IPA_DATA[("demo/diff-ok", "v1.0", "diff-ok.ipa")] = BIG_IPA
 
@@ -196,6 +197,8 @@ for (repo, tag, name), data in IPA_DATA.items():
 
 # ---------- HTTP Handler ----------
 class Handler(BaseHTTPRequestHandler):
+    file_hits = 0
+
     def log_message(self, *a):
         pass
 
@@ -255,6 +258,7 @@ class Handler(BaseHTTPRequestHandler):
                 key_path = m.group(1) + "/" + m.group(2) + "/" + unquote(m.group(3))
             if key_path not in BLOB_INDEX:
                 return self._json({"message": "Not Found"}, 404)
+            Handler.file_hits += 1
             data, _ = BLOB_INDEX[key_path]
             return self._serve_range(data)
         return self._json({"message": "Not Found"}, 404)
@@ -267,6 +271,7 @@ class Handler(BaseHTTPRequestHandler):
             key = unquote(m.group(1))
             if key not in BLOB_INDEX:
                 self.send_response(404); self.end_headers(); return
+            Handler.file_hits += 1
             data, _ = BLOB_INDEX[key]
             self.send_response(200)
             self.send_header("Content-Length", str(len(data)))
@@ -380,9 +385,22 @@ demo/diff-ok  diff-ok.ipa
     assert apps["com.demo.single"]["versions"][0]["minOSVersion"] == "17.0"
     assert "camera" in [p["type"] for p in apps["com.demo.single"]["permissions"]]
     assert "photos" in [p["type"] for p in apps["com.demo.multi.official"]["permissions"]]
-    # 源图标：仓库根目录有 icon.png → 自动用 raw 链接
+    # 源图标：仓库根目录有 icon.png → 自动用 raw 链接；并带 sourceIcon（LCSign 读这个）
     assert "/main/icon.png?v=" in src["iconURL"], src["iconURL"]
     assert src["iconURL"].startswith("https://raw.githubusercontent.com/")
+    assert src["sourceIcon"] == src["iconURL"], "LCSign 源图标字段 sourceIcon 必须与 iconURL 一致"
+    # 软件名只认 IPA 里的 CFBundleDisplayName（行尾的关键词不当名字）
+    assert apps["com.demo.multi.official"]["name"] == "多包-官方", apps["com.demo.multi.official"]["name"]
+    assert apps["com.demo.diff"]["name"] == "丁凤", apps["com.demo.diff"]["name"]
+    assert apps["com.demo.single"]["name"] == "Single应用"
+    # app 图标：包里拿到的 PNG 写进 icons/<bundleId>.png，URL 带内容哈希
+    import hashlib as _hl, zipfile as _zf
+    _z = _zf.ZipFile(io.BytesIO(IPA_DATA[("demo/single", "v2.0", "single.ipa")]))
+    _png = _z.read("Payload/Single应用.app/AppIcon60x60@2x.png")
+    _exp = "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.demo.single.png?v=" + _hl.sha256(_png).hexdigest()[:8]
+    assert apps["com.demo.single"]["iconURL"] == _exp, apps["com.demo.single"]["iconURL"]
+    # 没有 AppIcon PNG 的（模拟只有 Assets.car）→ 回退作者头像
+    assert apps["com.demo.diff"]["iconURL"] == "https://github.com/demo.png?size=256", apps["com.demo.diff"]["iconURL"]
     # 跳过的 4 条都写了原因
     for reason in ("该 Release 没有 .ipa 资产", "重复条目，已跳过",
                    "有 2 个 .ipa", "bundleIdentifier 重复"):
@@ -398,7 +416,42 @@ demo/diff-ok  diff-ok.ipa
     bs.TOKEN = ""
     assert bs._auth_headers("https://api.github.com/repos/a/b") == {}
 
-    print("\n✅ 全部断言通过：8 个 app、版本/权限/通道/源图标/跳过原因/认证头范围均符合预期")
+    # ---------- 第二阶段：真实落盘（非 DRY_RUN），验证 icons/ + meta-cache.json + 缓存命中 ----------
+    import shutil
+    outdir = "/tmp/ipa_test_out"
+    shutil.rmtree(outdir, ignore_errors=True)
+    os.makedirs(outdir)
+    env2 = dict(env)
+    env2.pop("DRY_RUN", None)
+    env2.update(SOURCE_FILE=os.path.join(outdir, "source.json"),
+                INDEX_FILE=os.path.join(outdir, "APPS.md"),
+                ICON_DIR=os.path.join(outdir, "icons"),
+                META_CACHE=os.path.join(outdir, "meta-cache.json"))
+    Handler.file_hits = 0
+    r2 = subprocess.run([sys.executable, SCRIPT], env=env2, capture_output=True, text=True)
+    assert r2.returncode == 0, r2.stderr[-1500:]
+    src2 = json.load(open(os.path.join(outdir, "source.json"), encoding="utf-8"))
+    assert src2["apps"] == src["apps"], "两次生成 apps 不一致"
+    icons = sorted(os.listdir(os.path.join(outdir, "icons")))
+    assert "com.demo.single.png" in icons, icons
+    assert len(icons) == 7, icons                   # 8 个 app，其中 diff 没 PNG 图标
+    for bid in ("com.demo.multi.official", "com.demo.beta", "com.demo.oldlink"):
+        assert f"{bid}.png" in icons, (bid, icons)
+    assert os.path.exists(os.path.join(outdir, "meta-cache.json"))
+    cache = json.load(open(os.path.join(outdir, "meta-cache.json"), encoding="utf-8"))
+    assert cache.get("assets") and cache.get("icons"), "缓存结构不对"
+    assert Handler.file_hits > 0, "第一次真实跑应该访问过 IPA 文件"
+
+    # 第三次：同一份缓存再跑一遍 → 不应再对 /files/ 发任何请求（不碰 IPA）
+    Handler.file_hits = 0
+    r3 = subprocess.run([sys.executable, SCRIPT], env=env2, capture_output=True, text=True)
+    assert r3.returncode == 0, r3.stderr[-1500:]
+    assert Handler.file_hits == 0, f"缓存没生效，仍然访问了 IPA 文件 {Handler.file_hits} 次"
+    src3 = json.load(open(os.path.join(outdir, "source.json"), encoding="utf-8"))
+    assert src3["apps"] == src["apps"], "缓存复用后 apps 变了"
+
+    print("\n✅ 全部断言通过：8 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中均符合预期")
+    shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 
 if __name__ == "__main__":
