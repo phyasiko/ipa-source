@@ -1,6 +1,6 @@
 # 放纸源 · 应用索引
 
-生成时间：2026-12-24 15:15 UTC　｜　收录 **1** 个应用，跳过 1 条
+生成时间：2026-12-24 15:15 UTC　｜　收录 **0** 个应用，跳过 1 条
 
 SideStore → Sources → + 添加：
 
@@ -10,12 +10,10 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
 
 | 行 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 |
 |----|------|-----------|------|---------|------|------|
-| 34 | **UTM** | `com.utmapp.UTM` | 5.0.9 | 15.0 | 143.75 MB | 正式 |
 
 ## 本次抓取详情
 
 - ⚠️ 第 31 行跳过：项目没有 GitHub Release
-- ✅ 第 34 行 **UTM** · com.utmapp.UTM · 5.0.9（tag `v5.0.9-2` · 资产 `UTM.ipa`）
 
 ## 维护说明
 
