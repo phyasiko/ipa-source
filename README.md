@@ -39,7 +39,6 @@ https://github.com/owner/repo  落纸.ipa  # beta
 | 不写 | 最新**正式版**（自动跳过 draft / prerelease） |
 | `# beta`（或 `测试版` / `测试`） | 最新**预发布版**；没有预发布版则退回最新正式版 |
 | 贴了具体 IPA 链接 | 先去最新正式版找**同名**资产；最新版没有才退回你贴的那个 tag |
-| 行尾写了词（如 `落纸.ipa` / `Reza`） | **只当资产文件名过滤关键词用，不当软件名**（名字一律取 IPA 里的 `CFBundleDisplayName`） |
 
 ### 一个项目多个 IPA
 
