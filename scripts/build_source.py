@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ipa-source 生成器：读取 apps.txt（一行一个 GitHub 链接），生成：
+ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生成：
   - source.json  SideStore / AltStore 可直接添加的软件源（AltSource v2）
   - APPS.md      人类可读的索引与本次抓取状态（含跳过原因）
 
@@ -18,7 +18,7 @@ ipa-source 生成器：读取 apps.txt（一行一个 GitHub 链接），生成�
   SOURCE_NAME               源名称（默认「放纸源」）
   SOURCE_ID                 源标识（默认 com.phyasiko.ipa-source）
   SOURCE_SUBTITLE           源副标题
-  SOURCE_ICON               源图标 URL
+  SOURCE_ICON               源图标 URL（不设时自动用仓库 icon.png，再否则 GitHub 头像）
   SOURCE_REPO               仓库 owner/name（默认 phyasiko/ipa-source）
   APPS_FILE / SOURCE_FILE / INDEX_FILE  文件路径（测试用）
   DRY_RUN=1                 不写文件，只打印
@@ -48,10 +48,28 @@ SOURCE_NAME = os.environ.get("SOURCE_NAME", "放纸源")
 SOURCE_ID = os.environ.get("SOURCE_ID", "com.phyasiko.ipa-source")
 SOURCE_SUBTITLE = os.environ.get("SOURCE_SUBTITLE", "个人的 IPA 软件源（AltStore / SideStore）")
 SOURCE_REPO = os.environ.get("SOURCE_REPO", "phyasiko/ipa-source")
-SOURCE_ICON = os.environ.get("SOURCE_ICON", f"https://github.com/{SOURCE_REPO.split('/')[0]}.png?size=256")
+ICON_NAMES = ("icon.png", "icon.jpg", "icon.jpeg", "icon.webp")
+
+
+def _detect_icon_url() -> str:
+    """软件源图标（SideStore 源列表里显示的源图标，不是 app 图标）。
+
+    优先级：SOURCE_ICON 环境变量 > 仓库根目录的 icon.png（换成你自己图即生效）
+             > GitHub 头像兜底。
+    """
+    env = (os.environ.get("SOURCE_ICON") or "").strip()
+    if env:
+        return env
+    for name in ICON_NAMES:
+        if os.path.exists(name):
+            return f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{name}"
+    return f"https://github.com/{SOURCE_REPO.split('/')[0]}.png?size=256"
+
+
+SOURCE_ICON = _detect_icon_url()
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
-APPS_FILE = os.environ.get("APPS_FILE", "apps.txt")
+APPS_FILE = os.environ.get("APPS_FILE", "ipalinks.txt")
 OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
 OUT_MD = os.environ.get("INDEX_FILE", "APPS.md")
 
@@ -87,7 +105,7 @@ class FetchError(Exception):
 
 
 # ─────────────────────────────────────────────────────────────
-# 输入：apps.txt 解析
+# 输入：ipalinks.txt 解析
 # ─────────────────────────────────────────────────────────────
 @dataclass
 class Entry:
@@ -631,7 +649,7 @@ def render(infos: list[Info]) -> tuple[str, str]:
         "name": SOURCE_NAME,
         "identifier": SOURCE_ID,
         "subtitle": SOURCE_SUBTITLE,
-        "description": f"{SOURCE_SUBTITLE}；由 apps.txt 每日自动生成（GitHub Actions）",
+        "description": f"{SOURCE_SUBTITLE}；由 ipalinks.txt 每日自动生成（GitHub Actions）",
         "iconURL": SOURCE_ICON,
         "website": f"https://github.com/{SOURCE_REPO}",
         "version": "1.0",
@@ -661,7 +679,7 @@ def render(infos: list[Info]) -> tuple[str, str]:
         else:
             L.append(f"- ⚠️ 第 {i.line} 行跳过：{i.reason}")
     L += ["", "## 维护说明", "",
-          "- 编辑 `apps.txt`：一行一个 GitHub 链接（空行、`#` 注释行忽略）",
+          "- 编辑 `ipalinks.txt`：一行一个 GitHub 链接（空行、`#` 注释行忽略）",
           "- 同一项目多个 IPA：行尾写 `关键字.ipa` 指定；只贴某个版本的具体 IPA 链接时，自动取项目最新版里的同名 IPA",
           "- 想跟预发布/测试版：行尾加 `# beta`",
           "- 保存后自动触发 Action；每天北京时间 06:00 也会自动刷新",
@@ -672,7 +690,7 @@ def render(infos: list[Info]) -> tuple[str, str]:
 def main() -> int:
     with open(APPS_FILE, encoding="utf-8") as f:
         entries = parse_apps(f.read())
-    print(f"apps.txt 解析出 {len(entries)} 条")
+    print(f"ipalinks.txt 解析出 {len(entries)} 条")
     infos = build(entries)
     json_text, md_text = render(infos)
     ok = sum(1 for i in infos if i.status == "ok")

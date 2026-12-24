@@ -11,7 +11,9 @@ SideStore → Sources → ＋ → 填：
 https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
 ```
 
-## 怎么维护：只改 `apps.txt`
+添加后源列表里显示的**源图标**由仓库根目录的 `icon.png` 决定（见下）。
+
+## 怎么维护：只改 `ipalinks.txt`
 
 一行一个 GitHub 链接，**隔一行空一行**。空行与 `#` 开头的行忽略。
 
@@ -52,12 +54,30 @@ https://github.com/owner/repo  落纸.ipa  # beta
 - 单条出错只跳过这一条并写原因，不影响别的条目
 - 链接也可以写简写 `owner/repo`
 
+## 自定义源图标
+
+源列表里的**源图标** = 仓库根目录的 `icon.png`（256×256，方形/圆角都行）。
+`source.json` 的 `iconURL` 会自动变成：
+
+```
+https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png
+```
+
+换图标：在 GitHub 网页上点开 `icon.png` → 右上角铅笔/上传按钮 → 直接上传你的图片替换掉即可。
+（换完不用等 Action 重建 `source.json`，SideStore 是直接去取 `iconURL` 这张图的；若还显示旧图，
+多半是缓存，清掉 SideStore 的源缓存或过几分钟再刷新。）
+
+- 也支持 `icon.jpg` / `icon.jpeg` / `icon.webp`（优先级 `icon.png` 最高）
+- 想用外链图片而不放文件：在 Action 里设 `SOURCE_ICON` 环境变量（或本地 `SOURCE_ICON=... python3 scripts/build_source.py`）
+- 都没有时兜底用 GitHub 头像（`https://github.com/phyasiko.png`）
+- 注意这是**源**的图标（SideStore 源列表里那个），不是每个 App 的图标；App 图标用的是其上游仓库 owner 的 GitHub 头像
+
 ## 自动更新
 
 | 触发 | 说明 |
 |---|---|
 | 每天 06:00（北京时间） | 定时刷新所有项目的最新版本 |
-| 保存 `apps.txt` 到 `main` | 立即重新生成 |
+| 保存 `ipalinks.txt` 到 `main` | 立即重新生成 |
 | Actions 页面「Run workflow」 | 手动触发 |
 
 每次运行后会提交 `source.json`（SideStore 读的源）和 `APPS.md`（给人看的索引 + 本次抓取详情，

@@ -4,12 +4,13 @@ on:
   # 每天北京时间 06:00 自动刷新（UTC 22:00）
   schedule:
     - cron: "0 22 * * *"
-  # 改完 apps.txt 保存即触发
+  # 改完 ipalinks.txt 保存即触发
   push:
     branches: [main]
     paths:
-      - "apps.txt"
+      - "ipalinks.txt"
       - "scripts/build_source.py"
+      - "icon.png"
       - ".github/workflows/source.yml"
   # 网页上手动点「Run workflow」
   workflow_dispatch:
@@ -39,6 +40,8 @@ jobs:
           # 用仓库自带的 GITHUB_TOKEN：同仓库内 API 限额 1000 次/小时，足够
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # 以下为可选覆盖项（不设则用脚本默认值）
+          # 源图标：不设时自动用仓库根目录的 icon.png；想用外链就取消注释下边这行
+          # SOURCE_ICON: https://example.com/icon.png
           # SOURCE_NAME: 放纸源
           # SOURCE_ID: com.phyasiko.ipa-source
           # SOURCE_SUBTITLE: 个人的 IPA 软件源（AltStore / SideStore）

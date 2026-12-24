@@ -308,7 +308,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{port}"
 
-    # 写成 apps.txt
+    # 写成 ipalinks.txt
     apps_txt = f"""
 # 单 IPA：直接写仓库
 {base}/demo/single
@@ -344,17 +344,49 @@ demo/diff-ok  diff-ok.ipa
 {base}/demo/dup-a
 {base}/demo/dup-b
 """
-    with open("/tmp/test_apps.txt", "w", encoding="utf-8") as f:
+    with open("/tmp/test_ipalinks.txt", "w", encoding="utf-8") as f:
         f.write(apps_txt)
 
     env = dict(os.environ, GITHUB_API_BASE=base, GITHUB_WEB_BASE=base,
-               DRY_RUN="1", APPS_FILE="/tmp/test_apps.txt")
+               DRY_RUN="1", APPS_FILE="/tmp/test_ipalinks.txt")
     env.pop("GH_TOKEN", None); env.pop("GITHUB_TOKEN", None)
     r = subprocess.run([sys.executable, SCRIPT], env=env, capture_output=True, text=True)
     print("EXIT", r.returncode)
     print(r.stdout)
     if r.stderr:
         print("STDERR", r.stderr[-2000:])
+
+    # ---- 自动断言（不用肉眼看输出） ----
+    import json, re as _re
+    m = _re.search(r"──────── source\.json ────────\n(.*?)\n──────── APPS\.md", r.stdout, _re.S)
+    assert m, "没找到 source.json 输出段"
+    src = json.loads(m.group(1))
+    apps = {a["bundleIdentifier"]: a for a in src["apps"]}
+    expect = {
+        "com.demo.single": "2.0.0",
+        "com.demo.multi.official": "3.1.0",
+        "com.demo.beta": "1.0-beta.2",
+        "com.demo.oldlink": "5.0.0",
+        "com.demo.diff": "1.0.0",
+        "com.demo.bs": "0.9.0",
+        "com.demo.fallback": "1.0.0",
+        "com.demo.dup": "2.0.0",
+    }
+    assert set(apps) == set(expect), f"app 集合不符: {sorted(apps)}"
+    for bid, ver in expect.items():
+        assert apps[bid]["versions"][0]["version"] == ver, (bid, apps[bid]["versions"][0]["version"], ver)
+    assert apps["com.demo.beta"]["beta"] is True and apps["com.demo.beta"]["versions"][0]["version"] == "1.0-beta.2"
+    assert apps["com.demo.single"]["beta"] is False
+    assert apps["com.demo.single"]["versions"][0]["minOSVersion"] == "17.0"
+    assert "camera" in [p["type"] for p in apps["com.demo.single"]["permissions"]]
+    assert "photos" in [p["type"] for p in apps["com.demo.multi.official"]["permissions"]]
+    # 源图标：仓库根目录有 icon.png → 自动用 raw 链接
+    assert src["iconURL"].endswith("/main/icon.png"), src["iconURL"]
+    # 跳过的 4 条都写了原因
+    for reason in ("该 Release 没有 .ipa 资产", "重复条目，已跳过",
+                   "有 2 个 .ipa", "bundleIdentifier 重复"):
+        assert reason in r.stdout, reason
+    print("\n✅ 全部断言通过：8 个 app、版本/权限/通道/源图标/跳过原因均符合预期")
     srv.shutdown()
 
 if __name__ == "__main__":
