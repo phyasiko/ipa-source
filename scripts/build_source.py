@@ -293,11 +293,10 @@ def accel_url(url: str) -> str:
 
 
 def accel_source(source: dict) -> dict:
-    """由直连版源对象派生加速版源：名字/identifier 区分开，所有下载与图标 URL 走加速。"""
+    """由直连版源对象派生加速版源：名字与直连版一致，只有 identifier 加 .accel 区分，
+    所有下载与图标 URL 走加速。"""
     s = copy.deepcopy(source)
-    s["name"] = f"{SOURCE_NAME}（加速）"
     s["identifier"] = f"{SOURCE_ID}.accel"
-    s["subtitle"] = f"{SOURCE_SUBTITLE} · 加速版"
     for k in ("iconURL", "sourceIcon", "sourceicon"):
         if k in s:
             s[k] = accel_url(s[k])

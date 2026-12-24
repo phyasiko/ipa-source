@@ -66,7 +66,7 @@ ipalinks.txt
 - `source.json` 的源字段：`name / identifier / subtitle / description / iconURL / sourceIcon / sourceicon / tintColor / website / version / apps`。
   - 三个图标键**都要写**：SideStore/AltStore 读 `iconURL`；LCSign 系读 `sourceIcon`，且部分源（如青枫）用全小写 `sourceicon`。JSON 键区分大小写。
 - 每个源字段都带 `?v=<sha256 前 8 位>` 绕缓存（换图或换图标就变）。
-- **加速版**由直连源 `deepcopy` 派生，`identifier` 加 `.accel`，`name` 加「（加速）」，所以两个源可以同时添加不冲突。
+- **加速版**由直连源 `deepcopy` 派生，`identifier` 加 `.accel`，**名字（`name` / `subtitle`）与直连版完全一致**（2026-12-25 按用户要求改的），两个源靠 `identifier` 区分、可同时添加。
   `accel_url()` 只给 `raw.githubusercontent.com/...` 和 `github.com/...`（Release 资产）套前缀；**不碰** `github.com/<owner>.png` 头像（实测 gh-proxy 代理它会 404）。`ACCEL_PREFIX` 设空串即关闭加速版。
 - **认证头只发 api.github.com**（`_auth_headers`）：Release 资产链接会 302 到对象存储签名 URL，把 `Authorization` 带过去会变 401。
 

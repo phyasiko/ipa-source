@@ -457,7 +457,8 @@ demo/diff-ok  diff-ok.ipa
     asrc = json.loads(_ma.group(1))
     ACCEL = "https://gh-proxy.com/"
     assert asrc["identifier"] == src["identifier"] + ".accel"
-    assert asrc["name"].endswith("（加速）")
+    assert asrc["name"] == src["name"], "加速版名字应与直连版一致"
+    assert asrc["subtitle"] == src["subtitle"], "加速版副标题应与直连版一致"
     assert asrc["iconURL"] == ACCEL + src["iconURL"], asrc["iconURL"]
     assert asrc["sourceIcon"] == asrc["iconURL"] and asrc["sourceicon"] == asrc["iconURL"]
     aapps = {a["bundleIdentifier"]: a for a in asrc["apps"]}

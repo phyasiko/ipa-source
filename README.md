@@ -30,7 +30,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/
 ```
 
 - 直连版与加速版**同时存在**，想用哪个加哪个（两者的 `identifier` 不同，可同时添加不会冲突）
-- 加速版的名字是「放纸源（加速）」，在客户端里好区分
+- 两版的**名字一样**（都是「放纸源」），靠添加地址区分：用 `source.json` 还是 `source-accel.json`
 - 加速前缀写成脚本的 `ACCEL_PREFIX` 环境变量（默认 `https://gh-proxy.com/`）；
   想换一个代理或关闭加速版（设为空串），在 workflow 里改这个环境变量即可
 - 注意加速服务只代理 GitHub 上的 Release 资产与 `raw.githubusercontent.com`；
