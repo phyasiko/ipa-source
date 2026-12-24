@@ -3,15 +3,38 @@
 SideStore / AltStore 可直接添加的个人 IPA 软件源。仓库里只放**索引**（方案 A：不转存 IPA 文件），
 `downloadURL` 直接指向各上游项目自己的 GitHub Release 资产链接。
 
-## 在 SideStore 里添加
+## 在 SideStore / LCSign 里添加
 
-SideStore → Sources → ＋ → 填：
+SideStore → Sources → ＋（或 LCSign → 软件源 → ＋）填：
 
 ```
 https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
 ```
 
 添加后源列表里显示的**源图标**由仓库根目录的 `icon.png` 决定（见下）。
+
+### 加速版源（国内直连 GitHub 慢时用）
+
+每次 Action 会同时生成一份**加速版** `source-accel.json`：结构、App 列表、版本与直连版完全一样，
+只是所有 `downloadURL`、`iconURL`（以及 LCSign 读的 `sourceIcon` / `sourceicon`）前面都套了
+加速前缀 `https://gh-proxy.com/`，让**下载 IPA 和加载图标**都走加速。直接加这个地址即可：
+
+```
+https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
+```
+
+也可以让源文件本身也走加速（客户端刷新源时也走代理）：
+
+```
+https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
+```
+
+- 直连版与加速版**同时存在**，想用哪个加哪个（两者的 `identifier` 不同，可同时添加不会冲突）
+- 加速版的名字是「放纸源（加速）」，在客户端里好区分
+- 加速前缀写成脚本的 `ACCEL_PREFIX` 环境变量（默认 `https://gh-proxy.com/`）；
+  想换一个代理或关闭加速版（设为空串），在 workflow 里改这个环境变量即可
+- 注意加速服务只代理 GitHub 上的 Release 资产与 `raw.githubusercontent.com`；
+  极少数回退到作者头像的图标（`github.com/owner.png`）不走加速，保持直连
 
 ## 怎么维护：只改 `ipalinks.txt`
 
@@ -126,9 +149,9 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 | 保存 `ipalinks.txt` 到 `main` | 立即重新生成 |
 | Actions 页面「Run workflow」 | 手动触发 |
 
-每次运行后会提交 `source.json`（SideStore 读的源）、`APPS.md`（给人看的索引 + 本次抓取详情，
-含哪些条目被跳过、为什么）、`icons/`（App 图标）和 `meta-cache.json`（解析缓存）。
-`APPS.md` 里也有一键复制用的添加链接。
+每次运行后会提交 `source.json`（直连版源）、`source-accel.json`（加速版源）、`APPS.md`
+（给人看的索引 + 本次抓取详情，含哪些条目被跳过、为什么）、`ipalinks.txt`（自动排序后的清单）、
+`icons/`（App 图标）和 `meta-cache.json`（解析缓存）。`APPS.md` 里也有一键复制用的添加链接。
 
 ## 实现要点
 

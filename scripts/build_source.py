@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生成：
-  - source.json  SideStore / AltStore 可直接添加的软件源（AltSource v2）
-  - APPS.md      人类可读的索引与本次抓取状态（含跳过原因）
+  - source.json        直连版软件源（AltSource v2，SideStore / AltStore / LCSign 可直接添加）
+  - source-accel.json  加速版软件源：结构相同，但 downloadURL 与图标 URL 都套了加速前缀
+  - APPS.md             人类可读的索引与本次抓取状态（含跳过原因）
 
 约定：
   - 方案 A 纯索引：不下载/不转存 IPA 到本仓库，downloadURL 直接指原项目 Release 资产链接
@@ -22,12 +23,14 @@ ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生
   SOURCE_SUBTITLE           源副标题
   SOURCE_ICON               源图标 URL（不设时自动用仓库 icon.png，再否则 GitHub 头像）
   SOURCE_REPO               仓库 owner/name（默认 phyasiko/ipa-source）
-  APPS_FILE / SOURCE_FILE / INDEX_FILE  文件路径（测试用）
+  ACCEL_PREFIX              加速前缀（默认 https://gh-proxy.com/；设为空串关闭加速版）
+  APPS_FILE / SOURCE_FILE / ACCEL_FILE / INDEX_FILE  文件路径（测试用）
   ICON_DIR / META_CACHE     图标目录 / 解析缓存路径（默认 icons / meta-cache.json）
   DRY_RUN=1                 不写文件，只打印
 """
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import hashlib
 import json
@@ -52,6 +55,10 @@ SOURCE_NAME = os.environ.get("SOURCE_NAME", "放纸源")
 SOURCE_ID = os.environ.get("SOURCE_ID", "com.phyasiko.ipa-source")
 SOURCE_SUBTITLE = os.environ.get("SOURCE_SUBTITLE", "个人的 IPA 软件源（AltStore / SideStore）")
 SOURCE_REPO = os.environ.get("SOURCE_REPO", "phyasiko/ipa-source")
+# 加速版源：给 GitHub 下载 / raw 链接前面套一个代理前缀。
+# 实测 gh-proxy.com 能代理 Release 资产（返回 206 且字节一致）与 raw 文件 / 图标；
+# 它不代理 github.com/<owner>.png 这种头像地址（会 404），所以头像回退链接保持直连。
+ACCEL_PREFIX = os.environ.get("ACCEL_PREFIX", "https://gh-proxy.com/").strip()
 ICON_NAMES = ("icon.png", "icon.jpg", "icon.jpeg", "icon.webp")
 
 
@@ -78,6 +85,7 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
 APPS_FILE = os.environ.get("APPS_FILE", "ipalinks.txt")
 OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
+OUT_ACCEL = os.environ.get("ACCEL_FILE", "source-accel.json")
 OUT_MD = os.environ.get("INDEX_FILE", "APPS.md")
 ICON_DIR = os.environ.get("ICON_DIR", "icons")          # app 图标存放目录（仓库内）
 ICON_URL_DIR = "icons"                                  # source.json 里图标 URL 的路径段
@@ -244,13 +252,15 @@ def normalize_links_text(text: str) -> str:
     # 重复条目（同 owner/repo 写了两遍）直接丢掉，不留在排好序的文件里
     bad = [e.raw for e in entries
            if e.error and e.error != "重复条目，已跳过"]
-    ok.sort(key=lambda e: (e.repo.lower(), e.owner.lower()))
+    # 注释名 = 链接里的 repo 名；链接里若是百分号编码（中文 repo 名），先解码再显示，
+    # 否则 # 注释会出现 %E4%B8%AD... 这种「乱码」。排序也用解码后的名字。
+    ok.sort(key=lambda e: (urllib.parse.unquote(e.repo).lower(), e.owner.lower()))
 
     out = list(header)
     if out:
         out.append("")
     for e in ok:
-        out.append(f"# {e.repo}")
+        out.append(f"# {urllib.parse.unquote(e.repo)}")
         out.append(e.raw.strip())
         out.append("")
     for raw in bad:
@@ -258,6 +268,47 @@ def normalize_links_text(text: str) -> str:
     if bad:
         out.append("")
     return "\n".join(out).rstrip("\n") + "\n"
+
+
+# ─────────────────────────────────────────────────────────────
+# 加速版：给 GitHub 链接套上代理前缀
+# ─────────────────────────────────────────────────────────────
+# 只加速「GitHub 上真实托管的文件」：
+#   - github.com/owner/repo/releases/download/...（Release 资产）
+#   - raw.githubusercontent.com/...（源图标、App 图标、源文件本身）
+# 不动 github.com/<owner>.png 这种头像地址（实测 gh-proxy 代理它会 404）。
+_AVATAR_URL_RE = re.compile(r"^https?://[^/]+/[^/]+\.(?:png|jpe?g)(?:\?|$)", re.I)
+
+
+def accel_url(url: str) -> str:
+    """把 GitHub 下载 / raw 链接套上 ACCEL_PREFIX；不是 GitHub 链接或已是加速地址则原样返回。"""
+    if not ACCEL_PREFIX or not url or url.startswith(ACCEL_PREFIX):
+        return url
+    if not (url.startswith("https://raw.githubusercontent.com/")
+            or url.startswith(GITHUB_WEB.rstrip("/") + "/")):
+        return url
+    if _AVATAR_URL_RE.match(url):
+        return url
+    return ACCEL_PREFIX + url
+
+
+def accel_source(source: dict) -> dict:
+    """由直连版源对象派生加速版源：名字/identifier 区分开，所有下载与图标 URL 走加速。"""
+    s = copy.deepcopy(source)
+    s["name"] = f"{SOURCE_NAME}（加速）"
+    s["identifier"] = f"{SOURCE_ID}.accel"
+    s["subtitle"] = f"{SOURCE_SUBTITLE} · 加速版"
+    for k in ("iconURL", "sourceIcon", "sourceicon"):
+        if k in s:
+            s[k] = accel_url(s[k])
+    for app in s.get("apps") or []:
+        for k in ("iconURL", "downloadURL"):
+            if k in app:
+                app[k] = accel_url(app[k])
+        for v in app.get("versions") or []:
+            if "downloadURL" in v:
+                v["downloadURL"] = accel_url(v["downloadURL"])
+    return s
 
 
 # ─────────────────────────────────────────────────────────────
@@ -952,9 +1003,9 @@ def build(entries: list[Entry]) -> list[Info]:
 # ─────────────────────────────────────────────────────────────
 # 输出
 # ─────────────────────────────────────────────────────────────
-def render(infos: list[Info]) -> tuple[str, str]:
+def _source_dict(infos: list[Info]) -> dict:
     apps = [i.app for i in infos if i.status == "ok" and i.app]
-    source = {
+    return {
         "name": SOURCE_NAME,
         "identifier": SOURCE_ID,
         "subtitle": SOURCE_SUBTITLE,
@@ -971,14 +1022,27 @@ def render(infos: list[Info]) -> tuple[str, str]:
         "version": "1.0",
         "apps": apps,
     }
+
+
+def render(infos: list[Info]) -> tuple[str, str]:
+    source = _source_dict(infos)
     json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
 
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     skipped = [i for i in infos if i.status != "ok"]
+    direct_url = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_JSON}"
+    accel_url_direct = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_ACCEL}"
+    accel_url_proxied = accel_url(accel_url_direct)
+    ok_count = sum(1 for i in infos if i.status == "ok")
     L = [f"# {SOURCE_NAME} · 应用索引", "",
-         f"生成时间：{now}　｜　收录 **{len(apps)}** 个应用，跳过 {len(skipped)} 条", "",
-         "SideStore → Sources → + 添加：", "",
-         "```", f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_JSON}", "```", "",
+         f"生成时间：{now}　｜　收录 **{ok_count}** 个应用，跳过 {len(skipped)} 条", "",
+         "直连源（SideStore / AltStore / LCSign 添加）：", "",
+         "```", direct_url, "```", "",
+         "加速源（下载与图标都走加速前缀，客户端同样直接添加）：", "",
+         "```", accel_url_direct, "```", "",
+         f"- 加速前缀：`{ACCEL_PREFIX}`（换前缀请改 `ACCEL_PREFIX` 环境变量后重跑 Action）",
+         f"- 加速源本身也可以用代理地址添加：`{accel_url_proxied}`",
+         "",
          "| 行 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 |",
          "|----|------|-----------|------|---------|------|------|"]
     for i in infos:
@@ -999,6 +1063,7 @@ def render(infos: list[Info]) -> tuple[str, str]:
           "- 同一项目多个 IPA：行尾写 `关键字.ipa` 只用于过滤资产（不当软件名，名字取 IPA 里的 CFBundleDisplayName）；只贴某个版本的具体 IPA 链接时，自动取项目最新版里的同名 IPA",
           "- 想跟预发布/测试版：行尾加 `# beta`",
           "- 保存后自动触发 Action；每天北京时间 06:00 也会自动刷新",
+          f"- 同时生成直连版 `{OUT_JSON}` 与加速版 `{OUT_ACCEL}`（后者所有下载/图标链接前加 `{ACCEL_PREFIX}`）",
           "- 每个项目只出一张卡片、只收最新版本（方案 A：不转存 IPA，链接直达原项目 Release）", ""]
     return json_text, "\n".join(L)
 
@@ -1046,6 +1111,10 @@ def main() -> int:
     print(f"ipalinks.txt 解析出 {len(entries)} 条")
     infos = build(entries)
     json_text, md_text = render(infos)
+    accel_text = ""
+    if ACCEL_PREFIX:
+        accel_text = json.dumps(accel_source(json.loads(json_text)),
+                                ensure_ascii=False, indent=2) + "\n"
     ok = sum(1 for i in infos if i.status == "ok")
     print(f"成功 {ok} 条，跳过 {len(infos) - ok} 条")
     for i in infos:
@@ -1055,9 +1124,15 @@ def main() -> int:
         print(json_text)
         print("──────── APPS.md ────────")
         print(md_text)
+        if accel_text:
+            print(f"──────── {OUT_ACCEL} ────────")
+            print(accel_text)
         return 0
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         f.write(json_text)
+    if accel_text:
+        with open(OUT_ACCEL, "w", encoding="utf-8") as f:
+            f.write(accel_text)
     with open(OUT_MD, "w", encoding="utf-8") as f:
         f.write(md_text)
     wanted_icons = _write_icons(infos)
@@ -1074,7 +1149,10 @@ def main() -> int:
             f.write(cache_text)
     # 校验生成物可解析
     json.loads(json_text)
-    print(f"已写出 {OUT_JSON} / {OUT_MD} / {ICON_DIR}（{len(wanted_icons)} 个图标）/ {META_CACHE_FILE}")
+    if accel_text:
+        json.loads(accel_text)
+    print(f"已写出 {OUT_JSON} / {OUT_ACCEL if accel_text else '(无加速版)'} / {OUT_MD} / "
+          f"{ICON_DIR}（{len(wanted_icons)} 个图标）/ {META_CACHE_FILE}")
     return 0
 
 

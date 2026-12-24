@@ -451,6 +451,32 @@ demo/diff-ok  diff-ok.ipa
     for reason in ("该 Release 没有 .ipa 资产",
                    "有 2 个 .ipa", "bundleIdentifier 重复"):
         assert reason in r.stdout, reason
+    # ---------- 加速版 source-accel.json ----------
+    _ma = _re.search(r"──────── source-accel\.json ────────\n(.*)\Z", r.stdout, _re.S)
+    assert _ma, "没找到 source-accel.json 输出段"
+    asrc = json.loads(_ma.group(1))
+    ACCEL = "https://gh-proxy.com/"
+    assert asrc["identifier"] == src["identifier"] + ".accel"
+    assert asrc["name"].endswith("（加速）")
+    assert asrc["iconURL"] == ACCEL + src["iconURL"], asrc["iconURL"]
+    assert asrc["sourceIcon"] == asrc["iconURL"] and asrc["sourceicon"] == asrc["iconURL"]
+    aapps = {a["bundleIdentifier"]: a for a in asrc["apps"]}
+    assert set(aapps) == set(apps), "加速版 app 集合应与直连版一致"
+    for bid, a in aapps.items():
+        base_icon = apps[bid]["iconURL"]
+        # 作者头像（github.com/x.png?size=）代理会 404，保持直连；其余图标走加速
+        if base_icon.startswith("https://github.com/") and ".png?size=" in base_icon:
+            assert a["iconURL"] == base_icon, (bid, a["iconURL"])
+        else:
+            assert a["iconURL"] == ACCEL + base_icon, (bid, a["iconURL"])
+        if "downloadURL" in apps[bid]:
+            assert a["downloadURL"] == ACCEL + apps[bid]["downloadURL"], (bid, a["downloadURL"])
+        assert len(a["versions"]) == len(apps[bid]["versions"])
+        for av, bv in zip(a["versions"], apps[bid]["versions"]):
+            assert av["downloadURL"] == ACCEL + bv["downloadURL"], (bid, av["downloadURL"])
+    # 除下载/图标/名称/identifier 外，其它字段原样保留（版本、说明、权限等）
+    assert asrc["apps"][0]["versions"][0]["version"] == src["apps"][0]["versions"][0]["version"]
+
     # 认证头只应对 api.github.com 发送（资产链接会 302 到对象存储，带 Authorization 会 401）
     import importlib.util
     spec = importlib.util.spec_from_file_location("bs", SCRIPT)
@@ -461,6 +487,15 @@ demo/diff-ok  diff-ok.ipa
     assert bs._auth_headers("https://objects.githubusercontent.com/x") == {}
     bs.TOKEN = ""
     assert bs._auth_headers("https://api.github.com/repos/a/b") == {}
+    # 加速前缀：只套 GitHub 下载 / raw，头像与外部链接不动，已加速的不重复套
+    assert bs.ACCEL_PREFIX == "https://gh-proxy.com/"
+    _rel = "https://github.com/a/b/releases/download/v1/x.ipa"
+    _raw = "https://raw.githubusercontent.com/a/b/main/icon.png?v=1"
+    assert bs.accel_url(_rel) == "https://gh-proxy.com/" + _rel
+    assert bs.accel_url(_raw) == "https://gh-proxy.com/" + _raw
+    assert bs.accel_url("https://github.com/demo.png?size=256") == "https://github.com/demo.png?size=256"
+    assert bs.accel_url("https://example.com/icon.png") == "https://example.com/icon.png"
+    assert bs.accel_url(bs.accel_url(_rel)) == bs.accel_url(_rel)
 
     # ---------- 通用图标命名规则（不针对某个 App） ----------
     from bs import _icon_stem, _looks_like_app_icon, _is_ui_asset
@@ -494,6 +529,7 @@ demo/diff-ok  diff-ok.ipa
     env2 = dict(env)
     env2.pop("DRY_RUN", None)
     env2.update(SOURCE_FILE=os.path.join(outdir, "source.json"),
+                ACCEL_FILE=os.path.join(outdir, "source-accel.json"),
                 INDEX_FILE=os.path.join(outdir, "APPS.md"),
                 ICON_DIR=os.path.join(outdir, "icons"),
                 META_CACHE=os.path.join(outdir, "meta-cache.json"))
@@ -502,6 +538,10 @@ demo/diff-ok  diff-ok.ipa
     assert r2.returncode == 0, r2.stderr[-1500:]
     src2 = json.load(open(os.path.join(outdir, "source.json"), encoding="utf-8"))
     assert src2["apps"] == src["apps"], "两次生成 apps 不一致"
+    accel2_path = os.path.join(outdir, "source-accel.json")
+    assert os.path.exists(accel2_path), "没写出 source-accel.json"
+    accel2 = json.load(open(accel2_path, encoding="utf-8"))
+    assert accel2 == asrc, "落盘的加速版与 DRY_RUN 输出不一致"
     icons = sorted(os.listdir(os.path.join(outdir, "icons")))
     assert "com.demo.single.png" in icons, icons
     assert len(icons) == 8, icons                   # 9 个 app，其中 diff 没 PNG 图标
@@ -532,8 +572,14 @@ demo/diff-ok  diff-ok.ipa
         assert url.startswith(("http://", "https://")) or "/" in url, (n, url)
     # 同一项目写两遍 → 重排时就去掉，只剩一份
     assert norm.count("demo/single") == 1, "重复链接没有去重"
+    # 百分号编码的中文 repo 名：注释显示解码后的名字（不是 %E4... 乱码），重排仍幂等
+    _cn = bs.normalize_links_text(
+        "https://github.com/owner/%E4%B8%AD%E6%96%87repo\n\nhttps://github.com/owner/Alpha\n")
+    assert "# 中文repo" in _cn and "# %E4" not in _cn, _cn
+    assert _cn.index("# Alpha") < _cn.index("# 中文repo"), _cn
+    assert bs.normalize_links_text(_cn) == _cn, "中文名重排不幂等"
 
-    print("\n✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序均符合预期")
+    print("\n✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 
