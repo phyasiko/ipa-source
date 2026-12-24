@@ -424,10 +424,12 @@ demo/diff-ok  diff-ok.ipa
     assert apps["com.demo.single"]["versions"][0]["minOSVersion"] == "17.0"
     assert "camera" in [p["type"] for p in apps["com.demo.single"]["permissions"]]
     assert "photos" in [p["type"] for p in apps["com.demo.multi.official"]["permissions"]]
-    # 源图标：仓库根目录有 icon.png → 自动用 raw 链接；并带 sourceIcon（LCSign 读这个）
+    # 源图标：仓库根目录有 icon.png → 自动用 raw 链接；
+    # LCSign 读 sourceIcon / sourceicon（JSON 键区分大小写，两个都写）
     assert "/main/icon.png?v=" in src["iconURL"], src["iconURL"]
     assert src["iconURL"].startswith("https://raw.githubusercontent.com/")
     assert src["sourceIcon"] == src["iconURL"], "LCSign 源图标字段 sourceIcon 必须与 iconURL 一致"
+    assert src["sourceicon"] == src["iconURL"], "LCSign 有的源写全小写 sourceicon，也必须与 iconURL 一致"
     # 软件名只认 IPA 里的 CFBundleDisplayName（行尾的关键词不当名字）
     assert apps["com.demo.multi.official"]["name"] == "多包-官方", apps["com.demo.multi.official"]["name"]
     assert apps["com.demo.diff"]["name"] == "丁凤", apps["com.demo.diff"]["name"]

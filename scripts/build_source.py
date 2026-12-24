@@ -896,9 +896,12 @@ def render(infos: list[Info]) -> tuple[str, str]:
         "subtitle": SOURCE_SUBTITLE,
         "description": f"{SOURCE_SUBTITLE}；由 ipalinks.txt 每日自动生成（GitHub Actions）",
         "iconURL": SOURCE_ICON,
-        # LCSign / 轻松签 系的源结构里，源图标字段叫 sourceIcon（不是 iconURL）；
-        # 两个都写上，SideStore / AltStore 读 iconURL，LCSign 读 sourceIcon
+        # LCSign / 轻松签 系的源结构里，源图标字段不是 iconURL。实测它的二进制里有
+        # 两个键：sourceIcon（Swift Codable 的 CodingKeys）和 sourceicon（全小写，
+        # 青枫等 LCSign 常用源都写这个）。JSON 键区分大小写，三个都写上：
+        # SideStore / AltStore 读 iconURL，LCSign 无论读哪个都能命中。
         "sourceIcon": SOURCE_ICON,
+        "sourceicon": SOURCE_ICON,
         "tintColor": "#3580F0",
         "website": f"https://github.com/{SOURCE_REPO}",
         "version": "1.0",

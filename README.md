@@ -78,8 +78,9 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 - 也支持 `icon.jpg` / `icon.jpeg` / `icon.webp`（优先级 `icon.png` 最高）
 - 想用外链图片而不放文件：在 Action 里设 `SOURCE_ICON` 环境变量（或本地 `SOURCE_ICON=... python3 scripts/build_source.py`）
 - 都没有时兜底用 GitHub 头像（`https://github.com/phyasiko.png`）
-- `source.json` 里会**同时**写 `iconURL`（SideStore / AltStore 读）和 `sourceIcon`
-  （LCSign / 轻松签系读的字段），所以两个客户端都能显示源图标
+- `source.json` 里会**同时**写 `iconURL`（SideStore / AltStore 读）、`sourceIcon` 和
+  `sourceicon`（LCSign / 轻松签系；JSON 键区分大小写，它两个拼法在不同位置都有出现，
+  青枫等 LCSign 源实际用的是全小写 `sourceicon`），所以两个客户端都能显示源图标
 - 注意这是**源**的图标（源列表里那个），不是每个 App 的图标
 
 ## App 图标（每个软件自己的图标）
