@@ -82,7 +82,7 @@ ipalinks.txt
   - `.github/workflows/source.yml`：`paths` 补 `icon.jpg` / `icon.jpeg` / `icon.webp`（之前只监听 `icon.png`，换 jpg 图标不会触发 Action）。
   - 删除 `lcsign-test-a.json`、`lcsign-test-b.json`（LCSign 源图标对照测试源，已完成使命，无引用）。
   - 新增本文件 `HANDOVER.md`。
-  - 这些改动截至写稿时尚未 commit/push（见 §7 第 0 条）。
+  - 以上已于 2026-12-25 提交并推送（提交 `275ee55`）；推送触发 Action run 20 成功，线上核对通过：直连源 7 个 app、加速源 7 个 app 的 `downloadURL`/`iconURL` 全为 `https://gh-proxy.com/` 前缀（无例外）、`APPS.md` 跳过 1 条（ytkace）。
 
 ---
 
@@ -150,25 +150,21 @@ GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
 
 ---
 
-## 7. 接下来要做的动作
+## 7. 本轮改动记录（已完成，留档）
 
-0. **先确认是否已经提交**：`git log --oneline -3` 看有没有上面说的是否已在 `main` 上。若没有（`git status` 有 `M scripts/build_source.py`、`M .github/workflows/source.yml`、`D lcsign-test-a.json`、`D lcsign-test-b.json`、`?? HANDOVER.md`），按下面提交推送；若已有，直接看第 3 步核对线上。
+2026-12-25 已提交 `275ee55` 并推送，Action run 20 成功（`b117901` 为它随后的自动提交）。如需确认线上状态，按下面两步即可：
 
 ```bash
-cd <仓库目录>
-rm -rf scripts/__pycache__
-git add -A
-git commit -m "refactor: render 返回源对象由加速版复用；workflow 监听全部图标扩展名；删除已完成的 LCSign 对照测试源；加交接文档 HANDOVER.md"
-# 推送（用户明确同意后再做；TOKEN 读 /tmp/gh_token，读完别删文件）
-TOKEN=$(cat /tmp/gh_token)
-git pull --rebase origin main
-git push "https://x-access-token:${TOKEN}@github.com/phyasiko/ipa-source.git" main
+# 看最近一次 Action
+curl -s -H "Authorization: Bearer $(cat /tmp/gh_token)" \
+  "https://api.github.com/repos/phyasiko/ipa-source/actions/workflows/source.yml/runs?per_page=1" \
+  | python3 -c "import sys,json; r=json.load(sys.stdin)['workflow_runs'][0]; print(r['run_number'], r['status'], r['conclusion'])"
+
+# 核对线上产物（直连 7 app / 加速版链接全走 gh-proxy）
+curl -s https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json | python3 -c "import sys,json; print(len(json.load(sys.stdin)['apps']))"
 ```
 
-推送后确认：`gh run list --workflow source.yml -L 1` 或 GitHub API 看这次 Action 是否 success，并核对线上：
-- `source.json`：7 个 app，字段完好
-- `source-accel.json`：7 个 app，所有 `downloadURL` / `iconURL` 以 `https://gh-proxy.com/` 开头（头像回退除外）
-- `icons/` 仍是 7 个 PNG
+如果以后改动了需要推送：**用户明确同意后**再执行 `git push "https://x-access-token:$(cat /tmp/gh_token)@github.com/phyasiko/ipa-source.git" main`（PAT 在 `/tmp/gh_token`，用完别删文件）。
 
 ---
 
