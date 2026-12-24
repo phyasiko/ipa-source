@@ -16,6 +16,31 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "build_source.py")
 
 # ---------- 造假 IPA ----------
+def make_custom_icon_ipa(bundle_id, name, version, icon_base):
+    """Reza 那种：Info.plist 写 CFBundleIconFiles=<基名>60x60、
+    CFBundleIconName=<基名>，但包里的文件叫 <基名>60x60@2x.png（带 @2x 后缀）"""
+    info = {
+        "CFBundleIdentifier": bundle_id,
+        "CFBundleDisplayName": name,
+        "CFBundleName": name,
+        "CFBundleShortVersionString": version,
+        "CFBundleVersion": version.replace(".", ""),
+        "MinimumOSVersion": "15.0",
+        "CFBundleIcons": {
+            "CFBundlePrimaryIcon": {
+                "CFBundleIconFiles": [icon_base + "60x60"],
+                "CFBundleIconName": icon_base,
+            }
+        },
+    }
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("Payload/" + name + ".app/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_XML))
+        z.writestr("Payload/" + name + ".app/" + icon_base + "60x60@2x.png",
+                   b"\x89PNG\r\n\x1a\n" + os.urandom(150_000))
+    return buf.getvalue()
+
+
 def make_ipa(bundle_id, name, version, min_os="17.0", extra=None, with_ext=False, corrupt=False, with_icon=True):
     info = {
         "CFBundleIdentifier": bundle_id,
@@ -136,6 +161,14 @@ REPOS = {
              "assets": [{"name": "dup.ipa", "browser_download_url": None}]},
         ],
     },
+    "demo/reza-like": {
+        "description": "图标文件带自定义名字前缀 + @2x 后缀（Reza 那种）",
+        "releases": [
+            {"tag_name": "v1.0", "name": "v1.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-04T00:00:00Z", "body": "",
+             "assets": [{"name": "reza.ipa", "browser_download_url": None}]},
+        ],
+    },
     "demo/tag-fallback": {
         "description": "最新版没有同名资产，要退回指定 tag",
         "releases": [
@@ -174,6 +207,8 @@ IPA_DATA = {
     ("demo/diff-ok", "v1.0", "diff-ok.ipa"): make_ipa("com.demo.diff", "丁凤", "1.0.0"),
     ("demo/dup-a", "v1.0", "dup.ipa"): make_ipa("com.demo.dup", "重复A", "1.0.0"),
     ("demo/dup-b", "v2.0", "dup.ipa"): make_ipa("com.demo.dup", "重复B", "2.0.0"),
+    ("demo/reza-like", "v1.0", "reza.ipa"): make_custom_icon_ipa(
+        "com.demo.reza", "Reza", "1.0.0", "RGCatFluffyMint"),
     ("demo/tag-fallback", "v2.0", "Renamed.ipa"): make_ipa("com.demo.fallback", "Fallback新", "2.0.0"),
     ("demo/tag-fallback", "v1.0", "OldName.ipa"): make_ipa("com.demo.fallback", "Fallback旧", "1.0.0"),
 }
@@ -348,6 +383,9 @@ demo/diff-ok  diff-ok.ipa
 # 两个项目同 bundle → 只留高版本 2.0.0
 {base}/demo/dup-a
 {base}/demo/dup-b
+
+# 图标文件带自定义前缀 + @2x 后缀
+{base}/demo/reza-like
 """
     with open("/tmp/test_ipalinks.txt", "w", encoding="utf-8") as f:
         f.write(apps_txt)
@@ -376,6 +414,7 @@ demo/diff-ok  diff-ok.ipa
         "com.demo.bs": "0.9.0",
         "com.demo.fallback": "1.0.0",
         "com.demo.dup": "2.0.0",
+        "com.demo.reza": "1.0.0",
     }
     assert set(apps) == set(expect), f"app 集合不符: {sorted(apps)}"
     for bid, ver in expect.items():
@@ -401,6 +440,11 @@ demo/diff-ok  diff-ok.ipa
     assert apps["com.demo.single"]["iconURL"] == _exp, apps["com.demo.single"]["iconURL"]
     # 没有 AppIcon PNG 的（模拟只有 Assets.car）→ 回退作者头像
     assert apps["com.demo.diff"]["iconURL"] == "https://github.com/demo.png?size=256", apps["com.demo.diff"]["iconURL"]
+    # 图标文件是自定义前缀 + @2x 后缀（Reza 那种）→ 必须命中包内 PNG，不能回退头像
+    _z2 = _zf.ZipFile(io.BytesIO(IPA_DATA[("demo/reza-like", "v1.0", "reza.ipa")]))
+    _png2 = _z2.read("Payload/Reza.app/RGCatFluffyMint60x60@2x.png")
+    _exp2 = "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.demo.reza.png?v=" + _hl.sha256(_png2).hexdigest()[:8]
+    assert apps["com.demo.reza"]["iconURL"] == _exp2, apps["com.demo.reza"]["iconURL"]
     # 跳过的 4 条都写了原因
     for reason in ("该 Release 没有 .ipa 资产", "重复条目，已跳过",
                    "有 2 个 .ipa", "bundleIdentifier 重复"):
@@ -434,7 +478,7 @@ demo/diff-ok  diff-ok.ipa
     assert src2["apps"] == src["apps"], "两次生成 apps 不一致"
     icons = sorted(os.listdir(os.path.join(outdir, "icons")))
     assert "com.demo.single.png" in icons, icons
-    assert len(icons) == 7, icons                   # 8 个 app，其中 diff 没 PNG 图标
+    assert len(icons) == 8, icons                   # 9 个 app，其中 diff 没 PNG 图标
     for bid in ("com.demo.multi.official", "com.demo.beta", "com.demo.oldlink"):
         assert f"{bid}.png" in icons, (bid, icons)
     assert os.path.exists(os.path.join(outdir, "meta-cache.json"))
@@ -450,7 +494,7 @@ demo/diff-ok  diff-ok.ipa
     src3 = json.load(open(os.path.join(outdir, "source.json"), encoding="utf-8"))
     assert src3["apps"] == src["apps"], "缓存复用后 apps 变了"
 
-    print("\n✅ 全部断言通过：8 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中均符合预期")
+    print("\n✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

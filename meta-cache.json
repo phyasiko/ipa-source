@@ -9,55 +9,6 @@
       "permissions": [],
       "version": "1.0.19"
     },
-    "https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34673/Reza-13.5-b34673.ipa": {
-      "build": "34673",
-      "bundle_id": "app.swiftgram.ios",
-      "min_os": "15.0",
-      "name": "Reza",
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "We need this so that you can take and share photos and videos."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "We need this so that you can record and share voice messages and videos with sound."
-        },
-        {
-          "type": "location",
-          "usageDescription": "When you send your location to your friends, Reza needs access to show them a map."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Reza stores your contacts heavily encrypted in the Telegram cloud to let you connect with your friends across all your devices."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "We need this so that you can share photos and videos from your photo library."
-        },
-        {
-          "type": "speech-recognition",
-          "usageDescription": "We need this to transcribe audio messages on your request."
-        },
-        {
-          "type": "faceid",
-          "usageDescription": "You can use Face ID to unlock the app."
-        },
-        {
-          "type": "siri",
-          "usageDescription": "You can use Siri to send messages."
-        },
-        {
-          "type": "motion",
-          "usageDescription": "When you send your location to your friends, Reza needs access to show them a map."
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
-        }
-      ],
-      "version": "13.5"
-    },
     "https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa": {
       "build": "10",
       "bundle_id": "com.ireloc.ios",

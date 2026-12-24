@@ -446,6 +446,9 @@ class RemoteZip:
                 n = n[:-4]
             if n:
                 stems.add(n.lower())
+                # Info.plist 里写的是基名（RGCatFluffyMint60x60），包里的文件常带
+                # @2x / ~ipad 之类的缩放与设备后缀，去掉这些再比一次
+                stems.add(_icon_base_stem(n).lower())
         cands = []
         for e in self.entries:
             nm = e["name"]
@@ -455,11 +458,30 @@ class RemoteZip:
             if "/" in rel or not rel.lower().endswith(".png"):
                 continue
             stem = rel[:-4].lower()
-            if not (stem in stems or stem.startswith("appicon")):
+            base = _icon_base_stem(rel[:-4]).lower()
+            if not (stem in stems or base in stems
+                    or stem.startswith("appicon") or base.startswith("appicon")):
                 continue
             if not e.get("usize") or e["usize"] > MAX_PLIST_BYTES:
                 continue
             cands.append((self._icon_score(rel), e))
+        if not cands:
+            # 兜底：plist 里没写具体文件名（或只写在 Assets.car 里）时，
+            # 扫主 .app 根目录下所有 .png，取名字里带 60x60 / 120x120 / AppIcon 的。
+            for e in self.entries:
+                nm = e["name"]
+                if not nm.startswith(app_dir):
+                    continue
+                rel = nm[len(app_dir):]
+                if "/" in rel or not rel.lower().endswith(".png"):
+                    continue
+                base = _icon_base_stem(rel[:-4]).lower()
+                if not base.startswith("appicon"):
+                    if not re.search(r"(60x60|120x120|1024x1024|180x180|57x57|114x114)", base):
+                        continue
+                if not e.get("usize") or e["usize"] > MAX_PLIST_BYTES:
+                    continue
+                cands.append((self._icon_score(rel), e))
         if not cands:
             return None
         cands.sort(key=lambda t: t[0], reverse=True)
@@ -479,6 +501,11 @@ class RemoteZip:
         if m2:
             s = int(m2.group(1))
         return base * s
+
+
+def _icon_base_stem(name: str) -> str:
+    """去掉 iOS 图标的缩放/设备后缀：Foo60x60@2x -> Foo60x60，Foo1024x1024~ipad -> Foo1024x1024"""
+    return re.sub(r"(@\d+x|~\w+)+$", "", name).strip()
 
 
 def parse_ipa_metadata(url: str) -> dict:
