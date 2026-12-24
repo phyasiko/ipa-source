@@ -447,8 +447,8 @@ demo/diff-ok  diff-ok.ipa
     _png2 = _z2.read("Payload/Reza.app/RGCatFluffyMint60x60@2x.png")
     _exp2 = "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.demo.reza.png?v=" + _hl.sha256(_png2).hexdigest()[:8]
     assert apps["com.demo.reza"]["iconURL"] == _exp2, apps["com.demo.reza"]["iconURL"]
-    # 跳过的 4 条都写了原因
-    for reason in ("该 Release 没有 .ipa 资产", "重复条目，已跳过",
+    # 跳过的 3 条都写了原因（重复链接在重排 ipalinks.txt 时就被去掉了，不会进解析）
+    for reason in ("该 Release 没有 .ipa 资产",
                    "有 2 个 .ipa", "bundleIdentifier 重复"):
         assert reason in r.stdout, reason
     # 认证头只应对 api.github.com 发送（资产链接会 302 到对象存储，带 Authorization 会 401）
@@ -520,7 +520,20 @@ demo/diff-ok  diff-ok.ipa
     src3 = json.load(open(os.path.join(outdir, "source.json"), encoding="utf-8"))
     assert src3["apps"] == src["apps"], "缓存复用后 apps 变了"
 
-    print("\n✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中均符合预期")
+    # ---------- ipalinks.txt 自动重排：按项目名 A→Z + 每条「# 项目名」备注 ----------
+    norm = open("/tmp/test_ipalinks.txt", encoding="utf-8").read()
+    pairs = re.findall(r"^# ([A-Za-z0-9][\w.-]*)\n(\S+)", norm, re.M)
+    names = [a for a, _ in pairs]
+    assert names == ["beta", "beta-stable", "diff-ok", "dup-a", "dup-b", "multi",
+                     "multi-nokey", "noipa", "old-link", "reza-like", "single",
+                     "tag-fallback"], names
+    # 每个备注行下面紧跟的就是那条链接（不是空行也不是别的）
+    for n, url in pairs:
+        assert url.startswith(("http://", "https://")) or "/" in url, (n, url)
+    # 同一项目写两遍 → 重排时就去掉，只剩一份
+    assert norm.count("demo/single") == 1, "重复链接没有去重"
+
+    print("\n✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

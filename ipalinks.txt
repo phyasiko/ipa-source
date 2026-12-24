@@ -26,22 +26,32 @@
 # 5) 行尾 # 后面若不是 beta / 测试版，则只认「关键字.ipa」，其余当注释忽略
 # 6) 空行、以 # 开头的行忽略；重复项目自动去重
 # 7) 默认只收「最新正式版」（自动跳过 draft 与 prerelease）
+# 8) 每次 Action 运行时会自动把本文件按「项目名（链接里的 repo 名）」A→Z 重排，
+#    并在每条链接前加一行「# 项目名」备注（是注释，解析时会被忽略）
 #
 # 下面示例均为占位，可按需删除或修改
 # ─────────────────────────────────────────────────────────────
 
-https://github.com/copymuse/iReloc
-
-https://github.com/RegramDev/Regram-ios  Reza.ipa
-
+# Erosion-CN
 https://github.com/Kianuni/Erosion-CN
 
-https://github.com/itzzace/ytkace
-
-https://github.com/bggRGjQaUbCoE/PiliPlus
-
-https://github.com/hseons/WQManager  WQManager
-
+# Fanqie-novel-Downloader
 https://github.com/POf-L/Fanqie-novel-Downloader
 
+# HotCards
 https://github.com/NaiveTomcat/HotCards
+
+# iReloc
+https://github.com/copymuse/iReloc
+
+# PiliPlus
+https://github.com/bggRGjQaUbCoE/PiliPlus
+
+# Regram-ios
+https://github.com/RegramDev/Regram-ios  Reza.ipa
+
+# WQManager
+https://github.com/hseons/WQManager  WQManager
+
+# ytkace
+https://github.com/itzzace/ytkace

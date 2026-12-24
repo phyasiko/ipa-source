@@ -197,6 +197,70 @@ def parse_apps(text: str) -> list[Entry]:
 
 
 # ─────────────────────────────────────────────────────────────
+# ipalinks.txt 规范化：按项目名 A→Z 重排 + 每条加「# 项目名」备注
+# ─────────────────────────────────────────────────────────────
+# 每次 Action 运行都会把 ipalinks.txt 重写成下面的形状（重复跑结果不变）：
+#
+#   <文件头部的用法说明，原样保留>
+#
+#   # Erosion-CN
+#   https://github.com/Kianuni/Erosion-CN
+#
+#   # iReloc
+#   https://github.com/copymuse/iReloc
+#
+# 项目名 = 链接里的 repo 名（也就是链接的「文件名」）；按它不区分大小写 A→Z。
+_NAME_COMMENT_RE = re.compile(r"^#\s*[A-Za-z0-9][A-Za-z0-9._-]*\s*$")
+
+
+def normalize_links_text(text: str) -> str:
+    """把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」的形式，按项目名 A→Z。
+
+    - 文件头（第一条链接之前的说明注释）原样保留；
+    - 正文里的 # 行和空行都不保留（重建时统一生成），所以重复执行结果不变；
+    - 新建的备注行「# 项目名」是注释，下一轮 parse_apps 会自然跳过。
+    """
+    lines = text.splitlines()
+
+    # 第一条链接行（非空、非 # 开头）之前都是文件头
+    first_link = len(lines)
+    for i, ln in enumerate(lines):
+        s = ln.strip()
+        if s and not s.startswith("#"):
+            first_link = i
+            break
+
+    header = [ln for ln in lines[:first_link] if not _NAME_COMMENT_RE.match(ln.strip())]
+    while header and not header[-1].strip():
+        header.pop()
+
+    body = [ln.strip() for ln in lines[first_link:]
+            if ln.strip() and not ln.strip().startswith("#")]
+    if not body:
+        return text
+
+    entries = parse_apps("\n".join(body))
+    ok = [e for e in entries if e.owner and e.repo and not e.error]
+    # 重复条目（同 owner/repo 写了两遍）直接丢掉，不留在排好序的文件里
+    bad = [e.raw for e in entries
+           if e.error and e.error != "重复条目，已跳过"]
+    ok.sort(key=lambda e: (e.repo.lower(), e.owner.lower()))
+
+    out = list(header)
+    if out:
+        out.append("")
+    for e in ok:
+        out.append(f"# {e.repo}")
+        out.append(e.raw.strip())
+        out.append("")
+    for raw in bad:
+        out.append(raw.strip())
+    if bad:
+        out.append("")
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+# ─────────────────────────────────────────────────────────────
 # HTTP 工具
 # ─────────────────────────────────────────────────────────────
 def _jget(url: str, retries: int = 3):
@@ -931,7 +995,7 @@ def render(infos: list[Info]) -> tuple[str, str]:
         else:
             L.append(f"- ⚠️ 第 {i.line} 行跳过：{i.reason}")
     L += ["", "## 维护说明", "",
-          "- 编辑 `ipalinks.txt`：一行一个 GitHub 链接（空行、`#` 注释行忽略）",
+          "- 编辑 `ipalinks.txt`：一行一个 GitHub 链接（Action 会自动按项目名 A→Z 排序并给每条加 `# 项目名` 备注）",
           "- 同一项目多个 IPA：行尾写 `关键字.ipa` 只用于过滤资产（不当软件名，名字取 IPA 里的 CFBundleDisplayName）；只贴某个版本的具体 IPA 链接时，自动取项目最新版里的同名 IPA",
           "- 想跟预发布/测试版：行尾加 `# beta`",
           "- 保存后自动触发 Action；每天北京时间 06:00 也会自动刷新",
@@ -968,7 +1032,17 @@ def _write_icons(infos: list) -> set:
 def main() -> int:
     _load_cache()
     with open(APPS_FILE, encoding="utf-8") as f:
-        entries = parse_apps(f.read())
+        raw_text = f.read()
+    # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
+    norm_text = normalize_links_text(raw_text)
+    if norm_text != raw_text:
+        if DRY_RUN:
+            print("ipalinks.txt 需要重排（项目名 A→Z + # 项目名 备注）；DRY_RUN 不写盘")
+        else:
+            with open(APPS_FILE, "w", encoding="utf-8") as f:
+                f.write(norm_text)
+            print("ipalinks.txt 已重排：按项目名 A→Z，每条链接前加「# 项目名」备注")
+    entries = parse_apps(norm_text)
     print(f"ipalinks.txt 解析出 {len(entries)} 条")
     infos = build(entries)
     json_text, md_text = render(infos)

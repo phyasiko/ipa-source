@@ -17,6 +17,19 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
 
 一行一个 GitHub 链接，**隔一行空一行**。空行与 `#` 开头的行忽略。
 
+**每次 Action 运行时会自动把 `ipalinks.txt` 整理成「按项目名（链接里的 repo 名）A→Z、每条前加一行 `# 项目名` 备注」的样子并写回仓库**——所以你随手往下追加就行，不用自己排序：
+
+```text
+# Erosion-CN
+https://github.com/Kianuni/Erosion-CN
+
+# iReloc
+https://github.com/copymuse/iReloc
+
+# Reza
+https://github.com/RegramDev/Regram-ios  Reza.ipa
+```
+
 ```text
 # 1. 只有一个 .ipa：直接写仓库链接
 https://github.com/owner/repo
