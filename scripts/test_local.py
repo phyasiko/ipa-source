@@ -460,6 +460,30 @@ demo/diff-ok  diff-ok.ipa
     bs.TOKEN = ""
     assert bs._auth_headers("https://api.github.com/repos/a/b") == {}
 
+    # ---------- 通用图标命名规则（不针对某个 App） ----------
+    from bs import _icon_stem, _looks_like_app_icon, _is_ui_asset
+    _icon_score = bs.RemoteZip._icon_score
+    # 常见应用图标命名 → 都算
+    for nm in ("AppIcon60x60@2x.png", "AppIcon-60@3x.png", "AppIcon.png",
+               "Icon.png", "Icon-60@2x.png", "AppIcon76x76@2x~ipad.png",
+               "AppIcon1024x1024.png", "RGCatFluffyMint60x60@2x.png",
+               "MyAppIcon.png", "appicon120.png"):
+        assert _looks_like_app_icon(_icon_stem(nm)), nm
+    # 界面素材 / 小图标 → 不算
+    for nm in ("ic_bubble_dot@2x.png", "TabIconActive@2x.png", "ArrowIcon@2x.png",
+               "banner_icon.png", "toolbar_icon@2x.png", "SettingIcon.png",
+               "btn_icon.png", "ic_launcher.png", "MediaMute@2x.png",
+               "TooltipArrow@2x.png", "device_iphone.png"):
+        assert not _looks_like_app_icon(_icon_stem(nm)), nm
+    # 归一化：@2x / ~ipad / 扩展名都去掉
+    assert _icon_stem("RGCatFluffyMint60x60@2x.png") == "rgcatfluffymint60x60"
+    assert _icon_stem("AppIcon76x76@2x~ipad.png") == "appicon76x76"
+    assert _icon_stem("AppIcon.png") == "appicon"
+    # 打分：尺寸 × 缩放；iPad 专用变体降权，iPhone 主图标优先
+    assert _icon_score("AppIcon60x60@2x.png") > _icon_score("AppIcon60x60@1x.png")
+    assert _icon_score("AppIcon1024x1024.png") > _icon_score("AppIcon60x60@2x.png")
+    assert _icon_score("AppIcon60x60@2x.png") > _icon_score("AppIcon76x76@2x~ipad.png")
+
     # ---------- 第二阶段：真实落盘（非 DRY_RUN），验证 icons/ + meta-cache.json + 缓存命中 ----------
     import shutil
     outdir = "/tmp/ipa_test_out"

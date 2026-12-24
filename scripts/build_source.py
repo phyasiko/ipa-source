@@ -422,10 +422,11 @@ class RemoteZip:
         return info
 
     def app_icon(self, info: dict, app_dir: str) -> Optional[bytes]:
-        """在主 .app 目录里找图标 PNG（AppIcon*.png）。
+        """在主 .app 目录里找应用图标。
 
-        iOS 图标一般直接以 AppIcon60x60@2x.png 放在包里；少数项目只编进 Assets.car
-        （Python 解析不了那种编译格式），这里找不到就返回 None，调用方回退到作者头像。
+        iOS 包里的图标命名千差万别，所以不靠单一命名约定，按「从强到弱」一档档试，
+        命中即止（具体规则见文件下方 `图标命名规则` 注释与 _looks_like_app_icon）。
+        找不到 → 返回 None，调用方回退作者头像。
         """
         names: list = []
         icons = info.get("CFBundleIcons")
@@ -435,53 +436,44 @@ class RemoteZip:
                 names += [str(x) for x in (prim.get("CFBundleIconFiles") or [])]
                 if prim.get("CFBundleIconName"):
                     names.append(str(prim["CFBundleIconName"]))
+            for alt in (icons.get("CFBundleAlternateIcons") or {}).values():
+                if isinstance(alt, dict) and alt.get("CFBundleIconName"):
+                    names.append(str(alt["CFBundleIconName"]))
+        icons_ipad = info.get("CFBundleIcons~ipad")
+        if isinstance(icons_ipad, dict):
+            prim = icons_ipad.get("CFBundlePrimaryIcon")
+            if isinstance(prim, dict):
+                names += [str(x) for x in (prim.get("CFBundleIconFiles") or [])]
+                if prim.get("CFBundleIconName"):
+                    names.append(str(prim["CFBundleIconName"]))
         for x in (info.get("CFBundleIconFiles") or []):
             names.append(str(x))
         if info.get("CFBundleIconFile"):
             names.append(str(info["CFBundleIconFile"]))
-        stems = set()
-        for n in names:
-            n = n.strip()
-            if n.lower().endswith(".png"):
-                n = n[:-4]
-            if n:
-                stems.add(n.lower())
-                # Info.plist 里写的是基名（RGCatFluffyMint60x60），包里的文件常带
-                # @2x / ~ipad 之类的缩放与设备后缀，去掉这些再比一次
-                stems.add(_icon_base_stem(n).lower())
-        cands = []
+
+        # plist 里写的名字统一归一化（去扩展名、去 @2x / ~ipad）
+        stems = {_icon_stem(n) for n in names if n and n.strip()}
+
+        # 只看主 .app 根目录下的图片（子目录里的都是资源，不会是被引用的主图标）
+        top_images = []
         for e in self.entries:
             nm = e["name"]
             if not nm.startswith(app_dir):
                 continue
             rel = nm[len(app_dir):]
-            if "/" in rel or not rel.lower().endswith(".png"):
-                continue
-            stem = rel[:-4].lower()
-            base = _icon_base_stem(rel[:-4]).lower()
-            if not (stem in stems or base in stems
-                    or stem.startswith("appicon") or base.startswith("appicon")):
+            if "/" in rel or not rel.lower().endswith(ICON_EXTS):
                 continue
             if not e.get("usize") or e["usize"] > MAX_PLIST_BYTES:
                 continue
-            cands.append((self._icon_score(rel), e))
+            top_images.append((rel, e))
+
+        # ① plist 点名（含 AppIcon 前缀的也算，plist 常写 "AppIcon"）
+        cands = [(self._icon_score(rel), e) for rel, e in top_images
+                 if _icon_stem(rel) in stems or _icon_stem(rel).startswith("appicon")]
+        # ② 兜底：名字「像应用图标」的
         if not cands:
-            # 兜底：plist 里没写具体文件名（或只写在 Assets.car 里）时，
-            # 扫主 .app 根目录下所有 .png，取名字里带 60x60 / 120x120 / AppIcon 的。
-            for e in self.entries:
-                nm = e["name"]
-                if not nm.startswith(app_dir):
-                    continue
-                rel = nm[len(app_dir):]
-                if "/" in rel or not rel.lower().endswith(".png"):
-                    continue
-                base = _icon_base_stem(rel[:-4]).lower()
-                if not base.startswith("appicon"):
-                    if not re.search(r"(60x60|120x120|1024x1024|180x180|57x57|114x114)", base):
-                        continue
-                if not e.get("usize") or e["usize"] > MAX_PLIST_BYTES:
-                    continue
-                cands.append((self._icon_score(rel), e))
+            cands = [(self._icon_score(rel), e) for rel, e in top_images
+                     if _looks_like_app_icon(_icon_stem(rel))]
         if not cands:
             return None
         cands.sort(key=lambda t: t[0], reverse=True)
@@ -492,6 +484,11 @@ class RemoteZip:
 
     @staticmethod
     def _icon_score(name: str) -> int:
+        """选图标用的分数：尺寸 × 缩放，iPad 专用（~ipad）的打个折。
+
+        分高的优先：1024 > 180 > 60@2x。~ipad 的图标是 iPad 专用变体，
+        同一应用通常会同时有 iPhone 版，优先用 iPhone 主图标（否则 iPad 版会胜出）。
+        """
         base = 1
         m = re.search(r"(\d+)x(\d+)", name)
         if m:
@@ -500,12 +497,80 @@ class RemoteZip:
         m2 = re.search(r"@(\d)x", name)
         if m2:
             s = int(m2.group(1))
-        return base * s
+        score = base * s
+        if "~ipad" in name.lower():
+            score = score // 2
+        return score
+
+
+# ─────────────────────────────────────────────────────────────
+# 图标命名规则（通用，不针对某个 App）
+# ─────────────────────────────────────────────────────────────
+# iOS 包里的图标文件名没有强制约定，实际见过的形式有：
+#   AppIcon60x60@2x.png / AppIcon-60@3x.png / AppIcon.png / Icon.png / Icon-60@2x.png
+#   AppIcon76x76@2x~ipad.png / AppIcon1024x1024.png
+#   自定义基名 + 尺寸 + 缩放：RGCatFluffyMint60x60@2x.png
+#   Info.plist 里写的名字（CFBundleIconName / CFBundleIconFiles）可能带或不带 @2x、
+#   可能带 .png 后缀也可能不带。
+#
+# 提取顺序（从强到弱，命中即止）：
+#   ① plist 点名：把 plist 里的名字去掉 .png / @2x / ~ipad 后，与包内文件名同法归一化后比对；
+#   ② 兜底扫：主 .app 根目录下所有 .png/.jpg，认「像应用图标」的名字
+#      （AppIcon 前缀 / 名字里带 icon 词 / 名字里带 NxN 尺寸 / 恰好叫 Icon），
+#      并剔除 UI 素材（ic_ 开头、带 banner/logo/tab/btn/arrow 等）；
+#   ③ 都没命中 → None（调用方回退作者头像）。
+ICON_EXTS = (".png", ".jpg", ".jpeg")
+_ICON_SIZE_RE = re.compile(r"(\d{2,4})x(\d{2,4})")
+# 名字里带这些词的，哪怕有 icon 也基本是界面素材不是应用图标
+_UI_WORDS = ("banner", "tab", "navbar", "toolbar", "btn", "button", "arrow",
+             "chevron", "check", "close", "delete", "search", "setting",
+             "star", "avatar", "badge", "placeholder")
 
 
 def _icon_base_stem(name: str) -> str:
     """去掉 iOS 图标的缩放/设备后缀：Foo60x60@2x -> Foo60x60，Foo1024x1024~ipad -> Foo1024x1024"""
     return re.sub(r"(@\d+x|~\w+)+$", "", name).strip()
+
+
+def _icon_stem(name: str) -> str:
+    """把「图标文件名或 plist 里写的名字」归一化成可比较的基名（小写、去扩展名、去 @2x）。"""
+    n = name.strip().lower()
+    for ext in ICON_EXTS:
+        if n.endswith(ext):
+            n = n[: -len(ext)]
+            break
+    return _icon_base_stem(n)
+
+
+def _is_ui_asset(stem: str) -> bool:
+    """UI 素材 / 无关资源，即便名字里有 icon 也不要当应用图标。"""
+    s = stem.lower()
+    if s.startswith("ic_"):
+        return True
+    for bad in _UI_WORDS:
+        if bad in s:
+            return True
+    return False
+
+
+def _looks_like_app_icon(stem: str) -> bool:
+    """兜底档：这个名字像不像应用图标。"""
+    s = _icon_base_stem(stem).lower()
+    if _is_ui_asset(s):
+        return False
+    if s.startswith("appicon"):
+        return True
+    if s == "icon":
+        return True
+    if "icon" in s:
+        # 例如 "MyIcon"、"MyIcon-60" —— 但排除 "LogoIcon"/"BannerIcon" 这类（已在 _UI_WORDS 里拦）
+        return True
+    m = _ICON_SIZE_RE.search(s)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        if a == b and a >= 40:      # 正方形、且不是 16/24/32 这种小素材
+            return True
+    return False
 
 
 def parse_ipa_metadata(url: str) -> dict:

@@ -85,14 +85,25 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 
 ## App 图标（每个软件自己的图标）
 
-每个 App 的 `iconURL` 不再用作者头像，而是**IPA 包里自带的 AppIcon**：
+每个 App 的 `iconURL` 不再用作者头像，而是**IPA 包里自带的 AppIcon**：构建时用 HTTP `Range`
+只读 zip 中央目录，从主 `.app` 里取一个小 PNG（10–50 KB，不会下载整个 IPA），存到仓库
+`icons/<bundleId>.png`，`iconURL` 指向它并带 `?v=<哈希>`。
 
-- 构建时用 HTTP `Range` 只读 zip 中央目录，从主 `.app` 里取 `AppIcon60x60@2x.png` 这类小 PNG
-  （10–50 KB，不会下载整个 IPA），存到仓库 `icons/<bundleId>.png`，`iconURL` 指向它并带 `?v=<哈希>`
-- 少数项目把图标只编进 `Assets.car`（编译后的资源包，Python 解不了）→ 自动回退到作者头像
-- 解析结果和图标都缓存在 `meta-cache.json` + `icons/`：**只有该项目发了新 Release
-  （资产链接变了）才会再去读一次 IPA**；版本没变每天直接复用缓存，零 Range 请求
-- `icons/` 和 `meta-cache.json` 由 Action 自动提交，不用手动管
+**通用提取规则**（不针对某个 App，覆盖 iOS 包常见的图标命名）：
+
+1. **Info.plist 点名**：读 `CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconFiles` / `CFBundleIconName` /
+   `CFBundleIcons~ipad` / `CFBundleIconFiles` / `CFBundleIconFile`；把 plist 里写的名字和包里的文件名都
+   「归一化」后比对——去掉 `.png/.jpg` 扩展名，去掉 `@2x`/`@3x`/`~ipad` 这类缩放/设备后缀
+   （例：plist 写 `RGCatFluffyMint60x60`，包里是 `RGCatFluffyMint60x60@2x.png`，归一化后相同 → 命中）。
+2. **兜底扫描**：plist 没写、或写的不对时，扫主 `.app` 根目录下所有 `.png/.jpg/.jpeg`，认「像应用图标」的：
+   以 `AppIcon` 开头、名字里带 `icon`、或名字里带正方形尺寸（`60x60`、`1024x1024`…）；同时剔除
+   界面素材（`ic_` 开头、带 `banner/tab/btn/arrow/...` 等）。
+3. **挑哪个**：按「尺寸 × 缩放」取分数最高的（1024 > 180 > 60@2x > 60@1x）；`~ipad` 专用变体降权一半，
+   保证优先用 iPhone 主图标而不是 iPad 变体。
+4. 都没有 → 回退到作者头像（极少见，一般是图标只编进 `Assets.car` 这种 Python 解不了的编译资源）。
+
+解析结果和图标都缓存在 `meta-cache.json` + `icons/`：**只有该项目发了新 Release（资产链接变了）
+才会再去读一次 IPA**；`icons/` 和 `meta-cache.json` 由 Action 自动提交，不用手动管。
 
 ## 自动更新
 
