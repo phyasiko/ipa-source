@@ -27,5 +27,8 @@
 # 下面示例均为占位，可按需删除或修改
 # ─────────────────────────────────────────────────────────────
 
-# 落纸（极简 TXT 编辑器，公开正式版）
-https://github.com/phyasiko/minimal-txt  落纸.ipa
+https://github.com/copymuse/iReloc
+
+https://github.com/RegramDev/Regram-ios  Reza
+
+https://github.com/Kianuni/Erosion-CN
