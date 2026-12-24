@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""本地自测：搭一个假 GitHub API + 假 IPA 文件（Range 服务），把 build_source.py 全流程跑一遍。"""
+import json
+import os
+import plistlib
+import subprocess
+import sys
+import threading
+import zipfile
+import io
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(ROOT, "scripts", "build_source.py")
+
+# ---------- 造假 IPA ----------
+def make_ipa(bundle_id, name, version, min_os="17.0", extra=None, with_ext=False, corrupt=False):
+    info = {
+        "CFBundleIdentifier": bundle_id,
+        "CFBundleDisplayName": name,
+        "CFBundleName": name,
+        "CFBundleShortVersionString": version,
+        "CFBundleVersion": version.replace(".", ""),
+        "MinimumOSVersion": min_os,
+        "NSCameraUsageDescription": "需要拍照",
+        "NSFaceIDUsageDescription": "用于解锁",
+    }
+    if extra:
+        info.update(extra)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        # 先放大 filler，模拟真实 IPA 体积（让中央目录不与文件头重叠）
+        if not corrupt:
+            z.writestr("Payload/" + name + ".app/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_XML))
+            z.writestr("Payload/" + name + ".app/AppIcon60x60@2x.png", b"\x89PNG\r\n\x1a\n" + os.urandom(200_000))
+            if with_ext:
+                z.writestr("Payload/" + name + ".app/PlugIns/Ext.appex/Info.plist", plistlib.dumps({"CFBundleIdentifier": "ext.id"}))
+                z.writestr("Payload/" + name + ".app/Watch/W.app/Info.plist", plistlib.dumps({"CFBundleIdentifier": "watch.id"}))
+        else:
+            z.writestr("not-a-plist.txt", b"broken")
+    return buf.getvalue()
+
+# ---------- 假数据 ----------
+REPOS = {
+    "demo/single": {
+        "description": "单 IPA 项目",
+        "releases": [
+            {"tag_name": "v2.0", "name": "v2.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-01T00:00:00Z", "body": "新版说明",
+             "assets": [{"name": "single.ipa", "browser_download_url": None}]},
+            {"tag_name": "v1.0", "name": "v1.0", "draft": False, "prerelease": False,
+             "published_at": "2026-10-01T00:00:00Z", "body": "旧版",
+             "assets": [{"name": "single.ipa", "browser_download_url": None}]},
+        ],
+    },
+    "demo/multi": {
+        "description": "多 IPA 项目",
+        "releases": [
+            {"tag_name": "v3.1", "name": "v3.1", "draft": False, "prerelease": False,
+             "published_at": "2026-12-02T00:00:00Z", "body": "",
+             "assets": [
+                 {"name": "App-官方版.ipa", "browser_download_url": None},
+                 {"name": "App-测试版.ipa", "browser_download_url": None},
+                 {"name": "readme.txt", "browser_download_url": None},
+             ]},
+        ],
+    },
+    "demo/beta": {
+        "description": "只有预发布版",
+        "releases": [
+            {"tag_name": "v1.0-beta.2", "name": "beta", "draft": False, "prerelease": True,
+             "published_at": "2026-12-03T00:00:00Z", "body": "测试版",
+             "assets": [{"name": "beta.ipa", "browser_download_url": None}]},
+            {"tag_name": "v0.9", "name": "0.9", "draft": False, "prerelease": False,
+             "published_at": "2026-11-01T00:00:00Z", "body": "",
+             "assets": [{"name": "beta.ipa", "browser_download_url": None}]},
+        ],
+    },
+    "demo/multi-nokey": {
+        "description": "多 IPA 不写关键字",
+        "releases": [
+            {"tag_name": "v3.1", "name": "v3.1", "draft": False, "prerelease": False,
+             "published_at": "2026-12-02T00:00:00Z", "body": "",
+             "assets": [
+                 {"name": "App-官方版.ipa", "browser_download_url": None},
+                 {"name": "App-测试版.ipa", "browser_download_url": None},
+             ]},
+        ],
+    },
+    "demo/beta-stable": {
+        "description": "正式版 + 预发布版都有",
+        "releases": [
+            {"tag_name": "v1.0-beta", "name": "beta", "draft": False, "prerelease": True,
+             "published_at": "2026-12-04T00:00:00Z", "body": "预发布",
+             "assets": [{"name": "b.ipa", "browser_download_url": None}]},
+            {"tag_name": "v0.9", "name": "0.9", "draft": False, "prerelease": False,
+             "published_at": "2026-11-01T00:00:00Z", "body": "正式",
+             "assets": [{"name": "b.ipa", "browser_download_url": None}]},
+        ],
+    },
+    "demo/noipa": {
+        "description": "没有 IPA 的项目",
+        "releases": [
+            {"tag_name": "v1.0", "name": "v1.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-01T00:00:00Z", "body": "",
+             "assets": [{"name": "source.zip", "browser_download_url": None}]},
+        ],
+    },
+    "demo/old-link": {
+        "description": "贴的是旧版具体 IPA 链接",
+        "releases": [
+            {"tag_name": "v5.0", "name": "新", "draft": False, "prerelease": False,
+             "published_at": "2026-12-05T00:00:00Z", "body": "最新",
+             "assets": [{"name": "OldLink.ipa", "browser_download_url": None}]},
+            {"tag_name": "v4.0", "name": "旧", "draft": False, "prerelease": False,
+             "published_at": "2026-11-05T00:00:00Z", "body": "旧",
+             "assets": [{"name": "OldLink.ipa", "browser_download_url": None}]},
+        ],
+    },
+    "demo/dup-a": {
+        "description": "重复 bundle 的低版本",
+        "releases": [
+            {"tag_name": "v1.0", "name": "v1.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-01T00:00:00Z", "body": "",
+             "assets": [{"name": "dup.ipa", "browser_download_url": None}]},
+        ],
+    },
+    "demo/dup-b": {
+        "description": "重复 bundle 的高版本",
+        "releases": [
+            {"tag_name": "v2.0", "name": "v2.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-02T00:00:00Z", "body": "",
+             "assets": [{"name": "dup.ipa", "browser_download_url": None}]},
+        ],
+    },
+    "demo/tag-fallback": {
+        "description": "最新版没有同名资产，要退回指定 tag",
+        "releases": [
+            {"tag_name": "v2.0", "name": "v2.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-03T00:00:00Z", "body": "",
+             "assets": [{"name": "Renamed.ipa", "browser_download_url": None}]},
+            {"tag_name": "v1.0", "name": "v1.0", "draft": False, "prerelease": False,
+             "published_at": "2026-11-01T00:00:00Z", "body": "",
+             "assets": [{"name": "OldName.ipa", "browser_download_url": None}]},
+        ],
+    },
+    "demo/diff-ok": {
+        "description": "大体积 IPA，验证 Range/MK",
+        "releases": [
+            {"tag_name": "v1.0", "name": "v1.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-06T00:00:00Z", "body": "",
+             "assets": [{"name": "diff-ok.ipa", "browser_download_url": None}]},
+        ],
+    },
+}
+
+# 真 IPA 字节 & 大小
+IPA_DATA = {
+    ("demo/single", "v2.0", "single.ipa"): make_ipa("com.demo.single", "Single应用", "2.0.0"),
+    ("demo/single", "v1.0", "single.ipa"): make_ipa("com.demo.single", "Single应用", "1.0.0"),
+    ("demo/multi", "v3.1", "App-官方版.ipa"): make_ipa("com.demo.multi.official", "多包-官方", "3.1.0", extra={"NSPhotoLibraryUsageDescription": "选照片"}),
+    ("demo/multi", "v3.1", "App-测试版.ipa"): make_ipa("com.demo.multi.beta", "多包-测试", "3.1.0"),
+    ("demo/multi-nokey", "v3.1", "App-官方版.ipa"): make_ipa("com.demo.mnk.o", "多包-无关键字官方", "3.1.0"),
+    ("demo/multi-nokey", "v3.1", "App-测试版.ipa"): make_ipa("com.demo.mnk.b", "多包-无关键字测试", "3.1.0"),
+    ("demo/beta-stable", "v1.0-beta", "b.ipa"): make_ipa("com.demo.bs", "BS", "1.0-beta"),
+    ("demo/beta-stable", "v0.9", "b.ipa"): make_ipa("com.demo.bs", "BS", "0.9.0"),
+    ("demo/beta", "v1.0-beta.2", "beta.ipa"): make_ipa("com.demo.beta", "Beta应用", "1.0-beta.2"),
+    ("demo/beta", "v0.9", "beta.ipa"): make_ipa("com.demo.beta", "Beta应用", "0.9.0"),
+    ("demo/old-link", "v5.0", "OldLink.ipa"): make_ipa("com.demo.oldlink", "OldLink", "5.0.0"),
+    ("demo/old-link", "v4.0", "OldLink.ipa"): make_ipa("com.demo.oldlink", "OldLink", "4.0.0"),
+    ("demo/diff-ok", "v1.0", "diff-ok.ipa"): make_ipa("com.demo.diff", "丁凤", "1.0.0"),
+    ("demo/dup-a", "v1.0", "dup.ipa"): make_ipa("com.demo.dup", "重复A", "1.0.0"),
+    ("demo/dup-b", "v2.0", "dup.ipa"): make_ipa("com.demo.dup", "重复B", "2.0.0"),
+    ("demo/tag-fallback", "v2.0", "Renamed.ipa"): make_ipa("com.demo.fallback", "Fallback新", "2.0.0"),
+    ("demo/tag-fallback", "v1.0", "OldName.ipa"): make_ipa("com.demo.fallback", "Fallback旧", "1.0.0"),
+}
+# 加一个大 IPA（5MB）验证 range
+BIG_IPA = make_ipa("com.demo.diff", "丁凤", "1.0.0", extra={"NSLocationWhenInUseUsageDescription": "定位"})
+# 把它补进映射（覆盖小的）
+IPA_DATA[("demo/diff-ok", "v1.0", "diff-ok.ipa")] = BIG_IPA
+
+# demo/beta 的正式通道 0.9 是正式版，prerelease=True 的 beta.2 才是 beta；正式链接 v1.0 必须有正式 1.0 版本才有意义：
+# 这里故意只给 prerelease 1.0-beta.2 + 正式 0.9 -> 普通模式会取 0.9；beta 模式取 1.0-beta.2
+
+def make_blob_encoder(payload: bytes, ctype: str):
+    return payload
+
+# 路由所需：资产 URL
+BLOB_INDEX = {}  # path -> (payload, repo_key)
+for (repo, tag, name), data in IPA_DATA.items():
+    key = f"{repo}/{tag}/{name}"
+    BLOB_INDEX[key] = (data, repo)
+
+
+# ---------- HTTP Handler ----------
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _json(self, obj, code=200):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        p = urlparse(self.path).path
+        files = urlparse(self.path)
+        # 1) releases list
+        m = re.match(r"^/repos/([^/]+)/([^/]+)/releases$", p)
+        if m:
+            repo = f"{m.group(1)}/{m.group(2)}"
+            repo_data = REPOS.get(repo)
+            if not repo_data:
+                return self._json({"message": "Not Found"}, 404)
+            out = []
+            for r in repo_data["releases"]:
+                assets = []
+                for a in r["assets"]:
+                    assets.append({"name": a["name"], "size": len(BLOB_INDEX.get(f"{repo}/{r['tag_name']}/{a['name']}", (b"",None))[0]),
+                                   "browser_download_url": f"http://{self.headers['Host']}/files/{repo}/{r['tag_name']}/{a['name']}"})
+                out.append(dict(r, assets=assets))
+            return self._json(out)
+        # 2) specific tag
+        m = re.match(r"^/repos/([^/]+)/([^/]+)/releases/tags/([^/]+)$", p)
+        if m:
+            repo = f"{m.group(1)}/{m.group(2)}"; tag = m.group(3)
+            for r in REPOS.get(repo, {}).get("releases", []):
+                if r["tag_name"] == tag:
+                    assets = []
+                    for a in r["assets"]:
+                        assets.append({"name": a["name"], "size": len(BLOB_INDEX.get(f"{repo}/{tag}/{a['name']}", (b"",None))[0]),
+                                       "browser_download_url": f"http://{self.headers['Host']}/files/{repo}/{tag}/{a['name']}"})
+                    return self._json(dict(r, assets=assets))
+            return self._json({"message": "Not Found"}, 404)
+        # 3) repo meta
+        m = re.match(r"^/repos/([^/]+)/([^/]+)$", p)
+        if m:
+            repo = f"{m.group(1)}/{m.group(2)}"
+            if repo in REPOS:
+                return self._json({"description": REPOS[repo]["description"]})
+            return self._json({"message": "Not Found"}, 404)
+        # 4) files: HEAD range + GET
+        m = re.match(r"^/files/(.+?)/([^/]+)/([^/]+)$", p)
+        if m:
+            key_path = m.group(1) + "/" + m.group(2) + "/" + urllib_unquote(m.group(3))
+            key_path = m.group(1) + "/" + m.group(2) + "/" + m.group(3)
+            if key_path not in BLOB_INDEX:
+                # try unquote
+                from urllib.parse import unquote
+                key_path = m.group(1) + "/" + m.group(2) + "/" + unquote(m.group(3))
+            if key_path not in BLOB_INDEX:
+                return self._json({"message": "Not Found"}, 404)
+            data, _ = BLOB_INDEX[key_path]
+            return self._serve_range(data)
+        return self._json({"message": "Not Found"}, 404)
+
+    def do_HEAD(self):
+        p = urlparse(self.path).path
+        m = re.match(r"^/files/(.+)$", p)
+        if m:
+            from urllib.parse import unquote
+            key = unquote(m.group(1))
+            if key not in BLOB_INDEX:
+                self.send_response(404); self.end_headers(); return
+            data, _ = BLOB_INDEX[key]
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Accept-Ranges", "bytes")
+            self.end_headers()
+            return
+        self.send_response(404); self.end_headers()
+
+    def _serve_range(self, data: bytes):
+        rng = self.headers.get("Range")
+        if rng:
+            m = re.match(r"bytes=(\d+)-(\d*)", rng)
+            if m:
+                start = int(m.group(1)); end = int(m.group(2)) if m.group(2) else len(data) - 1
+                end = min(end, len(data) - 1)
+                chunk = data[start:end + 1]
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {start}-{end}/{len(data)}")
+                self.send_header("Content-Length", str(len(chunk)))
+                self.send_header("Accept-Ranges", "bytes")
+                self.end_headers()
+                self.wfile.write(chunk)
+                return
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Accept-Ranges", "bytes")
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def urllib_unquote(s):
+    from urllib.parse import unquote
+    return unquote(s)
+
+
+def main():
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+
+    # 写成 apps.txt
+    apps_txt = f"""
+# 单 IPA：直接写仓库
+{base}/demo/single
+
+# 多 IPA：行尾「关键字.ipa」
+{base}/demo/multi  App-官方版.ipa
+
+# 只有预发布版 + 行尾 beta
+{base}/demo/beta  # beta
+
+# 没有 IPA 的项目
+{base}/demo/noipa
+
+# 贴旧版具体 IPA 链接 → 应取最新 v5.0
+{base}/demo/old-link/releases/download/v4.0/OldLink.ipa
+
+# 重复项目应跳过
+{base}/demo/single
+
+# 也能用简写
+demo/diff-ok  diff-ok.ipa
+
+# 多 IPA 不写关键字 → 应跳过并提示（另建 demo/multi-nokey 避免与上面的 demo/multi 重复）
+{base}/demo/multi-nokey
+
+# 普通行遇到预发布 → 应取最新正式版 0.9（demo/beta-stable 只有 0.9 正式版 + 1.0-beta 预发布）
+{base}/demo/beta-stable
+
+# 指定旧 tag 的 IPA 链接，但新版没同名资产 → 退回指定 tag v1.0
+{base}/demo/tag-fallback/releases/download/v1.0/OldName.ipa
+
+# 两个项目同 bundle → 只留高版本 2.0.0
+{base}/demo/dup-a
+{base}/demo/dup-b
+"""
+    with open("/tmp/test_apps.txt", "w", encoding="utf-8") as f:
+        f.write(apps_txt)
+
+    env = dict(os.environ, GITHUB_API_BASE=base, GITHUB_WEB_BASE=base,
+               DRY_RUN="1", APPS_FILE="/tmp/test_apps.txt")
+    env.pop("GH_TOKEN", None); env.pop("GITHUB_TOKEN", None)
+    r = subprocess.run([sys.executable, SCRIPT], env=env, capture_output=True, text=True)
+    print("EXIT", r.returncode)
+    print(r.stdout)
+    if r.stderr:
+        print("STDERR", r.stderr[-2000:])
+    srv.shutdown()
+
+if __name__ == "__main__":
+    main()

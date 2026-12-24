@@ -1,0 +1,59 @@
+name: Build source
+
+on:
+  # 每天北京时间 06:00 自动刷新（UTC 22:00）
+  schedule:
+    - cron: "0 22 * * *"
+  # 改完 apps.txt 保存即触发
+  push:
+    branches: [main]
+    paths:
+      - "apps.txt"
+      - "scripts/build_source.py"
+      - ".github/workflows/source.yml"
+  # 网页上手动点「Run workflow」
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-source
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build source.json
+        env:
+          # 用仓库自带的 GITHUB_TOKEN：同仓库内 API 限额 1000 次/小时，足够
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 以下为可选覆盖项（不设则用脚本默认值）
+          # SOURCE_NAME: 放纸源
+          # SOURCE_ID: com.phyasiko.ipa-source
+          # SOURCE_SUBTITLE: 个人的 IPA 软件源（AltStore / SideStore）
+          SOURCE_REPO: ${{ github.repository }}
+        run: python3 scripts/build_source.py
+
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source.json APPS.md
+          if git diff --cached --quiet; then
+            echo "没有变化，跳过提交"
+            exit 0
+          fi
+          # [skip ci]：机器人提交不再触发本 workflow，避免循环
+          git commit -m "chore: 自动更新软件源 [skip ci]"
+          git push

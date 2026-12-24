@@ -1,0 +1,667 @@
+#!/usr/bin/env python3
+"""
+ipa-source 生成器：读取 apps.txt（一行一个 GitHub 链接），生成：
+  - source.json  SideStore / AltStore 可直接添加的软件源（AltSource v2）
+  - APPS.md      人类可读的索引与本次抓取状态（含跳过原因）
+
+约定：
+  - 方案 A 纯索引：不下载/不转存 IPA 到本仓库，downloadURL 直接指原项目 Release 资产链接
+  - 每个项目只出一张卡片，只放最新正式版（或行尾 # beta 时放最新预发布版）
+  - 一个项目多个 IPA 时，行尾 "关键字.ipa" 指定资产；直接贴具体版本 IPA 链接时
+    自动去原项目取最新版里同名资产（最新版没有才退回该 tag）
+  - 版本/包名/权限不靠 Release 标题猜：用 HTTP Range 只读拉 IPA 的头和尾，
+    解析 zip 中央目录，只取 Info.plist
+  - 单条出错只跳过该条写原因，不影响其它条目
+
+可选环境变量：
+  GH_TOKEN / GITHUB_TOKEN   GitHub PAT（提高 API 限额；不配则匿名）
+  SOURCE_NAME               源名称（默认「放纸源」）
+  SOURCE_ID                 源标识（默认 com.phyasiko.ipa-source）
+  SOURCE_SUBTITLE           源副标题
+  SOURCE_ICON               源图标 URL
+  SOURCE_REPO               仓库 owner/name（默认 phyasiko/ipa-source）
+  APPS_FILE / SOURCE_FILE / INDEX_FILE  文件路径（测试用）
+  DRY_RUN=1                 不写文件，只打印
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import plistlib
+import re
+import struct
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zlib
+from dataclasses import dataclass, field
+from typing import Optional
+
+GITHUB_API = os.environ.get("GITHUB_API_BASE", "https://api.github.com")
+# 网页基址：仅本地模拟测试时改为 http://127.0.0.1:PORT，生产环境保持 https://github.com
+GITHUB_WEB = os.environ.get("GITHUB_WEB_BASE", "https://github.com").rstrip("/")
+TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+SOURCE_NAME = os.environ.get("SOURCE_NAME", "放纸源")
+SOURCE_ID = os.environ.get("SOURCE_ID", "com.phyasiko.ipa-source")
+SOURCE_SUBTITLE = os.environ.get("SOURCE_SUBTITLE", "个人的 IPA 软件源（AltStore / SideStore）")
+SOURCE_REPO = os.environ.get("SOURCE_REPO", "phyasiko/ipa-source")
+SOURCE_ICON = os.environ.get("SOURCE_ICON", f"https://github.com/{SOURCE_REPO.split('/')[0]}.png?size=256")
+DRY_RUN = os.environ.get("DRY_RUN") == "1"
+
+APPS_FILE = os.environ.get("APPS_FILE", "apps.txt")
+OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
+OUT_MD = os.environ.get("INDEX_FILE", "APPS.md")
+
+UA = "ipa-source-builder/1.0"
+RANGE_TAIL = 131072          # 尾部读取上限 128KB（EOCD + 中央目录）
+MAX_PLIST_BYTES = 1_500_000  # Info.plist 解压后上限
+BETA_FLAGS = {"beta", "测试版", "测试"}
+
+# Info.plist 隐私键 → SideStore PermissionType（见 sidestore-source-types PermissionType）
+PRIVACY_KEY_MAP = [
+    ("NSCameraUsageDescription", "camera"),
+    ("NSMicrophoneUsageDescription", "microphone"),
+    ("NSLocationWhenInUseUsageDescription", "location"),
+    ("NSLocationAlwaysAndWhenInUseUsageDescription", "location"),
+    ("NSLocationAlwaysUsageDescription", "location"),
+    ("NSContactsUsageDescription", "contacts"),
+    ("NSPhotoLibraryUsageDescription", "photos"),
+    ("NSPhotoLibraryAddUsageDescription", "photos"),
+    ("NSRemindersUsageDescription", "reminders"),
+    ("NSAppleMusicUsageDescription", "music"),
+    ("NSSpeechRecognitionUsageDescription", "speech-recognition"),
+    ("NSBluetoothAlwaysUsageDescription", "bluetooth"),
+    ("NSBluetoothPeripheralUsageDescription", "bluetooth"),
+    ("NSCalendarsUsageDescription", "calendars"),
+    ("NSFaceIDUsageDescription", "faceid"),
+    ("NSSiriUsageDescription", "siri"),
+    ("NSMotionUsageDescription", "motion"),
+]
+
+
+class FetchError(Exception):
+    pass
+
+
+# ─────────────────────────────────────────────────────────────
+# 输入：apps.txt 解析
+# ─────────────────────────────────────────────────────────────
+@dataclass
+class Entry:
+    line_no: int
+    raw: str
+    owner: str = ""
+    repo: str = ""
+    asset_keyword: str = ""   # 行尾「关键字.ipa」或从具体 IPA 链接前缀取出的匹配串
+    tag_from_link: str = ""   # 链接里的 releases/download/<tag>/ 或 releases/tag/<tag>
+    beta: bool = False
+    name_hint: str = ""
+    error: str = ""           # 行级错误（无法解析/重复）
+
+
+def parse_apps(text: str) -> list[Entry]:
+    entries: list[Entry] = []
+    seen: set[tuple[str, str]] = set()
+    for lineno, line in enumerate(text.splitlines(), 1):
+        raw = line.strip()
+        if not raw or raw.startswith("#"):
+            continue
+        m = re.search(r"https?://" + re.escape(GITHUB_WEB.replace("https://", "").replace("http://", ""))
+                      + r"/([^/\s]+)/([^/\s]+)(\S*)", raw)
+        if m:
+            owner, repo = m.group(1), m.group(2)
+            path = m.group(3) or ""
+            tail = raw[m.end():].strip()
+        else:
+            m2 = re.match(r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)\s*(.*)$", raw)
+            if not m2:
+                entries.append(Entry(lineno, raw, error="无法解析为 GitHub 链接"))
+                continue
+            owner, repo = m2.group(1), m2.group(2)
+            path = ""
+            tail = m2.group(3).strip()
+        repo = repo[:-4] if repo.endswith(".git") else repo
+
+        tag_from_link, keyword, beta, name_hint = "", "", False, ""
+
+        pd = re.search(r"/releases/download/([^/]+)/(.+)$", path)
+        pt = re.search(r"/releases/tag/([^/]+)$", path)
+        if pd:
+            tag_from_link = urllib.parse.unquote(pd.group(1))
+            link_asset = urllib.parse.unquote(pd.group(2))
+            if link_asset.lower().endswith(".ipa"):
+                keyword = link_asset[:-4]
+        elif pt:
+            tag_from_link = urllib.parse.unquote(pt.group(1))
+
+        # 行尾：# 后是注释（beta 标记 / 关键字.ipa / 名字）；不带 # 的反而是「关键字.ipa」或名字
+        head, hash_part = (tail.split("#", 1) + [""])[:2] if "#" in tail else (tail, "")
+        for tok in re.split(r"[\s,;]+", head.strip()):
+            if not tok:
+                continue
+            if tok.lower() in BETA_FLAGS:
+                beta = True
+            elif tok.lower().endswith(".ipa"):
+                keyword = tok[:-4]
+            elif not name_hint:
+                name_hint = tok
+        for tok in re.split(r"[\s,;]+", hash_part.strip()):
+            if tok not in ("",):
+                if tok.lower() in BETA_FLAGS:
+                    beta = True
+                elif not keyword and tok.lower().endswith(".ipa"):
+                    keyword = tok[:-4]
+
+        key = (owner.lower(), repo.lower())
+        if key in seen:
+            entries.append(Entry(lineno, raw, owner, repo, error="重复条目，已跳过"))
+            continue
+        seen.add(key)
+        entries.append(Entry(lineno, raw, owner, repo, asset_keyword=keyword,
+                             tag_from_link=tag_from_link, beta=beta, name_hint=name_hint))
+    return entries
+
+
+# ─────────────────────────────────────────────────────────────
+# HTTP 工具
+# ─────────────────────────────────────────────────────────────
+def _jget(url: str, retries: int = 3):
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": UA,
+               "X-GitHub-Api-Version": "2022-11-28"}
+    if TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    last = ""
+    for attempt in range(retries):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")[:200]
+            last = f"HTTP {e.code} {body}"
+            if e.code in (403, 429) and attempt < retries - 1:
+                reset = e.headers.get("X-RateLimit-Reset")
+                wait = min(max(0, int(reset) - int(time.time())) + 2, 65) if reset else 5
+                time.sleep(wait)
+                continue
+            if e.code >= 500 and attempt < retries - 1:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise FetchError(f"{url} → {last}")
+        except Exception as e:
+            last = str(e)
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+    raise FetchError(f"{url} → {last}")
+
+
+def _quote_url(url: str) -> str:
+    """资产名可能含中文/空格：只对 path 里非 ASCII 字符做百分号编码，保留 URL 结构。"""
+    p = urllib.parse.urlsplit(url)
+    path = urllib.parse.quote(p.path, safe="/%:@!$&'()*+,;=-._~")
+    return urllib.parse.urlunsplit((p.scheme, p.netloc, path, p.query, p.fragment))
+
+
+def _get_range(url: str, start: int, end: int) -> bytes:
+    if end < start:
+        return b""
+    url = _quote_url(url)
+    headers = {"User-Agent": UA, "Range": f"bytes={start}-{end}", "Accept": "*/*"}
+    if TOKEN and "api.github.com" in url:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read()
+            if r.status == 200 and len(data) > (end - start + 1):
+                return data[start:end + 1]   # 服务器忽略 Range 时自行截取
+            return data
+    except urllib.error.HTTPError as e:
+        raise FetchError(f"Range {start}-{end} → HTTP {e.code}")
+    except Exception as e:
+        raise FetchError(f"Range {start}-{end} → {e}")
+
+
+def _get_head(url: str) -> dict:
+    req = urllib.request.Request(_quote_url(url), headers={"User-Agent": UA, "Accept": "*/*"}, method="HEAD")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return {k.lower(): v for k, v in r.headers.items()}
+    except urllib.error.HTTPError as e:
+        raise FetchError(f"HEAD → HTTP {e.code}")
+    except Exception as e:
+        raise FetchError(f"HEAD → {e}")
+
+
+# ─────────────────────────────────────────────────────────────
+# 远程 zip 只读（Range）：找 Info.plist → 解析元数据
+# ─────────────────────────────────────────────────────────────
+class RemoteZip:
+    def __init__(self, url: str):
+        self.url = url
+        h = _get_head(url)
+        try:
+            self.total = int(h.get("content-length", "0"))
+        except ValueError:
+            self.total = 0
+        if self.total <= 22:
+            # 没拿到长度：先读尾块，再按 EOCD 里的 cd 推
+            self.total = 0
+        self.entries = self._parse_cd()
+
+    def _tail(self) -> tuple[bytes, int]:
+        if self.total:
+            start = max(0, self.total - RANGE_TAIL)
+            return _get_range(self.url, start, self.total - 1), start
+        chunk = _get_range(self.url, 0, RANGE_TAIL - 1)
+        return chunk, 0
+
+    def _parse_cd(self) -> list[dict]:
+        tail, tail_start = self._tail()
+        eocd = tail.rfind(b"PK\x05\x06")
+        if eocd < 0 or eocd + 22 > len(tail):
+            raise FetchError("zip 无效：找不到 EOCD")
+        total_entries = struct.unpack_from("<H", tail, eocd + 10)[0]
+        cd_size = struct.unpack_from("<I", tail, eocd + 12)[0]
+        cd_offset = struct.unpack_from("<I", tail, eocd + 16)[0]
+        if cd_offset == 0xFFFFFFFF or cd_size == 0xFFFFFFFF or total_entries == 0xFFFF:
+            loc = tail.rfind(b"PK\x06\x07", 0, eocd)
+            if loc < 0 or loc + 20 > len(tail):
+                raise FetchError("zip64 目录定位失败")
+            z64_off = struct.unpack_from("<Q", tail, loc + 8)[0]
+            rec = _get_range(self.url, z64_off, z64_off + 75)
+            if rec[:4] != b"PK\x06\x06":
+                raise FetchError("zip64 EOCD 无效")
+            total_entries = struct.unpack_from("<Q", rec, 32)[0]
+            cd_size = struct.unpack_from("<Q", rec, 40)[0]
+            cd_offset = struct.unpack_from("<Q", rec, 48)[0]
+        if cd_offset >= tail_start and cd_offset - tail_start + cd_size <= len(tail):
+            cd = tail[cd_offset - tail_start: cd_offset - tail_start + cd_size]
+        else:
+            cd = _get_range(self.url, cd_offset, cd_offset + cd_size - 1)
+        if len(cd) < cd_size:
+            raise FetchError("zip 中央目录读取不完整")
+
+        entries, pos = [], 0
+        while pos + 46 <= len(cd) and cd[pos:pos + 4] == b"PK\x01\x02":
+            (_sig, _vm, _vn, _fl, method, _mt, _md, _crc,
+             csize, usize, fn_len, extra_len, comment_len,
+             _ds, _ia, _ea, local_off) = struct.unpack_from("<IHHHHHHIIIHHHHHII", cd, pos)
+            fn = cd[pos + 46: pos + 46 + fn_len].decode("utf-8", "replace")
+            extra = cd[pos + 46 + fn_len: pos + 46 + fn_len + extra_len]
+            if csize == 0xFFFFFFFF or usize == 0xFFFFFFFF or local_off == 0xFFFFFFFF:
+                epos = 0
+                while epos + 4 <= len(extra):
+                    hid, hsz = struct.unpack_from("<HH", extra, epos)
+                    if hid == 0x0001:
+                        vals = extra[epos + 4: epos + 4 + hsz]
+                        vp = 0
+                        if usize == 0xFFFFFFFF and vp + 8 <= len(vals):
+                            usize = struct.unpack_from("<Q", vals, vp)[0]; vp += 8
+                        if csize == 0xFFFFFFFF and vp + 8 <= len(vals):
+                            csize = struct.unpack_from("<Q", vals, vp)[0]; vp += 8
+                        if local_off == 0xFFFFFFFF and vp + 8 <= len(vals):
+                            local_off = struct.unpack_from("<Q", vals, vp)[0]; vp += 8
+                        break
+                    epos += 4 + hsz
+            entries.append({"name": fn, "method": method, "csize": csize,
+                            "usize": usize, "local_off": local_off})
+            pos += 46 + fn_len + extra_len + comment_len
+        return entries
+
+    def read_file(self, entry: dict) -> bytes:
+        lh = _get_range(self.url, entry["local_off"], entry["local_off"] + 4096)
+        if lh[:4] != b"PK\x03\x04":
+            raise FetchError("zip 本地文件头无效")
+        fn_len = struct.unpack_from("<H", lh, 26)[0]
+        extra_len = struct.unpack_from("<H", lh, 28)[0]
+        start = entry["local_off"] + 30 + fn_len + extra_len
+        raw = _get_range(self.url, start, start + entry["csize"] - 1)
+        if entry["method"] == 0:
+            out = raw
+        elif entry["method"] == 8:
+            out = zlib.decompress(raw, -15)
+        else:
+            raise FetchError(f"不支持的 zip 压缩方式 method={entry['method']}")
+        if len(out) > MAX_PLIST_BYTES:
+            raise FetchError("文件过大")
+        return out
+
+    def main_info_plist(self) -> dict:
+        cands = []
+        for e in self.entries:
+            low = e["name"].lower()
+            if low.endswith(".app/info.plist"):
+                if "/plugins/" in low or "/watch/" in low or "/extensions/" in low:
+                    continue
+                cands.append(e)
+        if not cands:
+            raise FetchError("IPA 内未找到主 Info.plist")
+        cands.sort(key=lambda e: e["name"].count("/"))
+        raw = self.read_file(cands[0])
+        info = plistlib.loads(raw)
+        if not isinstance(info, dict):
+            raise FetchError("Info.plist 解析失败")
+        return info
+
+
+def parse_ipa_metadata(url: str) -> dict:
+    info = RemoteZip(url).main_info_plist()
+    return {
+        "bundle_id": str(info.get("CFBundleIdentifier") or ""),
+        "version": str(info.get("CFBundleShortVersionString") or ""),
+        "build": str(info.get("CFBundleVersion") or ""),
+        "name": str(info.get("CFBundleDisplayName") or info.get("CFBundleName") or ""),
+        "min_os": str(info.get("MinimumOSVersion") or ""),
+        "permissions": extract_permissions(info),
+        "usage_descriptions": {k: str(v) for k, v in info.items()
+                               if isinstance(k, str) and k.startswith("NS") and k.endswith("UsageDescription")},
+    }
+
+
+def extract_permissions(info: dict) -> list[dict]:
+    out, seen = [], set()
+    for key, ptype in PRIVACY_KEY_MAP:
+        if ptype in seen or key not in info:
+            continue
+        val = info.get(key)
+        if isinstance(val, str) and val.strip():
+            seen.add(ptype)
+            out.append({"type": ptype, "usageDescription": val.strip()})
+    modes = info.get("UIBackgroundModes")
+    if isinstance(modes, list) and "fetch" in [str(x).lower() for x in modes]:
+        out.append({"type": "background-fetch", "usageDescription": "后台获取内容"})
+    return out
+
+
+# ─────────────────────────────────────────────────────────────
+# Release / 资产选择
+# ─────────────────────────────────────────────────────────────
+def _rel_key(r: dict) -> str:
+    return r.get("published_at") or r.get("created_at") or ""
+
+
+def latest_release(owner: str, repo: str, beta: bool) -> tuple[Optional[dict], str]:
+    try:
+        rels = _jget(f"{GITHUB_API}/repos/{owner}/{repo}/releases?per_page=30")
+    except FetchError as e:
+        return None, f"读取 Release 失败：{e}"
+    if not isinstance(rels, list) or not rels:
+        return None, "项目没有 GitHub Release"
+    stable = [r for r in rels if not r.get("draft") and not r.get("prerelease")]
+    pre = [r for r in rels if not r.get("draft") and r.get("prerelease")]
+    if beta:
+        if pre:
+            return sorted(pre, key=_rel_key, reverse=True)[0], ""
+        if stable:
+            return sorted(stable, key=_rel_key, reverse=True)[0], "标了 beta，但没有预发布版，已用最新正式版"
+        return None, "没有可用的 Release"
+    if not stable:
+        return None, "没有正式版 Release（想跟预发布版请在该行行尾加 # beta）"
+    return sorted(stable, key=_rel_key, reverse=True)[0], ""
+
+
+def pick_asset(assets: list[dict], keyword: str) -> tuple[Optional[dict], str]:
+    ipas = [a for a in assets if str(a.get("name", "")).lower().endswith(".ipa")]
+    if not ipas:
+        return None, "该 Release 没有 .ipa 资产"
+    if keyword:
+        base = keyword[:-4] if keyword.lower().endswith(".ipa") else keyword
+        matches = [a for a in ipas if base.lower() in a["name"].lower()]
+        if len(matches) == 1:
+            return matches[0], ""
+        if not matches:
+            return None, f"没有文件名含「{base}」的 .ipa（现有：{', '.join(a['name'] for a in ipas[:6])}）"
+        matches.sort(key=lambda a: (len(a["name"]), a["name"]))
+        return matches[0], f"关键字匹配到多个，已取 {matches[0]['name']}"
+    if len(ipas) == 1:
+        return ipas[0], ""
+    return None, f"有 {len(ipas)} 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：{', '.join(a['name'] for a in ipas[:8])}）"
+
+
+# ─────────────────────────────────────────────────────────────
+# 单条解析 + 汇总
+# ─────────────────────────────────────────────────────────────
+@dataclass
+class Info:
+    line: int
+    raw: str
+    status: str = "skip"
+    reason: str = ""
+    note: str = ""
+    owner: str = ""
+    repo: str = ""
+    name: str = ""
+    bundle_id: str = ""
+    version: str = ""
+    tag: str = ""
+    asset: str = ""
+    min_os: str = ""
+    size: int = 0
+    date: str = ""
+    beta: bool = False
+    app: Optional[dict] = None
+
+
+def _iso(rel: dict) -> str:
+    s = rel.get("published_at") or rel.get("created_at") or ""
+    m = re.match(r"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})", s)
+    if m:
+        return f"{m.group(1)}T{m.group(2)}Z"
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _repo_desc(owner: str, repo: str) -> str:
+    try:
+        return str(_jget(f"{GITHUB_API}/repos/{owner}/{repo}").get("description") or "")
+    except Exception:
+        return ""
+
+
+def resolve(entry: Entry) -> Info:
+    inf = Info(line=entry.line_no, raw=entry.raw, owner=entry.owner, repo=entry.repo, beta=entry.beta)
+    if entry.error:
+        inf.reason = entry.error
+        return inf
+    rel: Optional[dict] = None
+    note = ""
+    if entry.tag_from_link:
+        # 链接带 tag（解法一：用户贴的是旧版 IPA 链接）：
+        # 先看最新版有没有同名资产；有就取最新，没有才退回指定 tag
+        rel_latest, why = latest_release(entry.owner, entry.repo, entry.beta)
+        if rel_latest is not None:
+            a, aw = pick_asset(rel_latest.get("assets") or [], entry.asset_keyword)
+            if a is not None:
+                rel = rel_latest
+                note = f"链接指定 {entry.tag_from_link}，但已取最新版里的同名 IPA（{a['name']}）"
+            else:
+                try:
+                    rel = _jget(f"{GITHUB_API}/repos/{entry.owner}/{entry.repo}/releases/tags/"
+                                + urllib.parse.quote(entry.tag_from_link, safe=""))
+                    note = f"最新版里没有匹配资产（{aw}），退回链接指定版本 {entry.tag_from_link}"
+                except FetchError as e:
+                    inf.reason = f"指定 tag {entry.tag_from_link} 读取失败：{e}"
+                    return inf
+        else:
+            try:
+                rel = _jget(f"{GITHUB_API}/repos/{entry.owner}/{entry.repo}/releases/tags/"
+                            + urllib.parse.quote(entry.tag_from_link, safe=""))
+            except FetchError as e:
+                inf.reason = f"{why}；指定 tag 也读取失败：{e}"
+                return inf
+    else:
+        rel, why = latest_release(entry.owner, entry.repo, entry.beta)
+        if rel is None:
+            inf.reason = why
+            return inf
+        if "beta" in why:
+            note = why
+
+    asset, why = pick_asset(rel.get("assets") or [], entry.asset_keyword)
+    if asset is None:
+        inf.reason = why
+        return inf
+    url = asset.get("browser_download_url") or ""
+    if not url:
+        inf.reason = "资产没有下载链接"
+        return inf
+    try:
+        meta = parse_ipa_metadata(url)
+    except Exception as e:
+        inf.reason = f"解析 IPA 识别信息失败：{e}"
+        return inf
+    if not meta["bundle_id"] or not meta["version"]:
+        inf.reason = "IPA 的 Info.plist 缺 bundleIdentifier 或版本号"
+        return inf
+
+    name = entry.name_hint or meta["name"] or entry.repo
+    if name.lower().endswith(".ipa"):
+        name = meta["name"] or entry.repo
+    desc_repo = _repo_desc(entry.owner, entry.repo)
+    blurb = f"{name}（{entry.owner}/{entry.repo}）"
+    if desc_repo:
+        blurb += f"：{desc_repo}"
+    if entry.beta:
+        blurb += " [beta 测试版通道]"
+
+    date = _iso(rel)
+    ver_obj = {
+        "version": meta["version"],
+        "date": date,
+        "downloadURL": url,
+        "size": int(asset.get("size") or 0),
+        "localizedDescription": str(rel.get("body") or "")[:2000],
+    }
+    if meta["min_os"]:
+        ver_obj["minOSVersion"] = meta["min_os"]
+    app = {
+        "name": name,
+        "bundleIdentifier": meta["bundle_id"],
+        "developerName": entry.owner,
+        "subtitle": (desc_repo or meta["name"] or name)[:80],
+        "localizedDescription": blurb,
+        "iconURL": f"https://github.com/{entry.owner}.png?size=256",
+        "tintColor": "#3580F0",
+        "versions": [ver_obj],
+        # 兼容旧字段
+        "version": meta["version"],
+        "versionDate": date,
+        "size": ver_obj["size"],
+        "downloadURL": url,
+        "versionDescription": ver_obj["localizedDescription"],
+        "beta": bool(entry.beta),
+    }
+    if meta["permissions"]:
+        app["permissions"] = meta["permissions"]
+
+    inf.status, inf.reason, inf.note = "ok", "", note
+    inf.name, inf.bundle_id, inf.version = name, meta["bundle_id"], meta["version"]
+    inf.tag = str(rel.get("tag_name") or "")
+    inf.asset = asset.get("name", "")
+    inf.min_os, inf.size, inf.date = meta["min_os"], ver_obj["size"], date
+    inf.app = app
+    return inf
+
+
+def semver_key(v: str) -> tuple:
+    nums = [int(x) for x in re.findall(r"\d+", v)[:4]]
+    return tuple(nums + [0] * (4 - len(nums)))
+
+
+def build(entries: list[Entry]) -> list[Info]:
+    infos = [resolve(e) for e in entries]
+    # 同一 bundleIdentifier 只留版本最高的一条（其余标 skip 并注明）
+    best: dict[str, Info] = {}
+    for inf in infos:
+        if inf.status != "ok" or inf.app is None:
+            continue
+        bid = inf.bundle_id
+        if bid not in best or semver_key(inf.version) > semver_key(best[bid].version):
+            best[bid] = inf
+    for inf in infos:
+        if inf.status == "ok" and inf.app is not None and best.get(inf.bundle_id) is not inf:
+            inf.status = "skip"
+            inf.reason = f"bundleIdentifier 重复，已保留版本更高的一条（{best[inf.bundle_id].version}）"
+            inf.app = None
+    return infos
+
+
+# ─────────────────────────────────────────────────────────────
+# 输出
+# ─────────────────────────────────────────────────────────────
+def render(infos: list[Info]) -> tuple[str, str]:
+    apps = [i.app for i in infos if i.status == "ok" and i.app]
+    source = {
+        "name": SOURCE_NAME,
+        "identifier": SOURCE_ID,
+        "subtitle": SOURCE_SUBTITLE,
+        "description": f"{SOURCE_SUBTITLE}；由 apps.txt 每日自动生成（GitHub Actions）",
+        "iconURL": SOURCE_ICON,
+        "website": f"https://github.com/{SOURCE_REPO}",
+        "version": "1.0",
+        "apps": apps,
+    }
+    json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
+
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    skipped = [i for i in infos if i.status != "ok"]
+    L = [f"# {SOURCE_NAME} · 应用索引", "",
+         f"生成时间：{now}　｜　收录 **{len(apps)}** 个应用，跳过 {len(skipped)} 条", "",
+         "SideStore → Sources → + 添加：", "",
+         "```", f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_JSON}", "```", "",
+         "| 行 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 |",
+         "|----|------|-----------|------|---------|------|------|"]
+    for i in infos:
+        if i.status != "ok":
+            continue
+        mb = f"{i.size / 1048576:.2f} MB" if i.size else "?"
+        L.append(f"| {i.line} | **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} | {'beta' if i.beta else '正式'} |")
+    L += ["", "## 本次抓取详情", ""]
+    for i in sorted(infos, key=lambda x: x.line):
+        if i.status == "ok":
+            L.append(f"- ✅ 第 {i.line} 行 **{i.name}** · {i.bundle_id} · {i.version}（tag `{i.tag}` · 资产 `{i.asset}`）")
+            if i.note:
+                L.append(f"  - {i.note}")
+        else:
+            L.append(f"- ⚠️ 第 {i.line} 行跳过：{i.reason}")
+    L += ["", "## 维护说明", "",
+          "- 编辑 `apps.txt`：一行一个 GitHub 链接（空行、`#` 注释行忽略）",
+          "- 同一项目多个 IPA：行尾写 `关键字.ipa` 指定；只贴某个版本的具体 IPA 链接时，自动取项目最新版里的同名 IPA",
+          "- 想跟预发布/测试版：行尾加 `# beta`",
+          "- 保存后自动触发 Action；每天北京时间 06:00 也会自动刷新",
+          "- 每个项目只出一张卡片、只收最新版本（方案 A：不转存 IPA，链接直达原项目 Release）", ""]
+    return json_text, "\n".join(L)
+
+
+def main() -> int:
+    with open(APPS_FILE, encoding="utf-8") as f:
+        entries = parse_apps(f.read())
+    print(f"apps.txt 解析出 {len(entries)} 条")
+    infos = build(entries)
+    json_text, md_text = render(infos)
+    ok = sum(1 for i in infos if i.status == "ok")
+    print(f"成功 {ok} 条，跳过 {len(infos) - ok} 条")
+    for i in infos:
+        print(f"  L{i.line}: {i.status} {i.name} {i.version} {i.reason if i.status != 'ok' else ''}")
+    if DRY_RUN:
+        print("──────── source.json ────────")
+        print(json_text)
+        print("──────── APPS.md ────────")
+        print(md_text)
+        return 0
+    with open(OUT_JSON, "w", encoding="utf-8") as f:
+        f.write(json_text)
+    with open(OUT_MD, "w", encoding="utf-8") as f:
+        f.write(md_text)
+    # 校验生成物可解析
+    json.loads(json_text)
+    print(f"已写出 {OUT_JSON} / {OUT_MD}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
