@@ -57,15 +57,23 @@ https://github.com/owner/repo  落纸.ipa  # beta
 ## 自定义源图标
 
 源列表里的**源图标** = 仓库根目录的 `icon.png`（256×256，方形/圆角都行）。
-`source.json` 的 `iconURL` 会自动变成：
+`source.json` 的 `iconURL` 会自动变成（末尾带 8 位内容哈希，换图就变）：
 
 ```
-https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png
+https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 ```
 
 换图标：在 GitHub 网页上点开 `icon.png` → 右上角铅笔/上传按钮 → 直接上传你的图片替换掉即可。
-（换完不用等 Action 重建 `source.json`，SideStore 是直接去取 `iconURL` 这张图的；若还显示旧图，
-多半是缓存，清掉 SideStore 的源缓存或过几分钟再刷新。）
+因为 `icon.png` 在 workflow 的监听的路径里，推上去会自动重跑一次，把 `?v=` 更新成新图哈希。
+
+**为什么刚换完还看到旧图（三个缓存层）：**
+
+1. `raw.githubusercontent.com` 的 CDN：`cache-control: max-age=300`，最长 5 分钟
+2. 浏览器 / GitHub 页面图片缓存（同一个 URL 会直接用本地缓存）
+3. SideStore 自己会记住源的图标：源列表里拉一下刷新，或删掉源重新添加才会重新下载
+
+`?v=` 内容哈希就是为第 1、3 层准备的：图换了 URL 就换了，缓存自然失效。
+若 SideStore 还显示旧图，在源页面下拉刷新或重启 App 即可。
 
 - 也支持 `icon.jpg` / `icon.jpeg` / `icon.webp`（优先级 `icon.png` 最高）
 - 想用外链图片而不放文件：在 Action 里设 `SOURCE_ICON` 环境变量（或本地 `SOURCE_ICON=... python3 scripts/build_source.py`）

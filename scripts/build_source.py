@@ -26,6 +26,7 @@ ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import os
 import plistlib
@@ -62,7 +63,10 @@ def _detect_icon_url() -> str:
         return env
     for name in ICON_NAMES:
         if os.path.exists(name):
-            return f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{name}"
+            # 带内容哈希：换图后 URL 变化，绕过 raw CDN（max-age=300）和 SideStore 的旧图缓存
+            with open(name, "rb") as f:
+                ver = hashlib.sha256(f.read()).hexdigest()[:8]
+            return f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{name}?v={ver}"
     return f"https://github.com/{SOURCE_REPO.split('/')[0]}.png?size=256"
 
 

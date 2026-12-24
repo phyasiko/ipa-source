@@ -381,7 +381,8 @@ demo/diff-ok  diff-ok.ipa
     assert "camera" in [p["type"] for p in apps["com.demo.single"]["permissions"]]
     assert "photos" in [p["type"] for p in apps["com.demo.multi.official"]["permissions"]]
     # 源图标：仓库根目录有 icon.png → 自动用 raw 链接
-    assert src["iconURL"].endswith("/main/icon.png"), src["iconURL"]
+    assert "/main/icon.png?v=" in src["iconURL"], src["iconURL"]
+    assert src["iconURL"].startswith("https://raw.githubusercontent.com/")
     # 跳过的 4 条都写了原因
     for reason in ("该 Release 没有 .ipa 资产", "重复条目，已跳过",
                    "有 2 个 .ipa", "bundleIdentifier 重复"):
