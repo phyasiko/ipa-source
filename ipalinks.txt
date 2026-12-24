@@ -29,6 +29,3 @@
 
 # 落纸（极简 TXT 编辑器，公开正式版）
 https://github.com/phyasiko/minimal-txt  落纸.ipa
-
-# 临时端到端验证（随后会删掉）
-https://github.com/utmapp/UTM  UTM.ipa
