@@ -1,6 +1,6 @@
 # 放纸源 · 应用索引
 
-生成时间：2026-12-24 16:19 UTC　｜　收录 **3** 个应用，跳过 0 条
+生成时间：2026-12-24 16:29 UTC　｜　收录 **7** 个应用，跳过 1 条
 
 SideStore → Sources → + 添加：
 
@@ -13,12 +13,21 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
 | 33 | **iReloc** | `com.ireloc.ios` | 1.1.0 | 16.0 | 6.53 MB | 正式 |
 | 35 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 |
 | 37 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 |
+| 41 | **PiliPlus** | `com.example.piliplus` | 2.2.1 | 15.0 | 23.89 MB | 正式 |
+| 43 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 |
+| 45 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.24 | 14.0 | 8.60 MB | 正式 |
+| 47 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 |
 
 ## 本次抓取详情
 
 - ✅ 第 33 行 **iReloc** · com.ireloc.ios · 1.1.0（tag `1.1.0` · 资产 `iReloc-v1.1.0.ipa`）
 - ✅ 第 35 行 **Reza** · app.swiftgram.ios · 13.5（tag `v13.5-b34673` · 资产 `Reza-13.5-b34673.ipa`）
 - ✅ 第 37 行 **Erosion** · com.jbdotparty.Erosion · 1.0.19（tag `v1.0.19` · 资产 `Erosion_v1.0.19_Bilingual.ipa`）
+- ⚠️ 第 39 行跳过：有 2 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：YTKACE_1.3.1_YouTube_21.51.1.ipa, YTKACE_1.3.1_YouTube_iOS16_21.33.6.ipa）
+- ✅ 第 41 行 **PiliPlus** · com.example.piliplus · 2.2.1（tag `2.2.1` · 资产 `PiliPlus_ios_2.2.1+5655.ipa`）
+- ✅ 第 43 行 **WQManager** · mumu.pduola.WQManager · 0.7.3（tag `v0.7.3` · 资产 `WQManager-0.7.3.ipa`）
+- ✅ 第 45 行 **Fanqie Novel Downloader** · com.pofl.fanqienoveldownloader · 2026.12.24（tag `unsigned-v2026.12.24-252-r965` · 资产 `FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa`）
+- ✅ 第 47 行 **HotCards** · cn.naivetomcat.hotcards · 1.4.0（tag `v1.4.0` · 资产 `HotCards-unsigned.ipa`）
 
 ## 维护说明
 
