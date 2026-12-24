@@ -386,7 +386,18 @@ demo/diff-ok  diff-ok.ipa
     for reason in ("该 Release 没有 .ipa 资产", "重复条目，已跳过",
                    "有 2 个 .ipa", "bundleIdentifier 重复"):
         assert reason in r.stdout, reason
-    print("\n✅ 全部断言通过：8 个 app、版本/权限/通道/源图标/跳过原因均符合预期")
+    # 认证头只应对 api.github.com 发送（资产链接会 302 到对象存储，带 Authorization 会 401）
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bs", SCRIPT)
+    bs = importlib.util.module_from_spec(spec); sys.modules["bs"] = bs; spec.loader.exec_module(bs)
+    bs.TOKEN = "test-token"
+    assert bs._auth_headers("https://api.github.com/repos/a/b") == {"Authorization": "Bearer test-token"}
+    assert bs._auth_headers("https://github.com/a/b/releases/download/v1/x.ipa") == {}
+    assert bs._auth_headers("https://objects.githubusercontent.com/x") == {}
+    bs.TOKEN = ""
+    assert bs._auth_headers("https://api.github.com/repos/a/b") == {}
+
+    print("\n✅ 全部断言通过：8 个 app、版本/权限/通道/源图标/跳过原因/认证头范围均符合预期")
     srv.shutdown()
 
 if __name__ == "__main__":

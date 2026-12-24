@@ -224,9 +224,18 @@ def _quote_url(url: str) -> str:
     return urllib.parse.urlunsplit((p.scheme, p.netloc, path, p.query, p.fragment))
 
 
-def _is_github_host(url: str) -> bool:
+def _auth_headers(url: str) -> dict:
+    """只给 api.github.com 带 Authorization。
+
+    坑：Release 资产链接（github.com/.../releases/download/...）会 302 到对象存储的签名 URL，
+    urllib 跟随重定向时会把 Authorization 一起带过去，签名链接就变成 401。
+    """
+    if not TOKEN:
+        return {}
     host = (urllib.parse.urlsplit(url).hostname or "").lower()
-    return host == "github.com" or host == "api.github.com" or host.endswith(".github.com")
+    if host == "api.github.com":
+        return {"Authorization": f"Bearer {TOKEN}"}
+    return {}
 
 
 def _get_range(url: str, start: int, end: int, retries: int = 3) -> bytes:
@@ -234,8 +243,7 @@ def _get_range(url: str, start: int, end: int, retries: int = 3) -> bytes:
         return b""
     url = _quote_url(url)
     headers = {"User-Agent": UA, "Range": f"bytes={start}-{end}", "Accept": "*/*"}
-    if TOKEN and _is_github_host(url):
-        headers["Authorization"] = f"Bearer {TOKEN}"
+    headers.update(_auth_headers(url))
     last = ""
     for attempt in range(retries):
         req = urllib.request.Request(url, headers=headers)
@@ -264,8 +272,7 @@ def _get_range(url: str, start: int, end: int, retries: int = 3) -> bytes:
 def _get_head(url: str, retries: int = 3) -> dict:
     url = _quote_url(url)
     headers = {"User-Agent": UA, "Accept": "*/*"}
-    if TOKEN and _is_github_host(url):
-        headers["Authorization"] = f"Bearer {TOKEN}"
+    headers.update(_auth_headers(url))
     last = ""
     for attempt in range(retries):
         req = urllib.request.Request(url, headers=headers, method="HEAD")
