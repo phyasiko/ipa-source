@@ -46,7 +46,7 @@
       "developerName": "RegramDev",
       "subtitle": "Telegram-iOS",
       "localizedDescription": "Reza（RegramDev/Regram-ios）：Telegram-iOS",
-      "iconURL": "https://github.com/RegramDev.png?size=256",
+      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/app.swiftgram.ios.png?v=e7e11416",
       "tintColor": "#3580F0",
       "versions": [
         {
