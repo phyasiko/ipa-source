@@ -44,7 +44,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 GITHUB_API = os.environ.get("GITHUB_API_BASE", "https://api.github.com")
@@ -1003,9 +1003,14 @@ def build(entries: list[Entry]) -> list[Info]:
 # ─────────────────────────────────────────────────────────────
 # 输出
 # ─────────────────────────────────────────────────────────────
-def _source_dict(infos: list[Info]) -> dict:
+def render(infos: list[Info]) -> tuple[dict, str]:
+    """返回 (直连源对象, APPS.md 文本)。
+
+    源对象单独返回（而不是字符串），加速版由同一个 dict 派生，避免「先序列化再
+    反序列化」绕一圈——少一次解析、也少一处可能出错的格式假设。
+    """
     apps = [i.app for i in infos if i.status == "ok" and i.app]
-    return {
+    source = {
         "name": SOURCE_NAME,
         "identifier": SOURCE_ID,
         "subtitle": SOURCE_SUBTITLE,
@@ -1022,11 +1027,6 @@ def _source_dict(infos: list[Info]) -> dict:
         "version": "1.0",
         "apps": apps,
     }
-
-
-def render(infos: list[Info]) -> tuple[str, str]:
-    source = _source_dict(infos)
-    json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
 
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     skipped = [i for i in infos if i.status != "ok"]
@@ -1065,7 +1065,7 @@ def render(infos: list[Info]) -> tuple[str, str]:
           "- 保存后自动触发 Action；每天北京时间 06:00 也会自动刷新",
           f"- 同时生成直连版 `{OUT_JSON}` 与加速版 `{OUT_ACCEL}`（后者所有下载/图标链接前加 `{ACCEL_PREFIX}`）",
           "- 每个项目只出一张卡片、只收最新版本（方案 A：不转存 IPA，链接直达原项目 Release）", ""]
-    return json_text, "\n".join(L)
+    return source, "\n".join(L)
 
 
 def _write_icons(infos: list) -> set:
@@ -1110,10 +1110,11 @@ def main() -> int:
     entries = parse_apps(norm_text)
     print(f"ipalinks.txt 解析出 {len(entries)} 条")
     infos = build(entries)
-    json_text, md_text = render(infos)
+    source, md_text = render(infos)
+    json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
     accel_text = ""
     if ACCEL_PREFIX:
-        accel_text = json.dumps(accel_source(json.loads(json_text)),
+        accel_text = json.dumps(accel_source(source),
                                 ensure_ascii=False, indent=2) + "\n"
     ok = sum(1 for i in infos if i.status == "ok")
     print(f"成功 {ok} 条，跳过 {len(infos) - ok} 条")

@@ -11,6 +11,9 @@ on:
       - "ipalinks.txt"
       - "scripts/build_source.py"
       - "icon.png"
+      - "icon.jpg"
+      - "icon.jpeg"
+      - "icon.webp"
       - ".github/workflows/source.yml"
   # 网页上手动点「Run workflow」
   workflow_dispatch:
