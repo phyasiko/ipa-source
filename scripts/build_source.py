@@ -206,35 +206,67 @@ def _quote_url(url: str) -> str:
     return urllib.parse.urlunsplit((p.scheme, p.netloc, path, p.query, p.fragment))
 
 
-def _get_range(url: str, start: int, end: int) -> bytes:
+def _is_github_host(url: str) -> bool:
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    return host == "github.com" or host == "api.github.com" or host.endswith(".github.com")
+
+
+def _get_range(url: str, start: int, end: int, retries: int = 3) -> bytes:
     if end < start:
         return b""
     url = _quote_url(url)
     headers = {"User-Agent": UA, "Range": f"bytes={start}-{end}", "Accept": "*/*"}
-    if TOKEN and "api.github.com" in url:
+    if TOKEN and _is_github_host(url):
         headers["Authorization"] = f"Bearer {TOKEN}"
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = r.read()
-            if r.status == 200 and len(data) > (end - start + 1):
-                return data[start:end + 1]   # 服务器忽略 Range 时自行截取
-            return data
-    except urllib.error.HTTPError as e:
-        raise FetchError(f"Range {start}-{end} → HTTP {e.code}")
-    except Exception as e:
-        raise FetchError(f"Range {start}-{end} → {e}")
+    last = ""
+    for attempt in range(retries):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+                if r.status == 200 and len(data) > (end - start + 1):
+                    return data[start:end + 1]   # 服务器忽略 Range 时自行截取
+                return data
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+            # 5xx / 429 多为 CDN 瞬时错误，重试
+            if (e.code >= 500 or e.code == 429) and attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise FetchError(f"Range {start}-{end} → {last}")
+        except Exception as e:
+            last = str(e)
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise FetchError(f"Range {start}-{end} → {last}")
+    raise FetchError(f"Range {start}-{end} → {last}")
 
 
-def _get_head(url: str) -> dict:
-    req = urllib.request.Request(_quote_url(url), headers={"User-Agent": UA, "Accept": "*/*"}, method="HEAD")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return {k.lower(): v for k, v in r.headers.items()}
-    except urllib.error.HTTPError as e:
-        raise FetchError(f"HEAD → HTTP {e.code}")
-    except Exception as e:
-        raise FetchError(f"HEAD → {e}")
+def _get_head(url: str, retries: int = 3) -> dict:
+    url = _quote_url(url)
+    headers = {"User-Agent": UA, "Accept": "*/*"}
+    if TOKEN and _is_github_host(url):
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    last = ""
+    for attempt in range(retries):
+        req = urllib.request.Request(url, headers=headers, method="HEAD")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return {k.lower(): v for k, v in r.headers.items()}
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+            if (e.code >= 500 or e.code == 429) and attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise FetchError(f"HEAD → {last}")
+        except Exception as e:
+            last = str(e)
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise FetchError(f"HEAD → {last}")
+    raise FetchError(f"HEAD → {last}")
 
 
 # ─────────────────────────────────────────────────────────────
