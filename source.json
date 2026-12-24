@@ -3,7 +3,7 @@
   "identifier": "com.phyasiko.ipa-source",
   "subtitle": "个人的 IPA 软件源（AltStore / SideStore）",
   "description": "个人的 IPA 软件源（AltStore / SideStore）；由 ipalinks.txt 每日自动生成（GitHub Actions）",
-  "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=fdd571ae",
   "website": "https://github.com/phyasiko/ipa-source",
   "version": "1.0",
   "apps": [
