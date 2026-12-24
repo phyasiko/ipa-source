@@ -1,6 +1,6 @@
 # 放纸源 · 应用索引
 
-生成时间：2026-12-24 15:30 UTC　｜　收录 **0** 个应用，跳过 1 条
+生成时间：2026-12-24 15:38 UTC　｜　收录 **3** 个应用，跳过 0 条
 
 SideStore → Sources → + 添加：
 
@@ -10,10 +10,15 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
 
 | 行 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 |
 |----|------|-----------|------|---------|------|------|
+| 30 | **iReloc** | `com.ireloc.ios` | 1.1.0 | 16.0 | 6.53 MB | 正式 |
+| 32 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 |
+| 34 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 |
 
 ## 本次抓取详情
 
-- ⚠️ 第 31 行跳过：项目没有 GitHub Release
+- ✅ 第 30 行 **iReloc** · com.ireloc.ios · 1.1.0（tag `1.1.0` · 资产 `iReloc-v1.1.0.ipa`）
+- ✅ 第 32 行 **Reza** · app.swiftgram.ios · 13.5（tag `v13.5-b34673` · 资产 `Reza-13.5-b34673.ipa`）
+- ✅ 第 34 行 **Erosion** · com.jbdotparty.Erosion · 1.0.19（tag `v1.0.19` · 资产 `Erosion_v1.0.19_Bilingual.ipa`）
 
 ## 维护说明
 
