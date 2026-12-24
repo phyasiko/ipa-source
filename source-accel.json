@@ -1,7 +1,7 @@
 {
-  "name": "放纸源（加速）",
+  "name": "放纸源",
   "identifier": "com.phyasiko.ipa-source.accel",
-  "subtitle": "个人的 IPA 软件源（AltStore / SideStore） · 加速版",
+  "subtitle": "个人的 IPA 软件源（AltStore / SideStore）",
   "description": "个人的 IPA 软件源（AltStore / SideStore）；由 ipalinks.txt 每日自动生成（GitHub Actions）",
   "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=fdd571ae",
   "sourceIcon": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=fdd571ae",
