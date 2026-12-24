@@ -1,6 +1,6 @@
 # 放纸源 · 应用索引
 
-生成时间：2026-12-24 15:12 UTC　｜　收录 **0** 个应用，跳过 1 条
+生成时间：2026-12-24 15:13 UTC　｜　收录 **0** 个应用，跳过 2 条
 
 SideStore → Sources → + 添加：
 
@@ -14,6 +14,7 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
 ## 本次抓取详情
 
 - ⚠️ 第 31 行跳过：项目没有 GitHub Release
+- ⚠️ 第 34 行跳过：解析 IPA 识别信息失败：HEAD → HTTP 401
 
 ## 维护说明
 
