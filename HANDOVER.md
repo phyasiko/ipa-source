@@ -90,6 +90,7 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
   - 收件箱新增 `删除 名字` 指令（见 `_DELETE_LINE_RE` / `_delete_hits`）：软件名 / repo / bundle id / owner/repo 精确匹配（忽略大小写），否则子串（≥3 字符）；多个命中全删并写提示；找不到写 `⚠️ 没找到要删除的「…」`（`render(..., notices=...)` 的引用块）。
   - 触发新增 `repository_dispatch`（`types: [shortcut]`）：workflow 里「写入收件箱（来自快捷指令）」步骤把 `client_payload.text` 原样写进收件箱（`inbox.txt` 空就直接写它；非空就把新内容排到 `inbox.queue/` 队尾）；同一段文本里链接行和 `删除 名字` 行可以混写、一起生效。`inbox.queue/` 入 git（workflow 提交步骤 `git add -A -- inbox.queue`），脚本 `_queue_entries()` 按编号先进先出消费。
   - 快捷指令合并成一个 `放纸源·更新.shortcut`（5 个动作、一次 POST，204 立刻返回，末步只显示两行短文案；输入同时支持添加和删除）。旧的 添加/删除 两个已删。
+  - 并发修了两次：① `inbox.queue` 还不存在时 `git add -A -- inbox.queue` 报 pathspec 错 → 先判目录在才 add（`387b4ce`，run 37 验证）；② 两条 dispatch 几乎同时跑，两边各自 commit 后 push，后推的会被非快进拒掉（run 40 `! [rejected] main -> main (fetch first)`）→ 「写入收件箱」步骤开头先 `git pull --rebase` 拿最新再决定写 inbox 还是队列；提交步骤 `git push` 被拒时 `git fetch` + `git pull --rebase -X ours` 重试（最多 3 次，合并时以自己这份为准）（`33d420c` + `a4c80e8`）。实测两条同时到：run 43/44 都 success，两条都生效（删 PiliPlus → 加回 PiliPlus），`inbox.txt` 清空、无 `inbox.queue` 残留。
   - 测试：新增「删除（按软件名/项目名、找不到提示、inbox 清空、source.json 移除、APPS.md 🗑 与引用块）」断言。
   - 门禁/数据：`gh_token` 在 `/tmp/gh_token`；推送用 `git push "https://x-access-token:$(cat /tmp/gh_token)@github.com/phyasiko/ipa-source.git" main`。
 - 2026-12-25 上午已推送并验证：测速功能回滚（`8624438`）、`-排除词` + inbox（`db765e5`）、APPS.md 运行结果报告（`0cc8f90`），对应 Action run 24 / 26 / 后一次均 success，线上核对过。
