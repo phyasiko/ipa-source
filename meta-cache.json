@@ -1,5 +1,23 @@
 {
   "assets": {
+    "https://github.com/Alex0510/ipadn/releases/download/2.6.0/iPadn-2.6.0.ipa": {
+      "build": "63",
+      "bundle_id": "com.local.ipadn",
+      "icon": "com.local.ipadn.png",
+      "min_os": "16.0",
+      "name": "iPadn",
+      "permissions": [
+        {
+          "type": "location",
+          "usageDescription": "仅用于在后台下载时维持灵动岛实时进度刷新（突破系统 30 秒限制），iPadn 不会读取、保存或上传你的位置信息。"
+        },
+        {
+          "type": "background-fetch",
+          "usageDescription": "后台获取内容"
+        }
+      ],
+      "version": "2.6.0"
+    },
     "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa": {
       "build": "44",
       "bundle_id": "com.jbdotparty.Erosion",
@@ -201,6 +219,7 @@
     "com.huami.facet.png",
     "com.ireloc.ios.png",
     "com.jbdotparty.Erosion.png",
+    "com.local.ipadn.png",
     "com.pofl.fanqienoveldownloader.png",
     "mumu.pduola.WQManager.png"
   ]

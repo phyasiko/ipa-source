@@ -123,6 +123,41 @@
       ]
     },
     {
+      "name": "iPadn",
+      "bundleIdentifier": "com.local.ipadn",
+      "developerName": "Alex0510",
+      "subtitle": "Search, download and install the apps you own on iPhone and iPad: older versions",
+      "localizedDescription": "iPadn（Alex0510/ipadn）：Search, download and install the apps you own on iPhone and iPad: older versions, removed apps, regional prices and native install. 11 languages. | 在 iPhone 和 iPad 上搜索、下载、安装你拥有的 App：历史版本、已下架应用、多地区比价与原生安装。",
+      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.local.ipadn.png?v=ed90550d",
+      "tintColor": "#3580F0",
+      "versions": [
+        {
+          "version": "2.6.0",
+          "date": "2026-12-24T14:35:38Z",
+          "downloadURL": "https://gh-proxy.com/https://github.com/Alex0510/ipadn/releases/download/2.6.0/iPadn-2.6.0.ipa",
+          "size": 69736731,
+          "localizedDescription": "更新说明\r\n增加账号订阅功能查看订阅记录；\r\n修复一些已知bug",
+          "minOSVersion": "16.0"
+        }
+      ],
+      "version": "2.6.0",
+      "versionDate": "2026-12-24T14:35:38Z",
+      "size": 69736731,
+      "downloadURL": "https://gh-proxy.com/https://github.com/Alex0510/ipadn/releases/download/2.6.0/iPadn-2.6.0.ipa",
+      "versionDescription": "更新说明\r\n增加账号订阅功能查看订阅记录；\r\n修复一些已知bug",
+      "beta": false,
+      "permissions": [
+        {
+          "type": "location",
+          "usageDescription": "仅用于在后台下载时维持灵动岛实时进度刷新（突破系统 30 秒限制），iPadn 不会读取、保存或上传你的位置信息。"
+        },
+        {
+          "type": "background-fetch",
+          "usageDescription": "后台获取内容"
+        }
+      ]
+    },
+    {
       "name": "iReloc",
       "bundleIdentifier": "com.ireloc.ios",
       "developerName": "copymuse",

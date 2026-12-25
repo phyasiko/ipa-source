@@ -47,6 +47,9 @@ https://github.com/POf-L/Fanqie-novel-Downloader
 # HotCards
 https://github.com/NaiveTomcat/HotCards
 
+# ipadn
+https://github.com/Alex0510/ipadn
+
 # iReloc
 https://github.com/copymuse/iReloc
 
