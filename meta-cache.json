@@ -100,6 +100,28 @@
       ],
       "version": "13.5"
     },
+    "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa": {
+      "build": "5655",
+      "bundle_id": "com.example.piliplus",
+      "icon": "com.example.piliplus.png",
+      "min_os": "15.0",
+      "name": "PiliPlus",
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "App需要您的同意,才能访问相册"
+        },
+        {
+          "type": "photos",
+          "usageDescription": "请允许APP保存图片到相册"
+        },
+        {
+          "type": "music",
+          "usageDescription": "App需要您的同意,才能访问媒体资料库"
+        }
+      ],
+      "version": "2.2.1"
+    },
     "https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa": {
       "build": "13",
       "bundle_id": "mumu.pduola.WQManager",
@@ -178,6 +200,7 @@
   "icons": [
     "app.swiftgram.ios.png",
     "cn.naivetomcat.hotcards.png",
+    "com.example.piliplus.png",
     "com.google.ios.youtube.png",
     "com.huami.facet.png",
     "com.jbdotparty.Erosion.png",

@@ -53,6 +53,9 @@ https://github.com/NaiveTomcat/HotCards
 # ipadn
 https://github.com/Alex0510/ipadn
 
+# PiliPlus
+https://github.com/bggRGjQaUbCoE/PiliPlus
+
 # Regram-ios
 https://github.com/RegramDev/Regram-ios  Reza.ipa
 
