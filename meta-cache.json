@@ -122,6 +122,48 @@
       ],
       "version": "2.2.1"
     },
+    "https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa": {
+      "build": "1",
+      "bundle_id": "io.github.ccch1mneyyy.dshgo",
+      "icon": "io.github.ccch1mneyyy.dshgo.png",
+      "min_os": "15.0",
+      "name": "DSH Go",
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "Takes photos to send to DSH as attachments."
+        },
+        {
+          "type": "microphone",
+          "usageDescription": "Used for voice input."
+        },
+        {
+          "type": "location",
+          "usageDescription": "Reads your location for requests you approve. If you enable background location protection, location updates support active on-device tasks; the protection feature does not store or send coordinates."
+        },
+        {
+          "type": "contacts",
+          "usageDescription": "Looks up or adds contacts when you approve a request from the on-device engine."
+        },
+        {
+          "type": "photos",
+          "usageDescription": "Picks images to send to DSH as attachments."
+        },
+        {
+          "type": "reminders",
+          "usageDescription": "Reads or changes reminders when you approve a request from the on-device engine."
+        },
+        {
+          "type": "speech-recognition",
+          "usageDescription": "Turns voice input into text. Where the phone can't do it by itself, the audio goes to Apple's speech service."
+        },
+        {
+          "type": "calendars",
+          "usageDescription": "Opens the calendar editor when you approve adding an event."
+        }
+      ],
+      "version": "2.3.0"
+    },
     "https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa": {
       "build": "13",
       "bundle_id": "mumu.pduola.WQManager",
@@ -206,6 +248,7 @@
     "com.jbdotparty.Erosion.png",
     "com.local.ipadn.png",
     "com.pofl.fanqienoveldownloader.png",
+    "io.github.ccch1mneyyy.dshgo.png",
     "mumu.pduola.WQManager.png"
   ]
 }

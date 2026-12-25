@@ -11,6 +11,65 @@
   "version": "1.0",
   "apps": [
     {
+      "name": "DSH Go",
+      "bundleIdentifier": "io.github.ccch1mneyyy.dshgo",
+      "developerName": "ccch1mneyyy",
+      "subtitle": "dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电",
+      "localizedDescription": "DSH Go（ccch1mneyyy/dsh-Go）：dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电脑。",
+      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/io.github.ccch1mneyyy.dshgo.png?v=667047e4",
+      "tintColor": "#3580F0",
+      "versions": [
+        {
+          "version": "2.3.0",
+          "date": "2026-12-22T17:28:23Z",
+          "downloadURL": "https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa",
+          "size": 171934776,
+          "localizedDescription": "**手机与平板安装：**\r\n- Android（推荐）：[`dsh-go-2.3.0-arm64.apk`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-arm64.apk)（279.3 MiB）\r\n- iOS 未签名包（自签安装）：[`dsh-go-2.3.0-ios-unsigned.ipa`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa)（164.0 MiB）\r\n- 鸿蒙 HarmonyOS 未签名包（自签安装）：[`dsh-go-2.3.0-ohos-unsigned.hap`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ohos-unsigned.hap)（159.8 MiB）\r\n\r\n**桌面端安装（Windows / macOS / Linux 三端齐发）：**\r\n- Windows x64 一键安装包（推荐，支持自动更新）：[`dsh-go-windows-x64-2.3.0-setup.exe`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-windows-x64-2.3.0-setup.exe)（72.0 MiB）· 便携版：[`dsh-go-windows-x64-2.3.0.zip`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-windows-x64-2.3.0.zip)（103.6 MiB）\r\n- macOS（macOS 13+，支持应用内 `.dmg` 更新）：Apple 芯片 [`dsh-go-macos-arm64-2.3.0.dmg`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-macos-arm64-2.3.0.dmg)（97.1 MiB）· Intel [`dsh-go-macos-x64-2.3.0.dmg`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-macos-x64-2.3.0.dmg)（102.9 MiB）\r\n- Linux x64（Ubuntu 22.04+）：[`dsh-go-linux-x64-2.3.0.AppImage`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-linux-x64-2.3.0.AppImage)（98.4 MiB）· 压缩包 [`dsh-go-linux-x64-2.3.0.tar.gz`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-linux-x64-2.3.0.tar.gz)（107.3 MiB）\r\n\r\n`update.json` 和 `SHA256SUMS` 供自动更新与校验使用，无需手动下载。GitHub 自动生成的 Source code 是源码包，不是安装包。\r\n\r\n---\r\n\r\n**Mobile & Tablet:**\r\n- Android (recommended): [`dsh-go-2.3.0-arm64.apk`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-arm64.apk) (279.3 MiB)\r\n- iOS unsigned IPA (sideload): [`dsh-go-2.3.0-ios-unsigned.ipa`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa) (164.0 MiB)\r\n- HarmonyOS unsigned HAP (sideload): [`dsh-go-2.3.0-ohos-unsigned.hap`](https:",
+          "minOSVersion": "15.0"
+        }
+      ],
+      "version": "2.3.0",
+      "versionDate": "2026-12-22T17:28:23Z",
+      "size": 171934776,
+      "downloadURL": "https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa",
+      "versionDescription": "**手机与平板安装：**\r\n- Android（推荐）：[`dsh-go-2.3.0-arm64.apk`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-arm64.apk)（279.3 MiB）\r\n- iOS 未签名包（自签安装）：[`dsh-go-2.3.0-ios-unsigned.ipa`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa)（164.0 MiB）\r\n- 鸿蒙 HarmonyOS 未签名包（自签安装）：[`dsh-go-2.3.0-ohos-unsigned.hap`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ohos-unsigned.hap)（159.8 MiB）\r\n\r\n**桌面端安装（Windows / macOS / Linux 三端齐发）：**\r\n- Windows x64 一键安装包（推荐，支持自动更新）：[`dsh-go-windows-x64-2.3.0-setup.exe`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-windows-x64-2.3.0-setup.exe)（72.0 MiB）· 便携版：[`dsh-go-windows-x64-2.3.0.zip`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-windows-x64-2.3.0.zip)（103.6 MiB）\r\n- macOS（macOS 13+，支持应用内 `.dmg` 更新）：Apple 芯片 [`dsh-go-macos-arm64-2.3.0.dmg`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-macos-arm64-2.3.0.dmg)（97.1 MiB）· Intel [`dsh-go-macos-x64-2.3.0.dmg`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-macos-x64-2.3.0.dmg)（102.9 MiB）\r\n- Linux x64（Ubuntu 22.04+）：[`dsh-go-linux-x64-2.3.0.AppImage`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-linux-x64-2.3.0.AppImage)（98.4 MiB）· 压缩包 [`dsh-go-linux-x64-2.3.0.tar.gz`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-linux-x64-2.3.0.tar.gz)（107.3 MiB）\r\n\r\n`update.json` 和 `SHA256SUMS` 供自动更新与校验使用，无需手动下载。GitHub 自动生成的 Source code 是源码包，不是安装包。\r\n\r\n---\r\n\r\n**Mobile & Tablet:**\r\n- Android (recommended): [`dsh-go-2.3.0-arm64.apk`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-arm64.apk) (279.3 MiB)\r\n- iOS unsigned IPA (sideload): [`dsh-go-2.3.0-ios-unsigned.ipa`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa) (164.0 MiB)\r\n- HarmonyOS unsigned HAP (sideload): [`dsh-go-2.3.0-ohos-unsigned.hap`](https:",
+      "beta": false,
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "Takes photos to send to DSH as attachments."
+        },
+        {
+          "type": "microphone",
+          "usageDescription": "Used for voice input."
+        },
+        {
+          "type": "location",
+          "usageDescription": "Reads your location for requests you approve. If you enable background location protection, location updates support active on-device tasks; the protection feature does not store or send coordinates."
+        },
+        {
+          "type": "contacts",
+          "usageDescription": "Looks up or adds contacts when you approve a request from the on-device engine."
+        },
+        {
+          "type": "photos",
+          "usageDescription": "Picks images to send to DSH as attachments."
+        },
+        {
+          "type": "reminders",
+          "usageDescription": "Reads or changes reminders when you approve a request from the on-device engine."
+        },
+        {
+          "type": "speech-recognition",
+          "usageDescription": "Turns voice input into text. Where the phone can't do it by itself, the audio goes to Apple's speech service."
+        },
+        {
+          "type": "calendars",
+          "usageDescription": "Opens the calendar editor when you approve adding an event."
+        }
+      ]
+    },
+    {
       "name": "Erosion",
       "bundleIdentifier": "com.jbdotparty.Erosion",
       "developerName": "Kianuni",

@@ -1,18 +1,16 @@
 # 放纸源 · 运行结果
 
-**2026-12-25 05:45 UTC** · 成功 **9** 个 · 跳过 **1** 条 · 新增 **0** · 更新 **0** · 移除 **0**
+**2026-12-25 05:56 UTC** · 成功 **10** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **0** · 移除 **0**
 
-## ⚠️ 需要处理（本轮未进源）
+## 本次变化
 
-- 第 39 行 `https://github.com/ccch1mneyyy/dsh-Go`
-  - 该 Release 没有 .ipa 资产
+- 🆕 **DSH Go** `io.github.ccch1mneyyy.dshgo` 2.3.0
 
-本次没有新增、更新或移除。
-
-## 本轮收录（9）
+## 本轮收录（10）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
+| **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
 | **Facet** | `com.huami.facet` | 0.2.6 | 16.0 | 2.50 MB | 正式 | `Facet_0.2.6.ipa` |
 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.24 | 14.0 | 8.60 MB | 正式 | `FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa` |
@@ -22,6 +20,10 @@
 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 | `Reza-13.5-b34673.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
 | **YouTube** | `com.google.ios.youtube` | 21.51.1 | 17.0 | 140.13 MB | 正式 | `YTKACE_1.3.1_YouTube_21.51.1.ipa` |
+
+### 备注
+
+- **DSH Go**：最新版 v2.3.3 没有 .ipa，已回退到 v2.3.0
 
 ## 添加地址
 
@@ -39,4 +41,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 9 个，与上一版相同的有 9 个
+- 本轮共 10 个，与上一版相同的有 9 个
