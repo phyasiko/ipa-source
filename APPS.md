@@ -1,10 +1,8 @@
 # 放纸源 · 运行结果
 
-**2026-12-25 04:15 UTC** · 成功 **10** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **0** · 移除 **0**
+**2026-12-25 04:41 UTC** · 成功 **10** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
-## 本次变化
-
-- 🆕 **iPadn** `com.local.ipadn` 2.6.0
+本次没有新增、更新或移除。
 
 ## 本轮收录（10）
 
@@ -37,4 +35,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 10 个，与上一版相同的有 9 个
+- 本轮共 10 个，与上一版相同的有 10 个
