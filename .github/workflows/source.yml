@@ -49,9 +49,6 @@ jobs:
           # SOURCE_ID: com.phyasiko.ipa-source
           # SOURCE_SUBTITLE: 个人的 IPA 软件源（AltStore / SideStore）
           SOURCE_REPO: ${{ github.repository }}
-          # 测速：打开后加速源里每个 app 的下载链接按「直连 vs 加速」实测结果选
-          # （直连快就走直连，代理快就走代理）；结果缓存在 speed-cache.json，7 天内不重测
-          ACCEL_SPEED: "1"
         run: python3 scripts/build_source.py
 
       - name: Commit generated files
@@ -59,7 +56,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add source.json source-accel.json APPS.md ipalinks.txt
-          git add -A -- icons meta-cache.json speed-cache.json
+          git add -A -- icons meta-cache.json
           if git diff --cached --quiet; then
             echo "没有变化，跳过提交"
             exit 0

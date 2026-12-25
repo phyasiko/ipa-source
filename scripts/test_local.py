@@ -6,7 +6,6 @@ import plistlib
 import subprocess
 import sys
 import threading
-import time
 import zipfile
 import io
 import re
@@ -234,9 +233,6 @@ for (repo, tag, name), data in IPA_DATA.items():
 # ---------- HTTP Handler ----------
 class Handler(BaseHTTPRequestHandler):
     file_hits = 0
-    proxy_delay = 0.0
-    proxy_bad = False
-    proxy_rate = 0
 
     def log_message(self, *a):
         pass
@@ -252,18 +248,6 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         p = urlparse(self.path).path
         files = urlparse(self.path)
-        # 0) 假「加速代理」：/proxy/<原 URL>，用于测速测试。可配 PROXY_DELAY / PROXY_BAD
-        if p.startswith("/proxy/"):
-            if Handler.proxy_bad:
-                self.send_response(502); self.end_headers(); return
-            time.sleep(Handler.proxy_delay)
-            # 真代理的形态是 <prefix>https://host/path：这里把 "http://<host>" 前缀也剥掉
-            rest = p[len("/proxy/"):]
-            rm = re.match(r"^https?://[^/]+(/.*)$", rest)
-            return self.do_GET_inner(rm.group(1) if rm else rest, proxied=True)
-        return self.do_GET_inner(p, proxied=False)
-
-    def do_GET_inner(self, p, proxied=False):
         # 1) releases list
         m = re.match(r"^/repos/([^/]+)/([^/]+)/releases$", p)
         if m:
@@ -311,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"message": "Not Found"}, 404)
             Handler.file_hits += 1
             data, _ = BLOB_INDEX[key_path]
-            return self._serve_range(data, rate=Handler.proxy_rate if proxied else 0)
+            return self._serve_range(data)
         return self._json({"message": "Not Found"}, 404)
 
     def do_HEAD(self):
@@ -331,8 +315,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_response(404); self.end_headers()
 
-    def _serve_range(self, data: bytes, rate: int = 0):
-        """rate > 0 时限速（字节/秒），用来让假代理比直连慢。"""
+    def _serve_range(self, data: bytes):
         rng = self.headers.get("Range")
         if rng:
             m = re.match(r"bytes=(\d+)-(\d*)", rng)
@@ -345,25 +328,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(chunk)))
                 self.send_header("Accept-Ranges", "bytes")
                 self.end_headers()
-                self._send_body(chunk, rate)
+                self.wfile.write(chunk)
                 return
         self.send_response(200)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Accept-Ranges", "bytes")
         self.end_headers()
-        self._send_body(data, rate)
-
-    def _send_body(self, data: bytes, rate: int = 0):
-        if not rate:
-            self.wfile.write(data)
-            return
-        # 限速：每次只发一小片（≤ 32KB），片间 sleep 到「按 rate 本该这么久」。
-        # 本地回环发得太快，不 sleep 客户端会瞬间读完，测不出慢。
-        step = min(32768, max(1, rate // 8))
-        for i in range(0, len(data), step):
-            self.wfile.write(data[i:i + step])
-            self.wfile.flush()
-            time.sleep(step / rate)
+        self.wfile.write(data)
 
 
 def urllib_unquote(s):
@@ -609,71 +580,7 @@ demo/diff-ok  diff-ok.ipa
     assert _cn.index("# Alpha") < _cn.index("# 中文repo"), _cn
     assert bs.normalize_links_text(_cn) == _cn, "中文名重排不幂等"
 
-    # ---------- 测速选路：直连快 → 加速源里该 app 的下载保持直连；代理快 → 套前缀 ----------
-    # 用同一个测试端口当「直连」和「假代理」：代理前缀 = http://<host>/proxy/
-    # 给代理加 0.4s 延迟 → 代理明显慢 → 全部应该选直连；再让代理更快不可能（本地服务器太快），
-    # 所以只断言「代理慢 → pick=direct」和「代理 502 → 退化为 accel」两种情况。
-    import importlib.util as _il
-    _sp = _il.spec_from_file_location("bs_speed", SCRIPT)
-    bss = _il.module_from_spec(_sp); sys.modules["bs_speed"] = bss; _sp.loader.exec_module(bss)
-    bss.ACCEL_PREFIX = base + "/proxy/"
-    bss.GITHUB_WEB = base   # 测试里链接是 http://127.0.0.1:port/...，让 accel_url 认它是 GitHub 链接
-    bss.SPEED_BYTES = 1_000_000
-    bss.SPEED_MAX_SECONDS = 3
-    bss.SPEED_SKIP = 0
-    bss.SPEED_SAMPLES = 1
-    _u = f"{base}/files/demo/single/v2.0/single.ipa"
-    Handler.proxy_rate = 100_000   # 假代理限速 100 KB/s；直连是本地回环（很快）→ 代理明显更慢
-    Handler.proxy_bad = False
-    _r = bss._speed_pick(_u)
-    assert _r and _r["pick"] == "direct", _r
-    assert _r["direct"] and _r["accel"] and _r["direct"] > _r["accel"], _r
-    # 假代理直接 502 → 只测到直连 → pick=direct
-    Handler.proxy_rate = 0
-    Handler.proxy_bad = True
-    _r2 = bss._speed_pick(_u)
-    assert _r2 and _r2["pick"] == "direct" and _r2["accel"] is None, _r2
-    Handler.proxy_bad = False
-    # 加速版派生：SPEED_CACHE 里 pick=direct 的链接不套前缀，其它照套
-    bss.SPEED_CACHE = {_u: {"direct": 1.0, "accel": 0.1, "pick": "direct", "at": 9**9}}
-    _src = {"apps": [{"bundleIdentifier": "b1", "downloadURL": _u, "iconURL": "https://raw.githubusercontent.com/a/b/main/icons/x.png",
-                      "versions": [{"version": "1.0", "downloadURL": _u}]}]}
-    _acc = bss.accel_source(_src)
-    assert _acc["apps"][0]["versions"][0]["downloadURL"] == _u, "pick=direct 的下载链接不应套代理前缀"
-    assert _acc["apps"][0]["iconURL"].startswith(base + "/proxy/"), "图标仍走加速"
-    # 没有测速记录的 app → 仍旧行为（套前缀）
-    _u2 = f"{base}/files/demo/multi/v3.1/App-官方版.ipa"
-    _src2 = {"apps": [{"bundleIdentifier": "b2", "versions": [{"version": "1.0", "downloadURL": _u2}]}]}
-    _acc2 = bss.accel_source(_src2)
-    assert _acc2["apps"][0]["versions"][0]["downloadURL"] == base + "/proxy/" + _u2, "无测速结果应默认套前缀"
-    # 端到端：开 ACCEL_SPEED=1 跑一次（只用 1 个 app 的小清单 + 假代理），落盘 speed-cache.json
-    sp_dir = os.path.join(outdir, "speed")
-    os.makedirs(sp_dir, exist_ok=True)
-    with open(os.path.join(sp_dir, "iplinks.txt"), "w", encoding="utf-8") as f:
-        f.write(f"{base}/demo/single\n")
-    env3 = dict(env2)
-    env3.update(ACCEL_SPEED="1", ACCEL_PREFIX=base + "/proxy/",
-                APPS_FILE=os.path.join(sp_dir, "iplinks.txt"),
-                SOURCE_FILE=os.path.join(sp_dir, "source.json"),
-                ACCEL_FILE=os.path.join(sp_dir, "source-accel.json"),
-                INDEX_FILE=os.path.join(sp_dir, "APPS.md"),
-                ICON_DIR=os.path.join(sp_dir, "icons"),
-                META_CACHE=os.path.join(sp_dir, "meta-cache.json"),
-                SPEED_CACHE=os.path.join(sp_dir, "speed-cache.json"),
-                SPEED_BYTES="1000000", SPEED_MAX_SECONDS="3", SPEED_SKIP="0", SPEED_SAMPLES="1")
-    Handler.proxy_rate = 100_000
-    r4 = subprocess.run([sys.executable, SCRIPT], env=env3, capture_output=True, text=True, timeout=300)
-    assert r4.returncode == 0, r4.stderr[-1500:]
-    _sc = json.load(open(os.path.join(sp_dir, "speed-cache.json"), encoding="utf-8"))
-    _key = next(iter(_sc))
-    assert _sc[_key]["pick"] == "direct", _sc
-    _sa = json.load(open(os.path.join(sp_dir, "source-accel.json"), encoding="utf-8"))
-    _sd = json.load(open(os.path.join(sp_dir, "source.json"), encoding="utf-8"))
-    assert _sa["apps"][0]["versions"][0]["downloadURL"] == _sd["apps"][0]["versions"][0]["downloadURL"], \
-        "直连更快时，加速源里这个 app 的下载链接应保持直连"
-    Handler.proxy_rate = 0
-
-    print("\n✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、测速选路均符合预期")
+    print("\n✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

@@ -22,7 +22,7 @@
         {
           "version": "1.0.19",
           "date": "2026-12-24T08:36:10Z",
-          "downloadURL": "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa",
+          "downloadURL": "https://gh-proxy.com/https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa",
           "size": 7494917,
           "localizedDescription": "## Erosion-CN v1.0.19 (Build 44)\n\n### 更新内容 / What's New\n\n#### 简体中文\n- 修了 `/var/mobile/Library` 本地载体授权的参数格式与快速目录定位，真机实测已打通 `iOS / iPadOS 26.0 - 27.4 beta` 的「液态玻璃与帧率浮窗」及「桌面布局快照」原位读写（[#124](https://github.com/Kianuni/Erosion-CN/issues/124)、[#128](https://github.com/Kianuni/Erosion-CN/issues/128)、[#130](https://github.com/Kianuni/Erosion-CN/issues/130)）。\n- 调整 `/var/mobile/Library` 授权失败路径，跳过无效的 10 秒全盘扫描回退。\n\n#### English\n- Fixed local carrier authorization format and fast directory lookup for `/var/mobile/Library`, enabling in-place read/write in *Glass & Metal HUD* and *Home-Screen Icon Layout Snapshots* across `iOS / iPadOS 26.0 - 27.4 beta` ([#124](https://github.com/Kianuni/Erosion-CN/issues/124), [#128](https://github.com/Kianuni/Erosion-CN/issues/128), [#130](https://github.com/Kianuni/Erosion-CN/issues/130)).\n- Updated `/var/mobile/Library` fallback handling to skip redundant 10-second full-disk scans on failure.\n\n---\n\n### 构建校验 / Build Verification\n- **IPA**: `Erosion_v1.0.19_Bilingual.ipa`\n- **Version**: `1.0.19` (`Build 44`)\n- **Size**: `7494917 bytes`\n- **SHA-256**: `15ba3749a3cc099bffc78de8c0e224f8e963a15f904987f29e4e0d35578e89d1`\n",
           "minOSVersion": "26.0"
@@ -31,7 +31,7 @@
       "version": "1.0.19",
       "versionDate": "2026-12-24T08:36:10Z",
       "size": 7494917,
-      "downloadURL": "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa",
+      "downloadURL": "https://gh-proxy.com/https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa",
       "versionDescription": "## Erosion-CN v1.0.19 (Build 44)\n\n### 更新内容 / What's New\n\n#### 简体中文\n- 修了 `/var/mobile/Library` 本地载体授权的参数格式与快速目录定位，真机实测已打通 `iOS / iPadOS 26.0 - 27.4 beta` 的「液态玻璃与帧率浮窗」及「桌面布局快照」原位读写（[#124](https://github.com/Kianuni/Erosion-CN/issues/124)、[#128](https://github.com/Kianuni/Erosion-CN/issues/128)、[#130](https://github.com/Kianuni/Erosion-CN/issues/130)）。\n- 调整 `/var/mobile/Library` 授权失败路径，跳过无效的 10 秒全盘扫描回退。\n\n#### English\n- Fixed local carrier authorization format and fast directory lookup for `/var/mobile/Library`, enabling in-place read/write in *Glass & Metal HUD* and *Home-Screen Icon Layout Snapshots* across `iOS / iPadOS 26.0 - 27.4 beta` ([#124](https://github.com/Kianuni/Erosion-CN/issues/124), [#128](https://github.com/Kianuni/Erosion-CN/issues/128), [#130](https://github.com/Kianuni/Erosion-CN/issues/130)).\n- Updated `/var/mobile/Library` fallback handling to skip redundant 10-second full-disk scans on failure.\n\n---\n\n### 构建校验 / Build Verification\n- **IPA**: `Erosion_v1.0.19_Bilingual.ipa`\n- **Version**: `1.0.19` (`Build 44`)\n- **Size**: `7494917 bytes`\n- **SHA-256**: `15ba3749a3cc099bffc78de8c0e224f8e963a15f904987f29e4e0d35578e89d1`\n",
       "beta": false
     },
@@ -47,7 +47,7 @@
         {
           "version": "2026.12.24",
           "date": "2026-12-24T03:52:06Z",
-          "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.24-252-r965/FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa",
+          "downloadURL": "https://gh-proxy.com/https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.24-252-r965/FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa",
           "size": 9021259,
           "localizedDescription": "## 2026.12.24-252（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `052893fffe31` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 本次修复\n\n- 对齐番茄官方 7.4.9.32 客户端画像\n- 分类发现新增上架时间筛选、最多3个分类多选、小说/经典频道\n- 分类排序接入上游实测生效的最热/最新/评分（selected_order）\n- 排行榜后端支持 history 历史榜参数\n- 段评弹窗：操作提示可隐藏并持久化、空回复不显示「查看回复」、子评论默认折叠且紧凑缩进样式（#607）\n\n> [!IMPORTANT]\n> **旧便携版需要手动迁移一次**：关闭旧程序，下载同架构的 `windows-*-portable.exe` 覆盖原文件。修复版之后会在原路径自动更新，不会变成安装版，也不会创建快捷方式或卸载项。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `wi",
           "minOSVersion": "14.0"
@@ -56,7 +56,7 @@
       "version": "2026.12.24",
       "versionDate": "2026-12-24T03:52:06Z",
       "size": 9021259,
-      "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.24-252-r965/FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa",
+      "downloadURL": "https://gh-proxy.com/https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.24-252-r965/FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa",
       "versionDescription": "## 2026.12.24-252（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `052893fffe31` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 本次修复\n\n- 对齐番茄官方 7.4.9.32 客户端画像\n- 分类发现新增上架时间筛选、最多3个分类多选、小说/经典频道\n- 分类排序接入上游实测生效的最热/最新/评分（selected_order）\n- 排行榜后端支持 history 历史榜参数\n- 段评弹窗：操作提示可隐藏并持久化、空回复不显示「查看回复」、子评论默认折叠且紧凑缩进样式（#607）\n\n> [!IMPORTANT]\n> **旧便携版需要手动迁移一次**：关闭旧程序，下载同架构的 `windows-*-portable.exe` 覆盖原文件。修复版之后会在原路径自动更新，不会变成安装版，也不会创建快捷方式或卸载项。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `wi",
       "beta": false
     },
@@ -72,7 +72,7 @@
         {
           "version": "1.4.0",
           "date": "2026-12-20T12:18:06Z",
-          "downloadURL": "https://github.com/NaiveTomcat/HotCards/releases/download/v1.4.0/HotCards-unsigned.ipa",
+          "downloadURL": "https://gh-proxy.com/https://github.com/NaiveTomcat/HotCards/releases/download/v1.4.0/HotCards-unsigned.ipa",
           "size": 5370356,
           "localizedDescription": "## 更新\n\n- **修复写入壁纸后 PosterBoard 崩溃**（#7）：iOS 18 及以上不再把同一个壁纸 UUID 写进两个扩展目录。PosterBoard 载入数据存储时遇到重复的 UUID 会在 `+[PFPosterCollection postersByUUID:]` 里崩溃，壁纸选择界面打不开。\n- **新增“移除重复的描述符”**：已经受影响的设备在壁纸标签页点一次即可恢复，现有壁纸保留。\n- **iOS 26 及以上改用配置方式写入**：描述符写入扩展的 `configurations` 目录，补上三个实例配置文件，并在数据存储的 SQLite 数据库里登记为用户壁纸，最后写入的一张成为当前选中的壁纸。iOS 26 起 PosterBoard 刷新扩展时会清空 `descriptors` 目录里的外来文件。\n- **写入前检查**：压缩包里找不到壁纸描述符时直接报错，不再把整个压缩包当成一个描述符写入。\n- **不再复制压缩包里的 Mac 残留文件**：复制时跳过 `__MACOSX`、`.DS_Store` 和 `._` 开头的文件。\n- **不再整体覆盖 PosterBoard 偏好文件**：只设置 `PBF_RESET_FILE_PROTECTIONS`，设备原有的其他键保持不变。\n\n## 安装\n\n`HotCards-unsigned.ipa` 未签名，安装前需要用你自己的证书签名：\n\n- **SideStore / AltStore**：在设备上用你的 Apple ID 签名并安装，免费账号每 7 天需要刷新一次。\n- **Sideloadly / Apple Configurator / Xcode**：在电脑上用开发者证书签名后安装。\n- **TrollStore**：在它支持的系统版本上可以直接安装。\n\n签名时 `application-identifier` 要与安装后的 bundle ID 一致，多数签名工具会自动处理，不要只改其中一个。\n\n安装后打开应用，进入“访问”标签页，点“运行访问检查”。\n",
           "minOSVersion": "16.0"
@@ -81,7 +81,7 @@
       "version": "1.4.0",
       "versionDate": "2026-12-20T12:18:06Z",
       "size": 5370356,
-      "downloadURL": "https://github.com/NaiveTomcat/HotCards/releases/download/v1.4.0/HotCards-unsigned.ipa",
+      "downloadURL": "https://gh-proxy.com/https://github.com/NaiveTomcat/HotCards/releases/download/v1.4.0/HotCards-unsigned.ipa",
       "versionDescription": "## 更新\n\n- **修复写入壁纸后 PosterBoard 崩溃**（#7）：iOS 18 及以上不再把同一个壁纸 UUID 写进两个扩展目录。PosterBoard 载入数据存储时遇到重复的 UUID 会在 `+[PFPosterCollection postersByUUID:]` 里崩溃，壁纸选择界面打不开。\n- **新增“移除重复的描述符”**：已经受影响的设备在壁纸标签页点一次即可恢复，现有壁纸保留。\n- **iOS 26 及以上改用配置方式写入**：描述符写入扩展的 `configurations` 目录，补上三个实例配置文件，并在数据存储的 SQLite 数据库里登记为用户壁纸，最后写入的一张成为当前选中的壁纸。iOS 26 起 PosterBoard 刷新扩展时会清空 `descriptors` 目录里的外来文件。\n- **写入前检查**：压缩包里找不到壁纸描述符时直接报错，不再把整个压缩包当成一个描述符写入。\n- **不再复制压缩包里的 Mac 残留文件**：复制时跳过 `__MACOSX`、`.DS_Store` 和 `._` 开头的文件。\n- **不再整体覆盖 PosterBoard 偏好文件**：只设置 `PBF_RESET_FILE_PROTECTIONS`，设备原有的其他键保持不变。\n\n## 安装\n\n`HotCards-unsigned.ipa` 未签名，安装前需要用你自己的证书签名：\n\n- **SideStore / AltStore**：在设备上用你的 Apple ID 签名并安装，免费账号每 7 天需要刷新一次。\n- **Sideloadly / Apple Configurator / Xcode**：在电脑上用开发者证书签名后安装。\n- **TrollStore**：在它支持的系统版本上可以直接安装。\n\n签名时 `application-identifier` 要与安装后的 bundle ID 一致，多数签名工具会自动处理，不要只改其中一个。\n\n安装后打开应用，进入“访问”标签页，点“运行访问检查”。\n",
       "beta": false,
       "permissions": [
@@ -103,7 +103,7 @@
         {
           "version": "1.1.0",
           "date": "2026-12-10T12:20:10Z",
-          "downloadURL": "https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa",
+          "downloadURL": "https://gh-proxy.com/https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa",
           "size": 6845016,
           "localizedDescription": "- **Anti-Reselling & Disclaimer**: Added clear anti-reselling notices and legal disclaimers.\r\n- **Fixed Plaintext MFi-v3 Credential Exposure in IPA**: Removed plaintext `MFi/` files from the `.ipa` bundle and switched to encrypted embedded credential protection.\r\n- **Comprehensive AI-Assisted UI & UX Polish**: Refined the UI and interaction experience across all screens with AI assistance for a cleaner interface and smoother, friendlier interactions.\r\n- **Anti-Snapback & Background Keep-Alive Enhancements**: Eliminated void-fix gaps during live updates and soft reconnects, added high-authority distant NMEA output, smooth micro-drift, `CLBackgroundActivitySession` authorization guards, and expanded `gs-loc` anti-snapback rules.\r\n- **Copy & Localization Refinements**: Polished user-facing copy across all 6 languages into clear, plain guidance and added Settings navigation hints to the PiP refresh overlay.",
           "minOSVersion": "16.0"
@@ -112,7 +112,7 @@
       "version": "1.1.0",
       "versionDate": "2026-12-10T12:20:10Z",
       "size": 6845016,
-      "downloadURL": "https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa",
+      "downloadURL": "https://gh-proxy.com/https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa",
       "versionDescription": "- **Anti-Reselling & Disclaimer**: Added clear anti-reselling notices and legal disclaimers.\r\n- **Fixed Plaintext MFi-v3 Credential Exposure in IPA**: Removed plaintext `MFi/` files from the `.ipa` bundle and switched to encrypted embedded credential protection.\r\n- **Comprehensive AI-Assisted UI & UX Polish**: Refined the UI and interaction experience across all screens with AI assistance for a cleaner interface and smoother, friendlier interactions.\r\n- **Anti-Snapback & Background Keep-Alive Enhancements**: Eliminated void-fix gaps during live updates and soft reconnects, added high-authority distant NMEA output, smooth micro-drift, `CLBackgroundActivitySession` authorization guards, and expanded `gs-loc` anti-snapback rules.\r\n- **Copy & Localization Refinements**: Polished user-facing copy across all 6 languages into clear, plain guidance and added Settings navigation hints to the PiP refresh overlay.",
       "beta": false,
       "permissions": [
@@ -134,7 +134,7 @@
         {
           "version": "2.2.1",
           "date": "2026-11-14T08:11:53Z",
-          "downloadURL": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa",
+          "downloadURL": "https://gh-proxy.com/https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa",
           "size": 25053075,
           "localizedDescription": "支持管理粉丝勋章\r\n支持进入直播间自动佩戴对应粉丝牌，默认关\r\n动态支持查看全文 https://github.com/bggRGjQaUbCoE/PiliPlus/issues/3420#issuecomment-6716986635\r\n支持更新已缓存视频的合集信息\r\n支持缓存/更新视频字幕、分段信息、音量均衡信息\r\n支持桌面端推荐 #3463 by @liaolon\r\n直播画中画、媒体通知添加刷新、弹幕显示按钮\r\n直播支持上报心跳、观看直播增加亲密度 #2073\r\n楼中楼评论支持线程式显示、保存评论链 #3351 by @My-Responsitories\r\n\r\n修复 bug\r\n修复音视频音频焦点问题 #2702\r\n修复部分视频评论显示不全 #3504\r\n修复私信失效卡片显示 #3481 by @HChaZZY\r\n修复动态详情页刷新指示器 #3477 by @PYH0809\r\n修复 iOS 登录验证码验证 #3484 by @ngbyspy\r\n修复 iOS 直播全屏底部边距 #3499 by @freejool\r\n修复 #3553 by @Tobiichi-Origuchi\r\n修复乐播旧控制地址导致的投屏失败 #3507 by @TG-Twilight\r\n修复 niri 退出画中画导致鼠标操作异常 #3471 by @Tobiichi-Origuchi\r\n修复播放器音量超过 100% 后的削波失真 #3448 by @No-World co-by @My-Responsitories",
           "minOSVersion": "15.0"
@@ -143,7 +143,7 @@
       "version": "2.2.1",
       "versionDate": "2026-11-14T08:11:53Z",
       "size": 25053075,
-      "downloadURL": "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa",
+      "downloadURL": "https://gh-proxy.com/https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa",
       "versionDescription": "支持管理粉丝勋章\r\n支持进入直播间自动佩戴对应粉丝牌，默认关\r\n动态支持查看全文 https://github.com/bggRGjQaUbCoE/PiliPlus/issues/3420#issuecomment-6716986635\r\n支持更新已缓存视频的合集信息\r\n支持缓存/更新视频字幕、分段信息、音量均衡信息\r\n支持桌面端推荐 #3463 by @liaolon\r\n直播画中画、媒体通知添加刷新、弹幕显示按钮\r\n直播支持上报心跳、观看直播增加亲密度 #2073\r\n楼中楼评论支持线程式显示、保存评论链 #3351 by @My-Responsitories\r\n\r\n修复 bug\r\n修复音视频音频焦点问题 #2702\r\n修复部分视频评论显示不全 #3504\r\n修复私信失效卡片显示 #3481 by @HChaZZY\r\n修复动态详情页刷新指示器 #3477 by @PYH0809\r\n修复 iOS 登录验证码验证 #3484 by @ngbyspy\r\n修复 iOS 直播全屏底部边距 #3499 by @freejool\r\n修复 #3553 by @Tobiichi-Origuchi\r\n修复乐播旧控制地址导致的投屏失败 #3507 by @TG-Twilight\r\n修复 niri 退出画中画导致鼠标操作异常 #3471 by @Tobiichi-Origuchi\r\n修复播放器音量超过 100% 后的削波失真 #3448 by @No-World co-by @My-Responsitories",
       "beta": false,
       "permissions": [
@@ -240,7 +240,7 @@
         {
           "version": "0.7.3",
           "date": "2026-12-23T08:08:16Z",
-          "downloadURL": "https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa",
+          "downloadURL": "https://gh-proxy.com/https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa",
           "size": 1830324,
           "localizedDescription": "**WQManager 0.7.3 与 HDManager 0.7.3**\n\n- 备份和恢复校验无法创建目录枚举器时返回错误，不再把枚举失败当成空目录。\n- 恢复写入失败后，自动回滚前再次核对目标容器和 App 运行状态；若目标正在运行，或状态未知且用户未确认关闭，保留恢复日志和安全备份，待关闭 App 后再修复。\n- 读取目录和校验文件遇到权限错误时重试授权。\n- 完整查找后未找到名称库的结果缓存一天，手动刷新可立即重试；共享容器列表在后台解析名称，滚动时不再同步查库。\n\n**安装**\n\n| 文件 | 说明 |\n| --- | --- |\n| `WQManager-0.7.3.ipa` | WQManager 0.7.3（构建 13），ldid 签名，`mumu.pduola.WQManager`，App Group `group.mumu.wqmanager` |\n| `WQManager-0.7.3.ipa.sha256` | WQManager SHA-256 |\n| `WQManager-0.7.3-dSYM.zip` | WQManager 调试符号 |\n| `HDmanager-0.7.3.ipa` | HDManager 0.7.3（构建 15），ldid 签名（Team `7CWD652HZ9`），`mumu.pduola.HDManager`，App Group `group.mumu.wqmanager.hotd0g` |\n| `HDmanager-0.7.3.ipa.sha256` | HDManager SHA-256 |\n| `HDmanager-0.7.3-dSYM.zip` | HDManager 调试符号 |\n\n```\n4680d544a44b66a7a9eb721210d0915427673c71d76ab2c574d162ed4979331b  WQManager-0.7.3.ipa\n128e28e571e720069c0923f981f14e29a7a55b89c49b66806fb8858f394a867f  HDmanager-0.7.3.ipa\n```\n\n本次不更改备份格式或历史存储目录。升级前请另存重要备份，并确保能找到加密备份的恢复密码。\n",
           "minOSVersion": "26.0"
@@ -249,7 +249,7 @@
       "version": "0.7.3",
       "versionDate": "2026-12-23T08:08:16Z",
       "size": 1830324,
-      "downloadURL": "https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa",
+      "downloadURL": "https://gh-proxy.com/https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa",
       "versionDescription": "**WQManager 0.7.3 与 HDManager 0.7.3**\n\n- 备份和恢复校验无法创建目录枚举器时返回错误，不再把枚举失败当成空目录。\n- 恢复写入失败后，自动回滚前再次核对目标容器和 App 运行状态；若目标正在运行，或状态未知且用户未确认关闭，保留恢复日志和安全备份，待关闭 App 后再修复。\n- 读取目录和校验文件遇到权限错误时重试授权。\n- 完整查找后未找到名称库的结果缓存一天，手动刷新可立即重试；共享容器列表在后台解析名称，滚动时不再同步查库。\n\n**安装**\n\n| 文件 | 说明 |\n| --- | --- |\n| `WQManager-0.7.3.ipa` | WQManager 0.7.3（构建 13），ldid 签名，`mumu.pduola.WQManager`，App Group `group.mumu.wqmanager` |\n| `WQManager-0.7.3.ipa.sha256` | WQManager SHA-256 |\n| `WQManager-0.7.3-dSYM.zip` | WQManager 调试符号 |\n| `HDmanager-0.7.3.ipa` | HDManager 0.7.3（构建 15），ldid 签名（Team `7CWD652HZ9`），`mumu.pduola.HDManager`，App Group `group.mumu.wqmanager.hotd0g` |\n| `HDmanager-0.7.3.ipa.sha256` | HDManager SHA-256 |\n| `HDmanager-0.7.3-dSYM.zip` | HDManager 调试符号 |\n\n```\n4680d544a44b66a7a9eb721210d0915427673c71d76ab2c574d162ed4979331b  WQManager-0.7.3.ipa\n128e28e571e720069c0923f981f14e29a7a55b89c49b66806fb8858f394a867f  HDmanager-0.7.3.ipa\n```\n\n本次不更改备份格式或历史存储目录。升级前请另存重要备份，并确保能找到加密备份的恢复密码。\n",
       "beta": false,
       "permissions": [
