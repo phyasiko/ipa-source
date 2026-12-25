@@ -1,6 +1,6 @@
 # 放纸源 · 运行结果
 
-**2026-12-25 05:33 UTC** · 成功 **8** 个 · 跳过 **1** 条 · 新增 **1** · 更新 **0** · 移除 **1**
+**2026-12-25 05:36 UTC** · 成功 **8** 个 · 跳过 **1** 条 · 新增 **1** · 更新 **0** · 移除 **1**
 
 ## ⚠️ 需要处理（本轮未进源）
 
@@ -9,8 +9,8 @@
 
 ## 本次变化
 
-- 🆕 **Reza** `app.swiftgram.ios` 13.5
-- 🗑 **PiliPlus** `com.example.piliplus`（已从 ipalinks.txt 移除）
+- 🆕 **YouTube** `com.google.ios.youtube` 21.51.1
+- 🗑 **iReloc** `com.ireloc.ios`（已从 ipalinks.txt 移除）
 
 ## 本轮收录（8）
 
@@ -21,9 +21,9 @@
 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.24 | 14.0 | 8.60 MB | 正式 | `FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
 | **iPadn** | `com.local.ipadn` | 2.6.0 | 16.0 | 66.51 MB | 正式 | `iPadn-2.6.0.ipa` |
-| **iReloc** | `com.ireloc.ios` | 1.1.0 | 16.0 | 6.53 MB | 正式 | `iReloc-v1.1.0.ipa` |
 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 | `Reza-13.5-b34673.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
+| **YouTube** | `com.google.ios.youtube` | 21.51.1 | 17.0 | 140.13 MB | 正式 | `YTKACE_1.3.1_YouTube_21.51.1.ipa` |
 
 ## 添加地址
 

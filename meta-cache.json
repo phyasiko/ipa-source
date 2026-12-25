@@ -100,28 +100,6 @@
       ],
       "version": "13.5"
     },
-    "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa": {
-      "build": "5655",
-      "bundle_id": "com.example.piliplus",
-      "icon": "com.example.piliplus.png",
-      "min_os": "15.0",
-      "name": "PiliPlus",
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "App需要您的同意,才能访问相册"
-        },
-        {
-          "type": "photos",
-          "usageDescription": "请允许APP保存图片到相册"
-        },
-        {
-          "type": "music",
-          "usageDescription": "App需要您的同意,才能访问媒体资料库"
-        }
-      ],
-      "version": "2.2.1"
-    },
     "https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa": {
       "build": "10",
       "bundle_id": "com.ireloc.ios",
@@ -167,13 +145,55 @@
         }
       ],
       "version": "0.2.6"
+    },
+    "https://github.com/itzzace/ytkace/releases/download/v1.3.1/YTKACE_1.3.1_YouTube_21.51.1.ipa": {
+      "build": "21.51.1",
+      "bundle_id": "com.google.ios.youtube",
+      "icon": "com.google.ios.youtube.png",
+      "min_os": "17.0",
+      "name": "YouTube",
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "This lets you create videos using the app."
+        },
+        {
+          "type": "microphone",
+          "usageDescription": "This lets you include audio with your videos and search using your voice."
+        },
+        {
+          "type": "location",
+          "usageDescription": "This enables local content discovery, improved recommendations, and enhanced search results."
+        },
+        {
+          "type": "contacts",
+          "usageDescription": "Your contacts will be sent to YouTube servers to help you find friends to share videos with."
+        },
+        {
+          "type": "photos",
+          "usageDescription": "This lets you upload media you've already created."
+        },
+        {
+          "type": "music",
+          "usageDescription": "This lets you add your own audio files to your videos."
+        },
+        {
+          "type": "bluetooth",
+          "usageDescription": "YouTube needs bluetooth access to scan for nearby Cast devices."
+        },
+        {
+          "type": "background-fetch",
+          "usageDescription": "后台获取内容"
+        }
+      ],
+      "version": "21.51.1"
     }
   },
   "icons": [
     "app.swiftgram.ios.png",
     "cn.naivetomcat.hotcards.png",
+    "com.google.ios.youtube.png",
     "com.huami.facet.png",
-    "com.ireloc.ios.png",
     "com.jbdotparty.Erosion.png",
     "com.local.ipadn.png",
     "com.pofl.fanqienoveldownloader.png",
