@@ -25,12 +25,12 @@
 | 路径 | 作用 | 谁改 |
 |---|---|---|
 | `ipalinks.txt` | 软件清单。加/删项目只改它（一行一个 GitHub 链接，空行分隔） | 用户手改；Action 会自动按项目名 A→Z 重排并加 `# 项目名` 备注 |
-| `inbox.txt` | 收件箱：`快捷指令 dispatch` 由 workflow 写进来，或人工在网页上写。两种行：链接（语法同 `ipalinks.txt`）/ `删除 应用名`。Action 处理完清空（文件保留，内容为空） | 用户手改；workflow 写入；Action 清空 |
+| `inbox.txt` | 收件箱：`快捷指令 dispatch` 由 workflow 写进来，或人工在网页上写。两种行：链接（语法同 `ipalinks.txt`）/ `删除 应用名`（可混在同一条里）。**一条 dispatch = 一条条目（整段文本）**，Action 每次只处理一条，处理完清空（文件保留，内容为空） | 用户手改；workflow 写入；Action 清空 |
+| `inbox.queue/` | 排队目录（**要入 git**，跨 run 传递）：`inbox.txt` 已有内容（上一条还没被处理）又来了新一条 → 新来的排进队尾 `inbox.queue/NNNNNN.txt`（编号越小越先，先进先出）。Action 消费完当前条会把队首补回 `inbox.txt` | workflow 写入；Action 消费 |
 | `scripts/build_source.py` | 生成器（唯一的核心代码，约 1160 行） | 维护者 |
 | `scripts/test_local.py` | 本地自测：起假 GitHub API + 假 IPA（支持 Range），跑全流程并断言 | 改代码后必跑 |
-| `scripts/make_shortcut.py` | 生成 `放纸源·添加.shortcut` / `放纸源·删除.shortcut`（未签名 binary plist）。改完要用签名服务转 AEA1 才能导入 | 维护者 |
-| `放纸源·添加.shortcut` | **已签名（AEA1）**的 iOS 快捷指令：问链接 → 一次 `POST /dispatches`（`op=add`）→ 显示「已推送」 | 由脚本生成后签名，勿手改 |
-| `放纸源·删除.shortcut` | 同上（`op=del`）：问应用名（可多个）→ 一次 POST → 显示「已推送」 | 由脚本生成后签名，勿手改 |
+| `scripts/make_shortcut.py` | 生成 `scripts/放纸源·更新.shortcut`（未签名 binary plist）。改完要用签名服务转 AEA1 才能导入 | 维护者 |
+| `scripts/放纸源·更新.shortcut` | **已签名（AEA1）**的 iOS 快捷指令：问一段文字（链接行 = 加，`删除 名字` 行 = 删，可混写）→ 一次 `POST /dispatches` → 显示「已推送」 | 由脚本生成后签名，勿手改 |
 | `.github/workflows/source.yml` | Action：定时 06:00（北京时间）/ push 触发 / 手动触发；跑脚本并提交生成物 | 维护者 |
 | `icon.png` | **源**图标（源列表里那个），`?v=` 自动带内容哈希 | 用户可换图 |
 | `README.md` | 面向用户的说明（添加地址、语法、图标规则、常见问题） | 写给人看 |
@@ -46,11 +46,11 @@
 
 ```
 ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → workflow 写入 / 人工网页编辑）
-       \                 /
-        └─ main() 开头：读 inbox.txt，分两类行
-             · 链接行 → 追加到 ipalinks.txt 末尾
-             · `删除 名字` → 先 build（缓存）拿软件名，按 名字 匹配要删的 Entry，从 ipalinks.txt 去掉
-           然后清空 inbox.txt（文件保留）
+       \                 /          inbox.queue/*.txt（排队；workflow 写入）
+        └─ main() 开头：inbox.txt 为空且队列非空 → 取队首补进来；
+            按行分两类：· 链接行 → 追加到 ipalinks.txt 末尾
+                        · `删除 名字` → 先 build（缓存）拿软件名，按 名字 匹配要删的 Entry，从 ipalinks.txt 去掉
+           然后清空 inbox.txt（文件保留）；队列还有 → 把队首搬进 inbox.txt（提交变化触发下一轮）
   └─ normalize_links_text()   重排：按 repo 名 A→Z，每条前加 `# 项目名`，去重（幂等）
   └─ parse_apps()             解析成 Entry 列表（owner/repo、行尾关键词、tag、beta、行级错误）
   └─ build()                  逐条 resolve()；同 bundleIdentifier 只留版本高的
@@ -88,8 +88,8 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
 - **本轮（2026-12-25 中午）改动**（提交 `0cc8f90` 及本次）：
   - `APPS.md` 改成「运行结果报告」：统计行 → ⚠️ 需要处理（顶部）→ 本次变化（🆕/🔁/🗑）→ 本轮收录表格 → 备注 → 添加地址；`_load_prev_versions()` 返回 `{bundleId: (version, name)}`，🗑 行能写软件名。
   - 收件箱新增 `删除 名字` 指令（见 `_DELETE_LINE_RE` / `_delete_hits`）：软件名 / repo / bundle id / owner/repo 精确匹配（忽略大小写），否则子串（≥3 字符）；多个命中全删并写提示；找不到写 `⚠️ 没找到要删除的「…」`（`render(..., notices=...)` 的引用块）。
-  - 触发新增 `repository_dispatch`（`types: [shortcut]`）：workflow 里「写入收件箱（来自快捷指令）」步骤把 `client_payload.text` 写成 `inbox.txt`（`op=del` 前缀 `删除 `），后面与手工 inbox 同路。
-  - 快捷指令换成两个：`放纸源·添加.shortcut` / `放纸源·删除.shortcut`（各 5 个动作、一次 POST，204 立刻返回，末步只显示两行短文案）。旧的单独一个（GET sha + PUT + 显示 JSON）已删。
+  - 触发新增 `repository_dispatch`（`types: [shortcut]`）：workflow 里「写入收件箱（来自快捷指令）」步骤把 `client_payload.text` 原样写进收件箱（`inbox.txt` 空就直接写它；非空就把新内容排到 `inbox.queue/` 队尾）；同一段文本里链接行和 `删除 名字` 行可以混写、一起生效。`inbox.queue/` 入 git（workflow 提交步骤 `git add -A -- inbox.queue`），脚本 `_queue_entries()` 按编号先进先出消费。
+  - 快捷指令合并成一个 `放纸源·更新.shortcut`（5 个动作、一次 POST，204 立刻返回，末步只显示两行短文案；输入同时支持添加和删除）。旧的 添加/删除 两个已删。
   - 测试：新增「删除（按软件名/项目名、找不到提示、inbox 清空、source.json 移除、APPS.md 🗑 与引用块）」断言。
   - 门禁/数据：`gh_token` 在 `/tmp/gh_token`；推送用 `git push "https://x-access-token:$(cat /tmp/gh_token)@github.com/phyasiko/ipa-source.git" main`。
 - 2026-12-25 上午已推送并验证：测速功能回滚（`8624438`）、`-排除词` + inbox（`db765e5`）、APPS.md 运行结果报告（`0cc8f90`），对应 Action run 24 / 26 / 后一次均 success，线上核对过。
@@ -101,7 +101,7 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
 ```bash
 # 1) 本地自测（不联网，起假 API + 假 IPA，约 1 秒）
 python3 scripts/test_local.py
-# 期望最后一行：✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/找不到提示）、APPS.md 运行结果均符合预期
+# 期望最后一行：✅ 全部断言通过：10 个 app、…、inbox 收件箱（加/删/混写/队列/找不到提示）、APPS.md 运行结果均符合预期
 
 # 2) 真实数据 dry run（不写仓库文件，只打印）
 GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
@@ -188,7 +188,7 @@ curl -s https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json |
 ## 8. 常见维护任务怎么下手
 
 - **加一个项目**：在 `ipalinks.txt` 往下追加一行 `https://github.com/owner/repo`（多 `.ipa` 就在行尾写 `关键字.ipa` 或 `含词 -排除词`，要预发布加 `# beta`）。保存到 `main` 即自动触发 Action。不用自己排序，Action 会重排。
-- **用快捷指令加 / 删项目（不动 GitHub 网页）**：用 iPhone 导入 `放纸源·添加.shortcut` 与 `放纸源·删除.shortcut`（已签名 AEA1；导入各问一次 GitHub PAT，可填同一个）。它们各只发**一次** `POST /repos/phyasiko/ipa-source/dispatches`（`repository_dispatch`，204，`client_payload = {op, text}`），workflow 的「写入收件箱」步骤把 `text` 写成 `inbox.txt` 的行（`op=del` 时前缀 `删除 `），后续与手工改 inbox 同路。要改快捷指令：改 `scripts/make_shortcut.py` → `python3 scripts/make_shortcut.py 目录` → 签名（`curl --form 'file=@x.shortcut' https://sign.shortcuty.app/api/v1/sign`，文件头应为 `AEA1`，读完能回读 5 个动作）。
+- **用快捷指令加 / 删项目（不动 GitHub 网页）**：用 iPhone 导入 `scripts/放纸源·更新.shortcut`（已签名 AEA1；导入问一次 GitHub PAT）。它只发**一次** `POST /repos/phyasiko/ipa-source/dispatches`（`repository_dispatch`，204，`client_payload = {text}`，`text` 就是整段输入，按行区分链接 / `删除 名字`），workflow 的「写入收件箱」步骤把它写进 `inbox.txt`（inbox 非空 → 新内容排到 `inbox.queue/` 队尾，先进先出），后续与手工改 inbox 同路。要改快捷指令：改 `scripts/make_shortcut.py` → `python3 scripts/make_shortcut.py scripts` → 签名（`curl --form 'file=@x.shortcut' https://sign.shortcuty.app/api/v1/sign`，文件头应为 `AEA1`，读完能回读 5 个动作）。
 - **删一个项目**：从 `ipalinks.txt` 删掉那一行（连同上面的 `# 项目名` 注释）。下次 Action 会把它从 `source.json` 和 `icons/` 里清掉（`_write_icons` 只清理上次自己写过的）。
 - **换源图标**：替换仓库根目录的 `icon.png`（或 `icon.jpg` 等）。
 - **换加速前缀 / 关闭加速版**：改 `scripts/build_source.py` 里 `ACCEL_PREFIX` 的默认值，或在 workflow 的 env 里设 `ACCEL_PREFIX`（空串关闭）。

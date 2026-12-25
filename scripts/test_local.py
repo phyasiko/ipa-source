@@ -684,7 +684,57 @@ demo/diff-ok  diff-ok.ipa
     assert "🗑 **YTKACE** `com.demo.ytk`" in md7, md7[:1500]
     assert "⚠️ 没找到要删除的「不存在XYZ」" in md7, md7[:1500]
 
-    print("\n✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/找不到提示）、APPS.md 运行结果均符合预期")
+    # ---------- 同一条消息里既加又删：链接行 + `删除 名字` 行混在一起 → 一次运行都生效 ----------
+    with open(inbox_file, "w", encoding="utf-8") as f:
+        f.write(f"{base}/demo/single\n")          # 把刚才删掉的 single 加回来
+        f.write("删除 beta\n")                    # 同时删 beta（项目名）
+    r8 = subprocess.run([sys.executable, SCRIPT], env=env4, capture_output=True, text=True)
+    assert r8.returncode == 0, r8.stderr[-1500:]
+    merged8 = open(inbox_links, encoding="utf-8").read()
+    assert "demo/single" in merged8 and "demo/beta" not in merged8, merged8
+    assert open(inbox_file, encoding="utf-8").read() == "", "inbox.txt 应已清空（加+删混写也用完即清）"
+    src8 = json.load(open(os.path.join(inbox_dir, "source.json"), encoding="utf-8"))
+    bids8 = {a["bundleIdentifier"] for a in src8["apps"]}
+    assert "com.demo.single" in bids8 and "com.demo.beta" not in bids8, bids8
+    md8 = open(md_path, encoding="utf-8").read()
+    assert "🆕 **Single应用**" in md8, md8[:1500]
+    assert "🗑 **Beta应用**" in md8 and "com.demo.beta" in md8, md8[:1500]
+
+    # ---------- 队列：连续多条（一条一个文本）→ 每次运行只消费一条，队首依次补进 inbox.txt ----------
+    # 模拟 workflow「写入收件箱」的效果：当前 inbox.txt 是第 1 条，后面还有 2 条排在 inbox.queue/
+    qdir = os.path.join(inbox_dir, "inbox.queue")
+    os.makedirs(qdir, exist_ok=True)
+    with open(inbox_file, "w", encoding="utf-8") as f:
+        f.write(f"{base}/demo/ytkace\n")            # 第 1 条（当前）
+    with open(os.path.join(qdir, "000001.txt"), "w", encoding="utf-8") as f:
+        f.write("删除 single\n")                    # 第 2 条
+    with open(os.path.join(qdir, "000002.txt"), "w", encoding="utf-8") as f:
+        f.write(f"{base}/demo/beta\n")              # 第 3 条
+    env4q = dict(env4, INBOX_QUEUE_DIR=qdir)
+    r9 = subprocess.run([sys.executable, SCRIPT], env=env4q, capture_output=True, text=True)
+    assert r9.returncode == 0, r9.stderr[-1500:]
+    assert "从队列" not in r9.stdout, "第 1 条在 inbox.txt 里，不该先去动队列"
+    # 第 1 条生效，队首（第 2 条）被补进 inbox.txt
+    assert "demo/ytkace" in open(inbox_links, encoding="utf-8").read()
+    assert open(inbox_file, encoding="utf-8").read().strip() == "删除 single", repr(open(inbox_file, encoding="utf-8").read())
+    assert not os.path.exists(os.path.join(qdir, "000001.txt")), "队首应已取走"
+    assert os.path.exists(os.path.join(qdir, "000002.txt")), "队列后面的条目不该动"
+    # 第 2 次运行：消费 inbox.txt 里那条删除 → 再补进第 3 条
+    r10 = subprocess.run([sys.executable, SCRIPT], env=env4q, capture_output=True, text=True)
+    assert r10.returncode == 0, r10.stderr[-1500:]
+    merged10 = open(inbox_links, encoding="utf-8").read()
+    assert "demo/single" not in merged10, "队列第 2 条（删除 single）没生效：\n" + merged10
+    assert open(inbox_file, encoding="utf-8").read().strip() == f"{base}/demo/beta", repr(open(inbox_file, encoding="utf-8").read())
+    assert not os.path.exists(os.path.join(qdir, "000002.txt")), "队列应已清空"
+    # 第 3 次运行：消费最后一条 → inbox.txt 清空
+    r11 = subprocess.run([sys.executable, SCRIPT], env=env4q, capture_output=True, text=True)
+    assert r11.returncode == 0, r11.stderr[-1500:]
+    assert open(inbox_file, encoding="utf-8").read() == "", "最后一条消费完 inbox.txt 应清空"
+    src11 = json.load(open(os.path.join(inbox_dir, "source.json"), encoding="utf-8"))
+    bids11 = {a["bundleIdentifier"] for a in src11["apps"]}
+    assert "com.demo.beta" in bids11 and "com.demo.single" not in bids11, bids11
+
+    print("\n✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示）、APPS.md 运行结果均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

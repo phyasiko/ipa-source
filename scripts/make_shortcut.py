@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""生成两个 iOS 快捷指令（未签名 binary plist）：·添加 与 ·删除。
+"""生成一个 iOS 快捷指令（未签名 binary plist）：放纸源 · 更新。
+
+一次运行 = 一次 POST（repository_dispatch，204 立刻返回），内容随便混在一起：
+    要加的项目：写 GitHub 链接（语法同 ipalinks.txt，可带 关键字 / -排除词 / # beta）
+    要删的项目：另起一行写「删除 名字」，多个名字用空格 / 逗号 / 顿号隔开
+
+例（一次输入里同时加和删）：
+    https://github.com/owner/newrepo  Reza.ipa
+    删除 YouTube, ytkace
+
+Action 里由 workflow 把输入写进 inbox.txt，再走和手工改 inbox.txt 一样的路：
+链接行并入 ipalinks.txt，`删除 名字` 行从 ipalinks.txt 删掉对应项目。
 
 用法:
-    python3 scripts/make_shortcut.py 输出目录
-    python3 scripts/make_shortcut.py      # 默认写到当前目录
-
-每个快捷指令只发 **一次** HTTP 请求（repository_dispatch，204 立刻返回）：
-    1. 文本：PAT（导入时填一次，之后存在快捷指令里）
-    2. 问你要输入的东西
-    3. POST https://api.github.com/repos/phyasiko/ipa-source/dispatches
-       body: {"event_type":"shortcut","client_payload":{"op":"add|del","text":"<输入>"}}
-    4. 显示「已推送」
-
-Action 里由 workflow 把 text 写进 inbox.txt，再走和手工改 inbox.txt 一样的路：
-    加 → 链接并进 ipalinks.txt；删除 → 从 ipalinks.txt 删掉对应应用。
+    python3 scripts/make_shortcut.py scripts
+    python3 scripts/make_shortcut.py scripts   # 写到 scripts/（仓库里的快捷指令就放这）
 
 生成后要签名才能导入 iOS 15+（文件头必须是 AEA1）：
-    curl --fail --form 'file=@放纸源·添加.shortcut' --output out.shortcut \
+    curl --fail --form 'file=@放纸源·更新.shortcut' --output out.shortcut \
          https://sign.shortcuty.app/api/v1/sign
 """
 import os
@@ -29,19 +30,17 @@ DISPATCH = "https://api.github.com/repos/phyasiko/ipa-source/dispatches"
 USER_AGENT = "Shortcut-ipa-source"
 PAT_ACTION_INDEX = 1  # WFWorkflowActions 里 PAT 那个「文本」动作的下标（0 是注释）
 
-SPECS = {
-    "add": {
-        "file": "放纸源·添加.shortcut",
-        "name": "放纸源 · 添加",
-        "prompt": "粘贴链接和自定义项（一行一个，例如：\nhttps://github.com/owner/repo  YouTube -iOS16）",
-        "done": "✅ 已推送添加\n约 1 分钟后看 APPS.md 的结果",
-    },
-    "del": {
-        "file": "放纸源·删除.shortcut",
-        "name": "放纸源 · 删除",
-        "prompt": "要删除的应用名（可多个，空格 / 逗号 / 换行分开，如：YouTube Reza）",
-        "done": "✅ 已推送删除\n约 1 分钟后看 APPS.md 的结果",
-    },
+SPEC = {
+    "file": "放纸源·更新.shortcut",
+    "name": "放纸源 · 更新",
+    "prompt": (
+        "粘贴要加的项目链接（一行一个，可带关键字）；要删的另起一行写「删除 名字」，"
+        "多个名字用空格或逗号隔开。\n"
+        "例：\n"
+        "https://github.com/owner/repo  YouTube -iOS16\n"
+        "删除 Reza, ytkace"
+    ),
+    "done": "✅ 已推送\n约 1 分钟后看 APPS.md 的结果",
 }
 
 
@@ -93,13 +92,11 @@ def dict_field(pairs):
             "WFSerializationType": "WFDictionaryFieldValue"}
 
 
-def build_shortcut(op: str) -> dict:
-    sp = SPECS[op]
+def build_shortcut() -> dict:
     u_pat, u_input, u_post = uid(), uid(), uid()
 
     actions = [action("is.workflow.actions.comment", {
-        "WFCommentActionText": "放纸源 · %s：一次 POST 到 GitHub，剩下交给 Action" %
-                               ("添加" if op == "add" else "删除"),
+        "WFCommentActionText": "放纸源 · 更新：一次 POST 到 GitHub，加和删写在同一段输入里，剩下交给 Action",
     })]
     # 0) 注释（上面第 1 个）→ 索引 1 是 PAT 文本，导入问题时填它
     actions.append(action("is.workflow.actions.gettext", {
@@ -108,12 +105,13 @@ def build_shortcut(op: str) -> dict:
         "CustomOutputName": "PAT",
     }))
     actions.append(action("is.workflow.actions.ask", {
-        "WFAskActionPrompt": sp["prompt"],
+        "WFAskActionPrompt": SPEC["prompt"],
         "WFInputType": "Text",
         "WFAskActionDefaultAnswer": "",
         "UUID": u_input,
         "CustomOutputName": "内容",
     }))
+    # text 原样整段送过去（不再分 op）：Action 里按行区分链接和「删除 名字」
     actions.append(action("is.workflow.actions.downloadurl", {
         "WFURL": DISPATCH,
         "WFHTTPMethod": "POST",
@@ -127,7 +125,6 @@ def build_shortcut(op: str) -> dict:
         "WFJSONValues": dict_field([
             ("event_type", "shortcut"),
             ("client_payload", [
-                ("op", op),
                 ("text", text_with("\ufffc", att_output(u_input, "内容"))),
             ]),
         ]),
@@ -135,7 +132,7 @@ def build_shortcut(op: str) -> dict:
         "CustomOutputName": "响应",
     }))
     actions.append(action("is.workflow.actions.showresult", {
-        "Text": sp["done"],
+        "Text": SPEC["done"],
     }))
 
     return {
@@ -153,7 +150,7 @@ def build_shortcut(op: str) -> dict:
         }],
         "WFWorkflowMinimumClientVersion": 900,
         "WFWorkflowMinimumClientVersionString": "900",
-        "WFWorkflowName": sp["name"],
+        "WFWorkflowName": SPEC["name"],
         "WFWorkflowOutputContentItemClasses": [],
         "WFWorkflowTypes": [],
     }
@@ -162,11 +159,10 @@ def build_shortcut(op: str) -> dict:
 def main() -> int:
     outdir = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(outdir, exist_ok=True)
-    for op, sp in SPECS.items():
-        path = os.path.join(outdir, sp["file"])
-        with open(path, "wb") as f:
-            f.write(plistlib.dumps(build_shortcut(op), fmt=plistlib.FMT_BINARY))
-        print("written:", path)
+    path = os.path.join(outdir, SPEC["file"])
+    with open(path, "wb") as f:
+        f.write(plistlib.dumps(build_shortcut(), fmt=plistlib.FMT_BINARY))
+    print("written:", path)
     return 0
 
 

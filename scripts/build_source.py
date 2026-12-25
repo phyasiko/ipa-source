@@ -25,6 +25,7 @@ ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生
   SOURCE_REPO               仓库 owner/name（默认 phyasiko/ipa-source）
   ACCEL_PREFIX              加速前缀（默认 https://gh-proxy.com/；设为空串关闭加速版）
   APPS_FILE / SOURCE_FILE / ACCEL_FILE / INDEX_FILE  文件路径（测试用）
+  INBOX_QUEUE_DIR           队列目录（默认 inbox.queue，相对当前目录）
   ICON_DIR / META_CACHE     图标目录 / 解析缓存路径（默认 icons / meta-cache.json）
   DRY_RUN=1                 不写文件，只打印
 """
@@ -1231,6 +1232,30 @@ def _delete_hits(name: str, infos: list[Info]) -> tuple[list[Info], str]:
     return hits, ""
 
 
+# 队列（先进先出，多条连发不丢、不混，每条一次运行单独处理）：
+#   每次快捷指令的整段文本 = 一条条目（可多行，链接行 + `删除 名字` 行混写）。
+#     inbox.txt     最早到、当前要处理的那一条（下一条就是它）
+#     inbox.queue/  后面排队的条目，文件名按编号排（000001.txt 越小编号越先）
+#   workflow 的「写入收件箱」步骤：inbox.txt 空 → 直接写进去；非空 → 新内容追加到队列尾部。
+#   本脚本：读 inbox.txt 处理完 → 把它从队列里取队首补进 inbox.txt（有的话）；
+#   提交后 inbox.txt 变了 → push 触发的下一轮接着跑，直到队列清空。
+INBOX_QUEUE_DIR = os.environ.get("INBOX_QUEUE_DIR", "inbox.queue")
+
+
+def _queue_entries() -> list[tuple[int, str]]:
+    """按编号升序返回 inbox.queue 里的 (编号, 路径)。"""
+    try:
+        names = os.listdir(INBOX_QUEUE_DIR)
+    except FileNotFoundError:
+        return []
+    out = []
+    for n in names:
+        m = re.fullmatch(r"(\d+)\.txt", n)
+        if m:
+            out.append((int(m.group(1)), os.path.join(INBOX_QUEUE_DIR, n)))
+    return sorted(out)
+
+
 def main() -> int:
     _load_cache()
     with open(APPS_FILE, encoding="utf-8") as f:
@@ -1238,33 +1263,65 @@ def main() -> int:
     # 收件箱 inbox.txt（快捷指令 / 手工写入），两种行：
     #   - 链接行（语法同 ipalinks.txt，可带 关键字 / -排除词 / # beta）→ 并入 ipalinks.txt
     #   - `删除 名字` 行 → 从 ipalinks.txt 删掉对应应用（可写多个名字）
-    # 用完就把文件清空（保留空文件，下次照样覆盖写入）
+    # 一条 dispatch 的整段文本 = 一条条目（多行），一次运行只处理一条；处理完才清空 inbox.txt。
+    # 队列 inbox.queue/ 是后面排队的条目（见 _queue_entries）；消费掉当前这条后，若队列还有，
+    # 顺手把队首搬进 inbox.txt：这次运行的提交就会带上它（内容变了），触发下一轮继续消化。
     try:
         with open(INBOX_FILE, encoding="utf-8") as f:
             inbox_text = f.read()
     except FileNotFoundError:
         inbox_text = ""
+    if not inbox_text.strip():
+        queued = _queue_entries()
+        if queued:
+            num, path = queued[0]
+            with open(path, encoding="utf-8") as f:
+                inbox_text = f.read()
+            if not DRY_RUN:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+            print(f"inbox.txt 空，从队列取出第 {num} 条（还剩 {len(queued) - 1} 条）")
     inbox_lines: list[str] = []
     del_names: list[str] = []
     for ln in (x.strip() for x in inbox_text.splitlines()):
         if not ln:
             continue
+        # 允许一行里同时写「删除 a, b」；没写「删除」前缀的普通行一律当链接（或注释）处理
         m = _DELETE_LINE_RE.match(ln)
         if m:
             del_names += [n for n in _NAME_SPLIT_RE.split(m.group(1)) if n]
         else:
             inbox_lines.append(ln)
-    if inbox_lines or del_names:
+    if inbox_text.strip():
         if not DRY_RUN:
+            # 这一条已经解析出来了 → 清掉 inbox.txt（保留空文件）
             with open(INBOX_FILE, "w", encoding="utf-8") as f:
                 f.write("")
         if inbox_lines:
             if raw_text and not raw_text.endswith("\n"):
                 raw_text += "\n"
             raw_text += "\n".join(inbox_lines) + "\n"
-            print(f"inbox.txt 并入 {len(inbox_lines)} 行到 ipalinks.txt，已清空收件箱")
+            print(f"inbox.txt 并入 {len(inbox_lines)} 行到 ipalinks.txt")
         if del_names:
-            print(f"inbox.txt 删除 {len(del_names)} 个：{'、'.join(del_names)}，已清空收件箱")
+            print(f"inbox.txt 删除 {len(del_names)} 个：{'、'.join(del_names)}")
+        if not (inbox_lines or del_names):
+            print("inbox.txt 有内容但没有可识别的链接或删除指令，已清空")
+        # 队列里还有 → 把队首搬进 inbox.txt：这次运行的提交会带上它（inbox.txt 变了），
+        # 提交后的 push 再触发下一轮；队列清空后提交才会带 [skip ci]（见 workflow）。
+        queued = _queue_entries()
+        if queued and not DRY_RUN:
+            num, path = queued[0]
+            with open(path, encoding="utf-8") as f:
+                nxt = f.read()
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            with open(INBOX_FILE, "w", encoding="utf-8") as f:
+                f.write(nxt)
+            print(f"队列还有 {len(queued)} 条：第 {num} 条已放进 inbox.txt，下一轮接着处理")
     # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
     norm_text = normalize_links_text(raw_text)
     entries = parse_apps(norm_text)
