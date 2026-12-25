@@ -25,6 +25,7 @@
 | 路径 | 作用 | 谁改 |
 |---|---|---|
 | `ipalinks.txt` | 软件清单。加/删项目只改它（一行一个 GitHub 链接，空行分隔） | 用户手改；Action 会自动按项目名 A→Z 重排并加 `# 项目名` 备注 |
+| `inbox.txt` | 收件箱（快捷指令/任何方式**覆盖**写入，语法同 `ipalinks.txt`）。Action 把它并入 `ipalinks.txt` 后清空（文件保留，内容为空） | 用户/快捷指令覆盖写；Action 读后清空 |
 | `scripts/build_source.py` | 生成器（唯一的核心代码，约 1160 行） | 维护者 |
 | `scripts/test_local.py` | 本地自测：起假 GitHub API + 假 IPA（支持 Range），跑全流程并断言 | 改代码后必跑 |
 | `.github/workflows/source.yml` | Action：定时 06:00（北京时间）/ push 触发 / 手动触发；跑脚本并提交生成物 | 维护者 |
@@ -41,7 +42,9 @@
 ## 2. 数据流（按顺序）
 
 ```
-ipalinks.txt
+ipalinks.txt            inbox.txt（快捷指令覆盖写入，可空）
+       \                 /
+        └─ main() 开头：若 inbox.txt 非空 → 把它的行追加到 ipalinks.txt 末尾，然后清空 inbox.txt（文件保留）
   └─ normalize_links_text()   重排：按 repo 名 A→Z，每条前加 `# 项目名`，去重（幂等）
   └─ parse_apps()             解析成 Entry 列表（owner/repo、行尾关键词、tag、beta、行级错误）
   └─ build()                  逐条 resolve()；同 bundleIdentifier 只留版本高的
@@ -56,6 +59,7 @@ ipalinks.txt
   └─ render()                 返回 (直连源 dict, APPS.md 文本)
   └─ accel_source()           深拷贝直连源，改 name/identifier，所有 URL 套 ACCEL_PREFIX
   └─ main()                   写 4 个文件 + 图标 + meta-cache；DRY_RUN=1 只打印不写盘
+                               （inbox.txt 非空时先并入 ipalinks.txt 再清空 inbox.txt）
 ```
 
 ### 关键约定（改代码前必读）
@@ -75,7 +79,12 @@ ipalinks.txt
 ## 3. 当前状态（截至 2026-12-25）
 
 - 线上 `source.json` 收录 **7 个 app**：Erosion-CN、Fanqie-novel-Downloader（`com.pofl.fanqienoveldownloader`）、HotCards、iReloc、PiliPlus（`com.example.piliplus`）、Regram-ios（`Reza.ipa` → `app.swiftgram.ios`）、WQManager（`mumu.pduola.WQManager`）。
-- **1 条被跳过**：`itzzace/ytkace` 有 2 个 `.ipa`（`YTKACE_1.3.1_YouTube_21.51.1.ipa` / `YTKACE_1.3.1_YouTube_iOS16_21.33.6.ipa`），行尾没写关键词 → `APPS.md` 和日志会提示。要收它，在 `ipalinks.txt` 那行行尾补 `关键字.ipa`（如 `YTKACE_1.3.1_YouTube_21.51.1.ipa`）。
+- **本轮（2026-12-25 下午）改动**：
+  - `parse_apps` / `pick_asset` 支持行尾多关键词 + `-词` 排除语法（`keyword_parts()`）；`ytkace` 那行改成 `YouTube -iOS16` → 只取 `…YouTube_21.51.1.ipa`，**第 8 个 app 现在是 YouTube 21.51.1**（dry run 验证：8 条全成功、0 跳过）。下次版本号变了也照样匹配。
+  - 新增 `inbox.txt` 收件箱（根目录，现为空文件）：快捷指令覆盖写入 → `main()` 开头把它并入 `ipalinks.txt` 后清空（文件保留）。workflow `paths` 加 `inbox.txt`，`git add` 也带它。
+  - 测试：`test_local.py` 加 `demo/ytkace`（两个 IPA 同名前缀）+ 排除关键字断言 + inbox 端到端断言（合并/清空/空收件箱不再合并），断言文案改为 10 个 app。
+  - 文档：`README.md` 补「用快捷指令添加」与排除语法，`ipalinks.txt` 头部加 2b 用法，本文件同步。
+  - 待推送（推送前 Action 还是 8 条里的旧状态：ytkace 被跳过）→ 推完 Action 重跑后线上应是 8 个 app、`icons/` 8 个 PNG。
 - `icons/` 有 7 个 PNG，与 7 个 app 一一对应；`meta-cache.json` 有 7 个 assets、7 个 icons。
 - 本轮（2026-12-25 凌晨）已完成并验证（本地自测全过 + 真实 `DRY_RUN=1` 与线上 `apps` 相等）的改动：
   - `scripts/build_source.py`：`render()` 现在返回 `(dict, str)`，`main()` 里再 `json.dumps`；加速版直接 `accel_source(source)` 不再「序列化→反序列化」绕一圈；删掉只剩一个调用者的 `_source_dict`（内联进 `render`）；删掉没用到的 `field` import。
@@ -91,11 +100,11 @@ ipalinks.txt
 ```bash
 # 1) 本地自测（不联网，起假 API + 假 IPA，约 1 秒）
 python3 scripts/test_local.py
-# 期望最后一行：✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源均符合预期
+# 期望最后一行：✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱均符合预期
 
 # 2) 真实数据 dry run（不写仓库文件，只打印）
 GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
-# 期望：ipalinks.txt 解析出 8 条 / 成功 7 条，跳过 1 条（ytkace）
+# 期望：ipalinks.txt 解析出 8 条 / 成功 8 条（ytkace 已用 `YouTube -iOS16` 排除语法收进来）
 ```
 
 真实 dry run 后可以对比线上产物是否一致：
@@ -117,6 +126,8 @@ GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
 | 图标取成 UI 素材 | 包里 `ic_*`、`tab_icon` 之类名字也带 icon | `_is_ui_asset` 剔除 |
 | 中文 repo 名在 `# 注释` 里变 `%E4...` 乱码 | GitHub 链接里 repo 名是百分号编码 | `normalize_links_text` 里 `urllib.parse.unquote` |
 | 换 `icon.jpg` 不触发 Action | workflow `paths` 只列了 `icon.png` | 本轮已补齐 jpg/jpeg/webp |
+| 关键字写「YouTube_21.51.1」下个版本失效 | 版本号写进了关键字 | 用 `-词` 排除语法（`YouTube -iOS16`），不是写版本号 |
+| 排除语法把 `releases/download/<tag>/X.ipa` 行的 keyword 覆盖成空 | 新代码无条件 `keyword = " ".join(parts)` | 改成 `if parts: keyword = ...`，链接自带的关键词优先 |
 | gh-proxy 加速后头像 404 | gh-proxy 不代理 `github.com/<owner>.png` | `accel_url` 跳过头像地址 |
 | Action 里 403/429 | API 限流或 CDN 瞬时错误 | `_jget` / `_get_range` / `_get_head` 退避重试 3 次 |
 | Action 自己触发自己死循环 | 机器人提交触发 push 事件 | 提交信息带 `[skip ci]` |
@@ -170,7 +181,8 @@ curl -s https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json |
 
 ## 8. 常见维护任务怎么下手
 
-- **加一个项目**：在 `ipalinks.txt` 往下追加一行 `https://github.com/owner/repo`（多 `.ipa` 就在行尾写 `关键字.ipa`，要预发布加 `# beta`）。保存到 `main` 即自动触发 Action。不用自己排序，Action 会重排。
+- **加一个项目**：在 `ipalinks.txt` 往下追加一行 `https://github.com/owner/repo`（多 `.ipa` 就在行尾写 `关键字.ipa` 或 `含词 -排除词`，要预发布加 `# beta`）。保存到 `main` 即自动触发 Action。不用自己排序，Action 会重排。
+- **用快捷指令加项目（不动 GitHub 网页）**：用快捷指令把链接（一行一个，语法同 `ipalinks.txt`）**覆盖**写入仓库根目录的 `inbox.txt`；Action 一跑就把 inbox 并入 `ipalinks.txt` 后清空 inbox（文件保留）。workflow 的 `paths` 已加 `inbox.txt`，所以 push 即触发。
 - **删一个项目**：从 `ipalinks.txt` 删掉那一行（连同上面的 `# 项目名` 注释）。下次 Action 会把它从 `source.json` 和 `icons/` 里清掉（`_write_icons` 只清理上次自己写过的）。
 - **换源图标**：替换仓库根目录的 `icon.png`（或 `icon.jpg` 等）。
 - **换加速前缀 / 关闭加速版**：改 `scripts/build_source.py` 里 `ACCEL_PREFIX` 的默认值，或在 workflow 的 env 里设 `ACCEL_PREFIX`（空串关闭）。

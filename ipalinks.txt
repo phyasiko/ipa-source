@@ -14,6 +14,10 @@
 #    软件名一律取 IPA 里的 CFBundleDisplayName。
 #       https://github.com/owner/repo  落纸.ipa
 #
+# 2b) 不想要某个文件名时，用 `-词` 排除；可以用空格/逗号/分号写多个词：
+#       https://github.com/owner/repo  YouTube -iOS16
+#     意思：文件名含 YouTube 且不含 iOS16 的那个。版本号变了也能匹配上。
+#
 # 3) 直接贴某个确定版本的 IPA 资产链接（解法一）：
 #    会自动去查该项目「最新正式版」的同名 IPA 资产，填最新版进源
 #       https://github.com/owner/repo/releases/download/v1.2/app.ipa
@@ -56,4 +60,4 @@ https://github.com/RegramDev/Regram-ios  Reza.ipa
 https://github.com/hseons/WQManager  WQManager
 
 # ytkace
-https://github.com/itzzace/ytkace
+https://github.com/itzzace/ytkace  YouTube -iOS16

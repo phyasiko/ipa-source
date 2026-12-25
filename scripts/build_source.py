@@ -84,6 +84,9 @@ SOURCE_ICON = _detect_icon_url()
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
 APPS_FILE = os.environ.get("APPS_FILE", "ipalinks.txt")
+# 收件箱：快捷指令每次「覆盖」写这个文件（一行一个链接，和 ipalinks.txt 同语法），
+# Action 运行时把里面的行并入 ipalinks.txt，然后把文件清空（保留文件本身，方便下次覆盖）。
+INBOX_FILE = os.environ.get("INBOX_FILE", "inbox.txt")
 OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
 OUT_ACCEL = os.environ.get("ACCEL_FILE", "source-accel.json")
 OUT_MD = os.environ.get("INDEX_FILE", "APPS.md")
@@ -134,10 +137,30 @@ class Entry:
     raw: str
     owner: str = ""
     repo: str = ""
-    asset_keyword: str = ""   # 多 IPA 时的文件名过滤关键词（不是显示名）
+    asset_keyword: str = ""   # 多 IPA 时的文件名过滤关键词（不是显示名；可带 -排除 项）
     tag_from_link: str = ""   # 链接里的 releases/download/<tag>/ 或 releases/tag/<tag>
     beta: bool = False
     error: str = ""           # 行级错误（无法解析/重复）
+
+
+def keyword_parts(keyword: str) -> tuple[list[str], list[str]]:
+    """把行尾的过滤关键词拆成 (必须包含, 必须不包含) 两组。
+
+    支持用空格 / 逗号 / 分号写多个词，`-词` 表示排除：
+        YouTube -iOS16      → 含 YouTube 且不含 iOS16
+        App-官方版          → 含 App-官方版（普通子串匹配，保持旧行为）
+    排除项只影响挑资产，不影响软件显示名。
+    """
+    inc: list[str] = []
+    exc: list[str] = []
+    for tok in re.split(r"[\s,;]+", (keyword or "").strip()):
+        if not tok:
+            continue
+        if tok.startswith("-") and len(tok) > 1:
+            exc.append(tok[1:].lower())
+        else:
+            inc.append(tok.lower())
+    return inc, exc
 
 
 def parse_apps(text: str) -> list[Entry]:
@@ -177,22 +200,35 @@ def parse_apps(text: str) -> list[Entry]:
 
         # 行尾：不带 # 的 token 一律当「过滤关键词」（有没有 .ipa 后缀都行），
         # 只用于在多个 .ipa 里挑资产，绝不当软件显示名（名字取 IPA 里的 CFBundleDisplayName）。
+        # 多个 token 用空格/逗号/分号分隔，`-词` 表示排除（见 keyword_parts）。
         # # 后面的只认 beta 标记和「关键字.ipa」，其余当注释。
         head, hash_part = (tail.split("#", 1) + [""])[:2] if "#" in tail else (tail, "")
-        for tok in re.split(r"[\s,;]+", head.strip()):
-            if not tok:
-                continue
-            if tok.lower() in BETA_FLAGS:
-                beta = True
-            elif not keyword:
-                keyword = tok[:-4] if tok.lower().endswith(".ipa") else tok
+        kw_tokens = [t for t in re.split(r"[\s,;]+", head.strip()) if t]
         for tok in re.split(r"[\s,;]+", hash_part.strip()):
             if not tok:
                 continue
             if tok.lower() in BETA_FLAGS:
                 beta = True
-            elif not keyword and tok.lower().endswith(".ipa"):
-                keyword = tok[:-4]
+            elif not kw_tokens and tok.lower().endswith(".ipa"):
+                kw_tokens.append(tok)
+        # beta 不是关键字：从 kw_tokens 里剔除并置标记
+        clean_tokens: list[str] = []
+        for tok in kw_tokens:
+            if tok.lower() in BETA_FLAGS:
+                beta = True
+            else:
+                clean_tokens.append(tok)
+
+        # 合成最终的 keyword 字符串：普通项去掉 .ipa 后缀，排除项保留 `-词`
+        parts: list[str] = []
+        for tok in clean_tokens:
+            if tok.startswith("-") and len(tok) > 1:
+                parts.append("-" + tok[1:])
+            else:
+                parts.append(tok[:-4] if tok.lower().endswith(".ipa") else tok)
+        # 链接自带的关键词（releases/download/<tag>/<file>.ipa）优先保留
+        if parts:
+            keyword = " ".join(parts)
 
         key = (owner.lower(), repo.lower())
         if key in seen:
@@ -757,14 +793,23 @@ def pick_asset(assets: list[dict], keyword: str) -> tuple[Optional[dict], str]:
     if not ipas:
         return None, "该 Release 没有 .ipa 资产"
     if keyword:
-        base = keyword[:-4] if keyword.lower().endswith(".ipa") else keyword
-        matches = [a for a in ipas if base.lower() in a["name"].lower()]
-        if len(matches) == 1:
-            return matches[0], ""
-        if not matches:
-            return None, f"没有文件名含「{base}」的 .ipa（现有：{', '.join(a['name'] for a in ipas[:6])}）"
-        matches.sort(key=lambda a: (len(a["name"]), a["name"]))
-        return matches[0], f"关键字匹配到多个，已取 {matches[0]['name']}"
+        inc, exc = keyword_parts(keyword)
+        if inc or exc:
+            def ok(a: dict) -> bool:
+                n = str(a.get("name", "")).lower()
+                if any(t not in n for t in inc):
+                    return False
+                return not any(t in n for t in exc)
+            matches = [a for a in ipas if ok(a)]
+            if len(matches) == 1:
+                return matches[0], ""
+            if not matches:
+                shown = "、".join(f"{t}" for t in inc) or "（空）"
+                excl = "、".join(f"-{t}" for t in exc)
+                hint = f"包含「{shown}」" + (f" 且排除「{excl}」" if exc else "")
+                return None, f"没有文件名满足 {hint} 的 .ipa（现有：{', '.join(a['name'] for a in ipas[:6])}）"
+            matches.sort(key=lambda a: (len(a["name"]), a["name"]))
+            return matches[0], f"关键字匹配到多个，已取 {matches[0]['name']}"
     if len(ipas) == 1:
         return ipas[0], ""
     return None, f"有 {len(ipas)} 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：{', '.join(a['name'] for a in ipas[:8])}）"
@@ -1097,6 +1142,22 @@ def main() -> int:
     _load_cache()
     with open(APPS_FILE, encoding="utf-8") as f:
         raw_text = f.read()
+    # 收件箱 inbox.txt（快捷指令覆盖写入）：并入 ipalinks.txt 后清空（保留空文件，方便下次覆盖）
+    try:
+        with open(INBOX_FILE, encoding="utf-8") as f:
+            inbox_text = f.read()
+    except FileNotFoundError:
+        inbox_text = ""
+    if inbox_text.strip():
+        # 收件箱里的行直接接到 ipalinks.txt 末尾（同样支持 关键字.ipa、-排除词、# beta）
+        inbox_lines = [ln.strip() for ln in inbox_text.splitlines() if ln.strip()]
+        if raw_text and not raw_text.endswith("\n"):
+            raw_text += "\n"
+        raw_text += "\n".join(inbox_lines) + "\n"
+        if not DRY_RUN:
+            with open(INBOX_FILE, "w", encoding="utf-8") as f:
+                f.write("")
+        print(f"inbox.txt 并入 {len(inbox_lines)} 行到 ipalinks.txt，已清空收件箱")
     # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
     norm_text = normalize_links_text(raw_text)
     if norm_text != raw_text:

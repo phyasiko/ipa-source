@@ -40,6 +40,11 @@ https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/
 
 一行一个 GitHub 链接，**隔一行空一行**。空行与 `#` 开头的行忽略。
 
+> **不想手动编辑 GitHub？** 仓库根目录还有一个 `inbox.txt` 收件箱：用快捷指令（或任何方式）**覆盖**写入
+> `inbox.txt`（语法和 `ipalinks.txt` 一样，一行一个链接，可以带关键字 / `-排除词` / `# beta`），
+> Action 一跑就会把它**并入 `ipalinks.txt` 并把 `inbox.txt` 清空**。所以每次都是覆盖同一个文件，
+> 不会越积越多。详见 [用快捷指令添加](README.md#用快捷指令添加可选)。
+
 **每次 Action 运行时会自动把 `ipalinks.txt` 整理成「按项目名（链接里的 repo 名）A→Z、每条前加一行 `# 项目名` 备注」的样子并写回仓库**——所以你随手往下追加就行，不用自己排序：
 
 ```text
@@ -80,6 +85,9 @@ https://github.com/owner/repo  落纸.ipa  # beta
 
 - 行尾写 `关键字.ipa`（不区分大小写，子串匹配），例如 `…/repo  App-官方版.ipa`
   —— 这个关键字只用于挑资产，**不会**作为软件显示名出现在源里；源里的名字来自 IPA 的 `Info.plist`
+- 想排除某个文件时，在行尾加 `-词`（可写多个词，空格 / 逗号 / 分号分隔）：
+  `…/repo  YouTube -iOS16` → 文件名含 `YouTube` 且不含 `iOS16` 的那个。
+  版本号变了也能匹配上（不用把版本号写进关键字）
 - 或贴具体版本的具体 IPA 链接，例如 `…/repo/releases/download/v1.0/App-官方版.ipa`
 - 什么都不写且有多个 `.ipa` → 该条会被跳过，并在 `APPS.md` 和 Action 日志里提示现有文件名
 
@@ -141,12 +149,49 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 解析结果和图标都缓存在 `meta-cache.json` + `icons/`：**只有该项目发了新 Release（资产链接变了）
 才会再去读一次 IPA**；`icons/` 和 `meta-cache.json` 由 Action 自动提交，不用手动管。
 
+## 用快捷指令添加（可选）
+
+不想每次都开 GitHub 网页 → 编辑 → 粘贴？可以用 iOS「快捷指令」一步搞定。
+
+**原理**：仓库根目录有个 `inbox.txt` 收件箱（现在是空文件）。快捷指令把内容**覆盖**写到它里面
+（GitHub 的「创建或更新文件」接口对同一个路径就是覆盖），Action 检测到 `inbox.txt` 变了就自动跑：
+把里面的行并入 `ipalinks.txt`，然后把 `inbox.txt` 清空。所以**每次都是覆盖同一个文件**，不会越积越多。
+
+**快捷指令里要做的 3 步：**
+
+1. **获取输入**：`文本`（你填的链接 + 关键字，一行一个）
+2. **调用 GitHub API**（「获取 URL 内容」）：
+   - URL：`https://api.github.com/repos/phyasiko/ipa-source/contents/inbox.txt`
+   - 方法：`PUT`
+   - 请求头：`Authorization: Bearer <你的 GitHub PAT>`、`Accept: application/vnd.github+json`
+   - 请求体（JSON）：
+     ```json
+     {"message":"inbox: 从快捷指令添加","content":"<上面文本的 Base64>","sha":"<当前 inbox.txt 的 sha>"}
+     ```
+3. **把文本转 Base64** 再塞进 `content`（快捷指令有「Base64 编码」动作）。
+
+> `sha`：GitHub 更新文件时必须带当前文件的 `sha`（版本号）。可以先 `GET` 同 URL 拿到
+> `{"sha":"..."}`，或者干脆用下面的**更简单办法**。
+
+**更简单的办法（推荐）：** 用 GitHub 的 **Actions workflow_dispatch** 或直接往 `inbox.txt` 的
+raw 地址 PUT 也行。其实最省事的是：**把 PAT 存进快捷指令变量**，然后调用
+
+```
+PUT https://api.github.com/repos/phyasiko/ipa-source/contents/inbox.txt
+```
+
+先 GET 一次拿 `sha`，再 PUT（两步都在同一个快捷指令里，十几秒搞定）。
+
+**安全提醒**：PAT 用 **Fine-grained token**，只给这个仓库的 `Contents: Read and write` 权限，
+别用全权限 classic token。
+
 ## 自动更新
 
 | 触发 | 说明 |
 |---|---|
 | 每天 06:00（北京时间） | 定时刷新所有项目的最新版本 |
 | 保存 `ipalinks.txt` 到 `main` | 立即重新生成 |
+| 保存 `inbox.txt` 到 `main` | 立即重新生成（并把收件箱并入 `ipalinks.txt` 后清空） |
 | Actions 页面「Run workflow」 | 手动触发 |
 
 每次运行后会提交 `source.json`（直连版源）、`source-accel.json`（加速版源）、`APPS.md`
@@ -168,5 +213,5 @@ python3 scripts/test_local.py
 ```
 
 启动一个本地假 GitHub API + 假 IPA 文件（支持 Range），把 `build_source.py` 全流程跑一遍，
-覆盖单 IPA、多 IPA 关键字、`# beta`、无 IPA、贴旧链接取新版、重复条目、简写、tag 回退、
-bundle 去重等场景。
+覆盖单 IPA、多 IPA 关键字（含 `-排除词`）、`# beta`、无 IPA、贴旧链接取新版、重复条目、简写、tag 回退、
+bundle 去重、inbox 收件箱（并入后清空）等场景。

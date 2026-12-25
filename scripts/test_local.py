@@ -169,6 +169,18 @@ REPOS = {
              "assets": [{"name": "reza.ipa", "browser_download_url": None}]},
         ],
     },
+    "demo/ytkace": {
+        "description": "两个 IPA 名字前缀相同（YTKACE_… YouTube_21.51.1 / YouTube_iOS16_21.33.6）",
+        "releases": [
+            {"tag_name": "v1.3.1", "name": "v1.3.1", "draft": False, "prerelease": False,
+             "published_at": "2026-12-04T00:00:00Z", "body": "",
+             "assets": [
+                 {"name": "YTKACE_1.3.1_YouTube_21.51.1.ipa", "browser_download_url": None},
+                 {"name": "YTKACE_1.3.1_YouTube_iOS16_21.33.6.ipa", "browser_download_url": None},
+                 {"name": "com.itzzace.ytkace_1.3.1_roothide.deb", "browser_download_url": None},
+             ]},
+        ],
+    },
     "demo/tag-fallback": {
         "description": "最新版没有同名资产，要退回指定 tag",
         "releases": [
@@ -211,6 +223,8 @@ IPA_DATA = {
         "com.demo.reza", "Reza", "1.0.0", "RGCatFluffyMint"),
     ("demo/tag-fallback", "v2.0", "Renamed.ipa"): make_ipa("com.demo.fallback", "Fallback新", "2.0.0"),
     ("demo/tag-fallback", "v1.0", "OldName.ipa"): make_ipa("com.demo.fallback", "Fallback旧", "1.0.0"),
+    ("demo/ytkace", "v1.3.1", "YTKACE_1.3.1_YouTube_21.51.1.ipa"): make_ipa("com.demo.ytk", "YTKACE", "1.3.1"),
+    ("demo/ytkace", "v1.3.1", "YTKACE_1.3.1_YouTube_iOS16_21.33.6.ipa"): make_ipa("com.demo.ytk16", "YTKACE16", "1.3.1"),
 }
 # 加一个大 IPA（5MB）验证 range
 BIG_IPA = make_ipa("com.demo.diff", "丁凤", "1.0.0", extra={"NSLocationWhenInUseUsageDescription": "定位"}, with_icon=False)
@@ -356,6 +370,9 @@ def main():
 # 多 IPA：行尾「关键字.ipa」
 {base}/demo/multi  App-官方版.ipa
 
+# 多 IPA + 排除项：含 YouTube 但不含 iOS16 → 只取 YTKACE_1.3.1_YouTube_21.51.1.ipa
+{base}/demo/ytkace  YouTube -iOS16
+
 # 只有预发布版 + 行尾 beta
 {base}/demo/beta  # beta
 
@@ -391,7 +408,8 @@ demo/diff-ok  diff-ok.ipa
         f.write(apps_txt)
 
     env = dict(os.environ, GITHUB_API_BASE=base, GITHUB_WEB_BASE=base,
-               DRY_RUN="1", APPS_FILE="/tmp/test_ipalinks.txt")
+               DRY_RUN="1", APPS_FILE="/tmp/test_ipalinks.txt",
+               INBOX_FILE="/tmp/test_inbox.txt")
     env.pop("GH_TOKEN", None); env.pop("GITHUB_TOKEN", None)
     r = subprocess.run([sys.executable, SCRIPT], env=env, capture_output=True, text=True)
     print("EXIT", r.returncode)
@@ -415,6 +433,7 @@ demo/diff-ok  diff-ok.ipa
         "com.demo.fallback": "1.0.0",
         "com.demo.dup": "2.0.0",
         "com.demo.reza": "1.0.0",
+        "com.demo.ytk": "1.3.1",
     }
     assert set(apps) == set(expect), f"app 集合不符: {sorted(apps)}"
     for bid, ver in expect.items():
@@ -432,6 +451,11 @@ demo/diff-ok  diff-ok.ipa
     assert src["sourceicon"] == src["iconURL"], "LCSign 有的源写全小写 sourceicon，也必须与 iconURL 一致"
     # 软件名只认 IPA 里的 CFBundleDisplayName（行尾的关键词不当名字）
     assert apps["com.demo.multi.official"]["name"] == "多包-官方", apps["com.demo.multi.official"]["name"]
+    # 排除关键字：YouTube -iOS16 → 只取 ...YouTube_21.51.1.ipa（不是 iOS16 那个）
+    assert apps["com.demo.ytk"]["name"] == "YTKACE", apps["com.demo.ytk"]["name"]
+    assert "YouTube_21.51.1.ipa" in apps["com.demo.ytk"]["versions"][0]["downloadURL"], \
+        apps["com.demo.ytk"]["versions"][0]["downloadURL"]
+    assert "com.demo.ytk16" not in apps, "排除项失败：iOS16 那个也被收进来了"
     assert apps["com.demo.diff"]["name"] == "丁凤", apps["com.demo.diff"]["name"]
     assert apps["com.demo.single"]["name"] == "Single应用"
     # app 图标：包里拿到的 PNG 写进 icons/<bundleId>.png，URL 带内容哈希
@@ -545,7 +569,7 @@ demo/diff-ok  diff-ok.ipa
     assert accel2 == asrc, "落盘的加速版与 DRY_RUN 输出不一致"
     icons = sorted(os.listdir(os.path.join(outdir, "icons")))
     assert "com.demo.single.png" in icons, icons
-    assert len(icons) == 8, icons                   # 9 个 app，其中 diff 没 PNG 图标
+    assert len(icons) == 9, icons                   # 10 个 app，其中 diff 没 PNG 图标
     for bid in ("com.demo.multi.official", "com.demo.beta", "com.demo.oldlink"):
         assert f"{bid}.png" in icons, (bid, icons)
     assert os.path.exists(os.path.join(outdir, "meta-cache.json"))
@@ -567,7 +591,7 @@ demo/diff-ok  diff-ok.ipa
     names = [a for a, _ in pairs]
     assert names == ["beta", "beta-stable", "diff-ok", "dup-a", "dup-b", "multi",
                      "multi-nokey", "noipa", "old-link", "reza-like", "single",
-                     "tag-fallback"], names
+                     "tag-fallback", "ytkace"], names
     # 每个备注行下面紧跟的就是那条链接（不是空行也不是别的）
     for n, url in pairs:
         assert url.startswith(("http://", "https://")) or "/" in url, (n, url)
@@ -580,7 +604,44 @@ demo/diff-ok  diff-ok.ipa
     assert _cn.index("# Alpha") < _cn.index("# 中文repo"), _cn
     assert bs.normalize_links_text(_cn) == _cn, "中文名重排不幂等"
 
-    print("\n✅ 全部断言通过：9 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源均符合预期")
+    # ---------- 收件箱 inbox.txt：快捷指令覆盖写入 → 并入 ipalinks.txt 后清空 ----------
+    inbox_dir = os.path.join(outdir, "inbox")
+    os.makedirs(inbox_dir, exist_ok=True)
+    inbox_links = os.path.join(inbox_dir, "iplinks.txt")
+    inbox_file = os.path.join(inbox_dir, "inbox.txt")
+    # 初始名单只有 1 条
+    with open(inbox_links, "w", encoding="utf-8") as f:
+        f.write(f"{base}/demo/single\n")
+    # 快捷指令写入：一行一个（含关键字/排除词/# beta 也能一并写入）
+    with open(inbox_file, "w", encoding="utf-8") as f:
+        f.write(f"{base}/demo/ytkace  YouTube -iOS16\n{base}/demo/beta  # beta\n")
+    env4 = dict(env)
+    env4.update(APPS_FILE=inbox_links, INBOX_FILE=inbox_file,
+                SOURCE_FILE=os.path.join(inbox_dir, "source.json"),
+                ACCEL_FILE=os.path.join(inbox_dir, "source-accel.json"),
+                INDEX_FILE=os.path.join(inbox_dir, "APPS.md"),
+                ICON_DIR=os.path.join(inbox_dir, "icons"),
+                META_CACHE=os.path.join(inbox_dir, "meta-cache.json"))
+    env4.pop("DRY_RUN", None)
+    r5 = subprocess.run([sys.executable, SCRIPT], env=env4, capture_output=True, text=True)
+    assert r5.returncode == 0, r5.stderr[-1500:]
+    # 1) inbox 的两行已进 ipalinks.txt
+    merged = open(inbox_links, encoding="utf-8").read()
+    assert "demo/ytkace  YouTube -iOS16" in merged, merged
+    assert "demo/single" in merged, merged
+    # 2) inbox.txt 被清空（文件还在）
+    assert os.path.exists(inbox_file), "inbox.txt 应该保留（空文件）"
+    assert open(inbox_file, encoding="utf-8").read() == "", "inbox.txt 应已清空"
+    # 3) 生成物里能看到新加的两个 app
+    src5 = json.load(open(os.path.join(inbox_dir, "source.json"), encoding="utf-8"))
+    bids5 = {a["bundleIdentifier"] for a in src5["apps"]}
+    assert "com.demo.ytk" in bids5 and "com.demo.beta" in bids5, bids5
+    # 4) 再跑一次（收件箱已空）→ 不变、不再合并
+    r6 = subprocess.run([sys.executable, SCRIPT], env=env4, capture_output=True, text=True)
+    assert r6.returncode == 0, r6.stderr[-1000:]
+    assert "inbox.txt 并入" not in r6.stdout, "空收件箱不应再次合并"
+
+    print("\n✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 
