@@ -35,6 +35,9 @@
 # 下面示例均为占位，可按需删除或修改
 # ─────────────────────────────────────────────────────────────
 
+# dsh-Go
+https://github.com/ccch1mneyyy/dsh-Go
+
 # Erosion-CN
 https://github.com/Kianuni/Erosion-CN
 
