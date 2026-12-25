@@ -161,18 +161,18 @@
       "versions": [
         {
           "version": "2026.12.25",
-          "date": "2026-12-25T06:53:55Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-2026.12.25-624-Fanqie.Novel.Downloader.ipa",
-          "size": 9024245,
-          "localizedDescription": "## 2026.12.25-624（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `c3380b6418aa` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/rel",
+          "date": "2026-12-25T09:28:17Z",
+          "downloadURL": "https://gh-proxy.com/https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-2026.12.25-902-Fanqie.Novel.Downloader.ipa",
+          "size": 9024931,
+          "localizedDescription": "## 2026.12.25-902（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `417fd75146c5` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/rel",
           "minOSVersion": "14.0"
         }
       ],
       "version": "2026.12.25",
-      "versionDate": "2026-12-25T06:53:55Z",
-      "size": 9024245,
-      "downloadURL": "https://gh-proxy.com/https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-2026.12.25-624-Fanqie.Novel.Downloader.ipa",
-      "versionDescription": "## 2026.12.25-624（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `c3380b6418aa` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/rel",
+      "versionDate": "2026-12-25T09:28:17Z",
+      "size": 9024931,
+      "downloadURL": "https://gh-proxy.com/https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-2026.12.25-902-Fanqie.Novel.Downloader.ipa",
+      "versionDescription": "## 2026.12.25-902（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `417fd75146c5` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/rel",
       "beta": false
     },
     {
@@ -207,29 +207,86 @@
       ]
     },
     {
-      "name": "MiniWatts",
-      "bundleIdentifier": "org.zhaohe.MiniWatts",
-      "developerName": "ResistanceTo",
-      "subtitle": "An iPhone battery, charging and thermal instrument built on private iOS APIs — r",
-      "localizedDescription": "MiniWatts（ResistanceTo/MiniWatts）：An iPhone battery, charging and thermal instrument built on private iOS APIs — real charger watts, what actually reaches the cell, all 30 temperature sensors, and the USB-PD handshake.",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/org.zhaohe.MiniWatts.png?v=dfa81f71",
+      "name": "紫序 Aurora",
+      "bundleIdentifier": "com.fafa.lilashift.aurora",
+      "developerName": "fafa888uk",
+      "subtitle": "紫序 LilaShift · iPhone 和 iPad 的开源工具箱。制作壁纸和启动图、检查 IPA 签名、诊断网络、备份与恢复配置。",
+      "localizedDescription": "紫序 Aurora（fafa888uk/LilaShift-3.0）：紫序 LilaShift · iPhone 和 iPad 的开源工具箱。制作壁纸和启动图、检查 IPA 签名、诊断网络、备份与恢复配置。",
+      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.fafa.lilashift.aurora.png?v=4a1b97a0",
       "tintColor": "#3580F0",
       "versions": [
         {
-          "version": "1.8.0",
-          "date": "2026-12-25T03:29:55Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/ResistanceTo/MiniWatts/releases/download/v1.8.0/MiniWatts-unsigned.ipa",
-          "size": 3533319,
-          "localizedDescription": "Unsigned build — sign it with your own Apple ID before installing.\nhttps://github.com/ResistanceTo/MiniWatts#install\n\n## 新功能\n\n- **电池档案。** 历史 → 电池档案 可以导入 iOS 自己生成的分析日志（`Analytics-…`），查看循环次数、满充容量、最大容量、电芯内阻和每日电量区间，还能看趋势、导出 CSV。只在本机保存日期、时间和电池读数，不保存日志原文。日志需要先打开\"共享 iPhone 分析\"并至少等一天才会有，步骤写在页面里，部分设备可能没有。日志可以从系统分享菜单直接打开，也可以在页面里一次选多份导入。快捷指令里也多了\"导入电池日志\"操作。\n- **识别 AVS 可调电压。** 适配器页能认出 SPR AVS 档位，显示为范围（如 9–20 V × 3.00 A）并标明是推断；正在使用时，还会显示当前实际协商的电压和电流。iOS 没有给出电压的档位（多半是 PPS）现在也会列出来，不再隐藏。感谢 @JieHou3 提供 iPhone 18 Pro 的数据和实现。(#35, #36, #38)\n- **适配 iPhone Duo。** 内屏分成两栏，热力图画的是折叠屏的轮廓，灵动岛里的数值不再被截断。感谢 @rogercheng3 实现并在真机上测试。(#39)\n\n## 改进\n\n- 适配器页新增\"协议\"一行；\"协商档位\"改为显示实际协商的电压和电流，而不是菜单上限。\n- 设置 → 电池能量 可以采用根据最新日志满充容量估算的数值，不会自动修改。\n\n## 注意\n\n- 电池档案目前只用一台 iPhone Air（iOS 27）的真实日志验证过。其他机型如果导入失败，或者数值、日期看起来不对，请反馈。\n- 档案按日志覆盖的那一天记录，通常比文件名里的日期早一天。系统分享菜单每次只会传来一份日志，多份请用页面里的“导入日志”。\n- AVS 的界面在合并时做过调整，调整后只在模拟器里看过。如果你有支持 AVS 的手机和充电器，欢迎确认显示是否正确。\n- iPhone Duo 有两块电池。有用户实测，传感器只覆盖其中一块，所以显示的充电功率会明显低于实际值，这一版还没有处理。\n\n---\n\n## New\n\n- **Battery archive.** History → Battery archive imports the analytics logs iOS writes itself (`Analytics-…`) and shows cycle count, full charge capacity, maximum capacity, cell resistance and the daily level range, with trends and CSV export. Only dates, times and battery readings are stored, on the device; the log itself is not kept. The logs only exist once Share iPhone Analytics is on and at least a day has passed — the page has the steps — and some devices may have none. A log can be opened straight from the share sheet, or several picked at once on the page. Shortcuts gains an Import Battery Logs action.\n- **AVS profiles are recognised.** The Adapter page tells an SPR AVS profile from a fixed one, shows it as a range (such as 9–20 V × 3.00 A) marked as inferred, and, while it is in use, shows the voltage and current actually agreed on. Profiles iOS lists without a voltage, most likely PPS, are now listed too instead of hidden. Thanks to @JieHou3 for the iPhone 18 Pro data and the implementation",
-          "minOSVersion": "17.0"
+          "version": "6.0.0",
+          "date": "2026-12-24T19:39:52Z",
+          "downloadURL": "https://gh-proxy.com/https://github.com/fafa888uk/LilaShift-3.0/releases/download/v6.0.0-60000014/LilaShift_Full_6.0.0_60000014_resign.ipa",
+          "size": 34937763,
+          "localizedDescription": "紫序 LilaShift 6.0.0（Build 60000014）正式版\n\n本版主修系统 VPN、钱包点卡与 Siri 规则三组真机反馈问题：\n- 修复系统设置里 VPN 开关打不开：连接时把配置一并存进系统档案，系统设置里拨开关可用上次配置直接重连\n- 修复 App 与系统显示状态不一致，并清理换签安装攒出的重复档案\n- 连接时不再出现「配置未能写入共享容器」的误报提示\n- 修复钱包点开卡片闪退（用户已确认修好）\n- 补回 Siri 与 Apple Intelligence 共存规则 14 条，内置默认规则共 1,665 条\n- 全量自动化测试通过（单元 1900 项、界面 16 项，0 失败）\n\n系统 VPN 三项已经过用户设备确认；Siri 共存规则的实际效果待更多机型反馈确认。上一正式版 6.0.0（60000011）保留可回滚。",
+          "minOSVersion": "26.0"
         }
       ],
-      "version": "1.8.0",
-      "versionDate": "2026-12-25T03:29:55Z",
-      "size": 3533319,
-      "downloadURL": "https://gh-proxy.com/https://github.com/ResistanceTo/MiniWatts/releases/download/v1.8.0/MiniWatts-unsigned.ipa",
-      "versionDescription": "Unsigned build — sign it with your own Apple ID before installing.\nhttps://github.com/ResistanceTo/MiniWatts#install\n\n## 新功能\n\n- **电池档案。** 历史 → 电池档案 可以导入 iOS 自己生成的分析日志（`Analytics-…`），查看循环次数、满充容量、最大容量、电芯内阻和每日电量区间，还能看趋势、导出 CSV。只在本机保存日期、时间和电池读数，不保存日志原文。日志需要先打开\"共享 iPhone 分析\"并至少等一天才会有，步骤写在页面里，部分设备可能没有。日志可以从系统分享菜单直接打开，也可以在页面里一次选多份导入。快捷指令里也多了\"导入电池日志\"操作。\n- **识别 AVS 可调电压。** 适配器页能认出 SPR AVS 档位，显示为范围（如 9–20 V × 3.00 A）并标明是推断；正在使用时，还会显示当前实际协商的电压和电流。iOS 没有给出电压的档位（多半是 PPS）现在也会列出来，不再隐藏。感谢 @JieHou3 提供 iPhone 18 Pro 的数据和实现。(#35, #36, #38)\n- **适配 iPhone Duo。** 内屏分成两栏，热力图画的是折叠屏的轮廓，灵动岛里的数值不再被截断。感谢 @rogercheng3 实现并在真机上测试。(#39)\n\n## 改进\n\n- 适配器页新增\"协议\"一行；\"协商档位\"改为显示实际协商的电压和电流，而不是菜单上限。\n- 设置 → 电池能量 可以采用根据最新日志满充容量估算的数值，不会自动修改。\n\n## 注意\n\n- 电池档案目前只用一台 iPhone Air（iOS 27）的真实日志验证过。其他机型如果导入失败，或者数值、日期看起来不对，请反馈。\n- 档案按日志覆盖的那一天记录，通常比文件名里的日期早一天。系统分享菜单每次只会传来一份日志，多份请用页面里的“导入日志”。\n- AVS 的界面在合并时做过调整，调整后只在模拟器里看过。如果你有支持 AVS 的手机和充电器，欢迎确认显示是否正确。\n- iPhone Duo 有两块电池。有用户实测，传感器只覆盖其中一块，所以显示的充电功率会明显低于实际值，这一版还没有处理。\n\n---\n\n## New\n\n- **Battery archive.** History → Battery archive imports the analytics logs iOS writes itself (`Analytics-…`) and shows cycle count, full charge capacity, maximum capacity, cell resistance and the daily level range, with trends and CSV export. Only dates, times and battery readings are stored, on the device; the log itself is not kept. The logs only exist once Share iPhone Analytics is on and at least a day has passed — the page has the steps — and some devices may have none. A log can be opened straight from the share sheet, or several picked at once on the page. Shortcuts gains an Import Battery Logs action.\n- **AVS profiles are recognised.** The Adapter page tells an SPR AVS profile from a fixed one, shows it as a range (such as 9–20 V × 3.00 A) marked as inferred, and, while it is in use, shows the voltage and current actually agreed on. Profiles iOS lists without a voltage, most likely PPS, are now listed too instead of hidden. Thanks to @JieHou3 for the iPhone 18 Pro data and the implementation",
-      "beta": false
+      "version": "6.0.0",
+      "versionDate": "2026-12-24T19:39:52Z",
+      "size": 34937763,
+      "downloadURL": "https://gh-proxy.com/https://github.com/fafa888uk/LilaShift-3.0/releases/download/v6.0.0-60000014/LilaShift_Full_6.0.0_60000014_resign.ipa",
+      "versionDescription": "紫序 LilaShift 6.0.0（Build 60000014）正式版\n\n本版主修系统 VPN、钱包点卡与 Siri 规则三组真机反馈问题：\n- 修复系统设置里 VPN 开关打不开：连接时把配置一并存进系统档案，系统设置里拨开关可用上次配置直接重连\n- 修复 App 与系统显示状态不一致，并清理换签安装攒出的重复档案\n- 连接时不再出现「配置未能写入共享容器」的误报提示\n- 修复钱包点开卡片闪退（用户已确认修好）\n- 补回 Siri 与 Apple Intelligence 共存规则 14 条，内置默认规则共 1,665 条\n- 全量自动化测试通过（单元 1900 项、界面 16 项，0 失败）\n\n系统 VPN 三项已经过用户设备确认；Siri 共存规则的实际效果待更多机型反馈确认。上一正式版 6.0.0（60000011）保留可回滚。",
+      "beta": false,
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "扫描节点及订阅二维码。 Scan node and subscription QR codes."
+        },
+        {
+          "type": "location",
+          "usageDescription": "虚拟定位需要使用定位权限来读取真实位置、校准模拟位置并在后台保活；不开启则无法启动虚拟定位。"
+        },
+        {
+          "type": "photos",
+          "usageDescription": "Save launch images to your photo library."
+        },
+        {
+          "type": "faceid",
+          "usageDescription": "解锁紫序网络中心。 Unlock the LilaShift Network Hub."
+        },
+        {
+          "type": "background-fetch",
+          "usageDescription": "后台获取内容"
+        }
+      ]
+    },
+    {
+      "name": "MyDouyin",
+      "bundleIdentifier": "dev.margbug.mydouyin.ios",
+      "developerName": "margbug01",
+      "subtitle": "开源原生抖音桌面客户端 & 红果短剧电脑版（macOS / Windows）｜Go + MyGo 非 Electron、免安卓模拟器，支持引力场、原生硬解不写盘",
+      "localizedDescription": "MyDouyin（margbug01/MyDouyin）：开源原生抖音桌面客户端 & 红果短剧电脑版（macOS / Windows）｜Go + MyGo 非 Electron、免安卓模拟器，支持引力场、原生硬解不写盘、流式解密与弹幕评论 · Native Douyin & Hongguo Short Drama desktop client",
+      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/dev.margbug.mydouyin.ios.png?v=62dae057",
+      "tintColor": "#3580F0",
+      "versions": [
+        {
+          "version": "0.4.17",
+          "date": "2026-12-25T09:44:09Z",
+          "downloadURL": "https://gh-proxy.com/https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.17/mydouyin-ios-0.4.17-unsigned.ipa",
+          "size": 18383348,
+          "localizedDescription": "> [!TIP]\n> **选包速查**：Android 手机 / 平板 / TV 不确定位数请直接下载 `mydouyin-tv-0.4.17-universal.apk`（Android 6.0+）；确认架构可选更小的 `arm64-v8a`（64 位）或 `armeabi-v7a`（32 位）；Android 5.1 老电视选 `api22`；iOS 侧载选 `mydouyin-ios-0.4.17-unsigned.ipa`。\n> 找 **macOS / Windows / Linux 桌面端**？**[点此前往桌面端最新版](https://github.com/margbug01/MyDouyin/releases/latest)** · [官网全平台加速下载](https://mydouyin.pages.dev/#install)\n\n- **Android 独立本机解析真实 T3 JAR 全面修复与离线观影升级** 大幅改进「本机 T3 DEX 引擎」：改为插件自带库子优先加载、内置 `Gson` 并在正式包保留 `catvod`/`okhttp3`/`okio`/`gson`/`zxing` 符号，支持图片/文本伪装头剥离、宽松 `;md5;` 解析、`okhttp/3.15` UA、MyTV 代理与后台续载，新增仅回环 `/proxy` 服务支持 `proxy://` 与 `proxyLocal`，伴侣断开 5 秒内自动切本机并展示真实失败原因（实测肥猫、PG 等非加壳主流源可独立跑通播放链路，#1542）。同步补齐手机端影视跳过片头片尾、离线剧集续播/看完标记/剧名补齐，以及横屏切集保持横屏（#1542）。\n- **MP2 电视直播软解、红果离线弹幕与抖音/YouTube/插件市场修复** 新增纯 Kotlin MPEG Layer II（`mp2`）音频软解器，修复缺少系统 MP2 解码器的设备直播无声（#1535）。红果短剧离线下载同步保存弹幕，本地播放照常显示（#1536）。修复 Android 手机断开客厅伴侣后抖音评论回复验证窗显示已登录却不自动关闭的问题，支持附带同步签名头并提供「本机重新登录」自动重载（#1520）。修复 TV 端单视频解码降画质泄漏到后续视频（#1546）与 YouTube 评论总数带单位解析偏小的问题（#758）。Android / iOS 同步支持桌面端配置的自定义插件市场源（`pluginMarketURLs`，#1552）。\n\n---\niOS 未签名 `.ipa` 适用于 TrollStore / SideStore / AltStore / Sideloadly 侧载安装。\n国内非 CF 备用直连（无代理可用）：`https://wget.la/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.17-universal.apk`（官网 [多线路下载](https://mydouyin.pages.dev/#install) 支持一键切换）\n",
+          "minOSVersion": "15.0"
+        }
+      ],
+      "version": "0.4.17",
+      "versionDate": "2026-12-25T09:44:09Z",
+      "size": 18383348,
+      "downloadURL": "https://gh-proxy.com/https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.17/mydouyin-ios-0.4.17-unsigned.ipa",
+      "versionDescription": "> [!TIP]\n> **选包速查**：Android 手机 / 平板 / TV 不确定位数请直接下载 `mydouyin-tv-0.4.17-universal.apk`（Android 6.0+）；确认架构可选更小的 `arm64-v8a`（64 位）或 `armeabi-v7a`（32 位）；Android 5.1 老电视选 `api22`；iOS 侧载选 `mydouyin-ios-0.4.17-unsigned.ipa`。\n> 找 **macOS / Windows / Linux 桌面端**？**[点此前往桌面端最新版](https://github.com/margbug01/MyDouyin/releases/latest)** · [官网全平台加速下载](https://mydouyin.pages.dev/#install)\n\n- **Android 独立本机解析真实 T3 JAR 全面修复与离线观影升级** 大幅改进「本机 T3 DEX 引擎」：改为插件自带库子优先加载、内置 `Gson` 并在正式包保留 `catvod`/`okhttp3`/`okio`/`gson`/`zxing` 符号，支持图片/文本伪装头剥离、宽松 `;md5;` 解析、`okhttp/3.15` UA、MyTV 代理与后台续载，新增仅回环 `/proxy` 服务支持 `proxy://` 与 `proxyLocal`，伴侣断开 5 秒内自动切本机并展示真实失败原因（实测肥猫、PG 等非加壳主流源可独立跑通播放链路，#1542）。同步补齐手机端影视跳过片头片尾、离线剧集续播/看完标记/剧名补齐，以及横屏切集保持横屏（#1542）。\n- **MP2 电视直播软解、红果离线弹幕与抖音/YouTube/插件市场修复** 新增纯 Kotlin MPEG Layer II（`mp2`）音频软解器，修复缺少系统 MP2 解码器的设备直播无声（#1535）。红果短剧离线下载同步保存弹幕，本地播放照常显示（#1536）。修复 Android 手机断开客厅伴侣后抖音评论回复验证窗显示已登录却不自动关闭的问题，支持附带同步签名头并提供「本机重新登录」自动重载（#1520）。修复 TV 端单视频解码降画质泄漏到后续视频（#1546）与 YouTube 评论总数带单位解析偏小的问题（#758）。Android / iOS 同步支持桌面端配置的自定义插件市场源（`pluginMarketURLs`，#1552）。\n\n---\niOS 未签名 `.ipa` 适用于 TrollStore / SideStore / AltStore / Sideloadly 侧载安装。\n国内非 CF 备用直连（无代理可用）：`https://wget.la/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.17-universal.apk`（官网 [多线路下载](https://mydouyin.pages.dev/#install) 支持一键切换）\n",
+      "beta": false,
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "MyDouyin 需要使用相机扫描电脑上「客厅伴侣」的配对二维码。"
+        },
+        {
+          "type": "photos",
+          "usageDescription": "MyDouyin 需要写入相册，用来保存你在评论里查看的图片。"
+        }
+      ]
     },
     {
       "name": "PiliPlus",
@@ -336,6 +393,31 @@
           "usageDescription": "后台获取内容"
         }
       ]
+    },
+    {
+      "name": "Shellmoor",
+      "bundleIdentifier": "io.github.crazyquark.shellmoor",
+      "developerName": "crazyquark",
+      "subtitle": "SSH terminal for iPhone and iPad, built with SwiftUI, SwiftNIO SSH and xtool",
+      "localizedDescription": "Shellmoor（crazyquark/shellmoor）：SSH terminal for iPhone and iPad, built with SwiftUI, SwiftNIO SSH and xtool",
+      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/io.github.crazyquark.shellmoor.png?v=c0e07892",
+      "tintColor": "#3580F0",
+      "versions": [
+        {
+          "version": "1.2.0",
+          "date": "2026-11-18T22:20:00Z",
+          "downloadURL": "https://gh-proxy.com/https://github.com/crazyquark/shellmoor/releases/download/v1.2.0/Shellmoor.ipa",
+          "size": 15091179,
+          "localizedDescription": "Tether is now Shellmoor. It installs as a new app: pick the same sync folder and enter your passphrase, and your servers, keys and settings come back (the old Tether sync files are read automatically). Afterwards you can delete Tether.",
+          "minOSVersion": "17.0"
+        }
+      ],
+      "version": "1.2.0",
+      "versionDate": "2026-11-18T22:20:00Z",
+      "size": 15091179,
+      "downloadURL": "https://gh-proxy.com/https://github.com/crazyquark/shellmoor/releases/download/v1.2.0/Shellmoor.ipa",
+      "versionDescription": "Tether is now Shellmoor. It installs as a new app: pick the same sync folder and enter your passphrase, and your servers, keys and settings come back (the old Tether sync files are read automatically). Afterwards you can delete Tether.",
+      "beta": false
     },
     {
       "name": "WQManager",
