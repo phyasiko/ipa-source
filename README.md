@@ -16,8 +16,9 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
 ### 加速版源（国内直连 GitHub 慢时用）
 
 每次 Action 会同时生成一份**加速版** `source-accel.json`：结构、App 列表、版本与直连版完全一样，
-只是所有 `downloadURL`、`iconURL`（以及 LCSign 读的 `sourceIcon` / `sourceicon`）前面都套了
-加速前缀 `https://gh-proxy.com/`，让**下载 IPA 和加载图标**都走加速。直接加这个地址即可：
+**图标**（`iconURL` / `sourceIcon` / `sourceicon`）一律套加速前缀 `https://gh-proxy.com/`；
+**下载链接**则由 Action 里的测速决定：每个 App 分别测「直连」和「加速」，谁快用谁
+（直连快的 App 在加速源里也是直连链接，代理快的才加前缀）。直接加这个地址即可：
 
 ```
 https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
@@ -35,6 +36,17 @@ https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/
   想换一个代理或关闭加速版（设为空串），在 workflow 里改这个环境变量即可
 - 注意加速服务只代理 GitHub 上的 Release 资产与 `raw.githubusercontent.com`；
   极少数回退到作者头像的图标（`github.com/owner.png`）不走加速，保持直连
+
+### 测速：每个 App 用直连还是加速
+
+有测速时（workflow 里 `ACCEL_SPEED=1`），每个 App 的下载链接在 Action 里实测：
+
+- 从链接中间取一小段（最多 800 KB、最多 5 秒），直连和加速各测 2 次取中位数
+- 谁快用谁；两边差距不到 20% 视为持平，沿用上次的选择（避免在噪声里来回跳）
+- 结果写在仓库根目录的 `speed-cache.json`，**同一版本 7 天内不重测**；只有项目发了新 Release
+  才会再测一次——所以项目多了也不会让 Action 变慢
+- 哪个 App 走了直连、哪个走了加速，会写在 `APPS.md` 的表格最后一列（带两边的速度数字）
+- 没有测速（没配 `ACCEL_SPEED=1`）时，加速源里所有下载链接都套前缀，跟以前一样
 
 ## 怎么维护：只改 `ipalinks.txt`
 
@@ -151,7 +163,8 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 
 每次运行后会提交 `source.json`（直连版源）、`source-accel.json`（加速版源）、`APPS.md`
 （给人看的索引 + 本次抓取详情，含哪些条目被跳过、为什么）、`ipalinks.txt`（自动排序后的清单）、
-`icons/`（App 图标）和 `meta-cache.json`（解析缓存）。`APPS.md` 里也有一键复制用的添加链接。
+`icons/`（App 图标）、`meta-cache.json`（解析缓存）和 `speed-cache.json`（测速结果，7 天内有效）。
+`APPS.md` 里也有一键复制用的添加链接。
 
 ## 实现要点
 

@@ -32,6 +32,7 @@
 | `README.md` | 面向用户的说明（添加地址、语法、图标规则、常见问题） | 写给人看 |
 | `source.json` / `source-accel.json` / `APPS.md` | 线上生成物，**不要手改**，由 Action 写 | 自动 |
 | `meta-cache.json` | 解析缓存：`assets[downloadURL] = {bundle_id, version, build, name, min_os, permissions, icon}`；`icons = [文件名]` | 自动 |
+| `speed-cache.json` | 测速缓存：`assets_url -> {direct, accel, pick, at}`（MB/s 与选择，7 天有效） | 自动 |
 | `icons/` | App 图标，`<bundleId>.png` | 自动 |
 
 `.gitignore` 只有 `__pycache__/` 和 `*.pyc`。
@@ -54,8 +55,9 @@ ipalinks.txt
               └─ extract_permissions()  NS*UsageDescription → PermissionType
         └─ 拼成 app 卡片（name/bundleIdentifier/developerName/iconURL/versions…）
   └─ render()                 返回 (直连源 dict, APPS.md 文本)
-  └─ accel_source()           深拷贝直连源，改 name/identifier，所有 URL 套 ACCEL_PREFIX
-  └─ main()                   写 4 个文件 + 图标 + meta-cache；DRY_RUN=1 只打印不写盘
+  └─ speed_check()            ACCEL_SPEED=1 时：每个 app 的资产链接测「直连 vs 加速」，结果进 speed-cache.json
+  └─ accel_source()           深拷贝直连源，改 identifier；图标套 ACCEL_PREFIX，下载链接按测速 pick 定
+  └─ main()                   写 4 个文件 + 图标 + meta-cache + speed-cache；DRY_RUN=1 只打印不写盘
 ```
 
 ### 关键约定（改代码前必读）
@@ -68,6 +70,15 @@ ipalinks.txt
 - 每个源字段都带 `?v=<sha256 前 8 位>` 绕缓存（换图或换图标就变）。
 - **加速版**由直连源 `deepcopy` 派生，`identifier` 加 `.accel`，**名字（`name` / `subtitle`）与直连版完全一致**（2026-12-25 按用户要求改的），两个源靠 `identifier` 区分、可同时添加。
   `accel_url()` 只给 `raw.githubusercontent.com/...` 和 `github.com/...`（Release 资产）套前缀；**不碰** `github.com/<owner>.png` 头像（实测 gh-proxy 代理它会 404）。`ACCEL_PREFIX` 设空串即关闭加速版。
+- **加速源里每个 app 下载链接走直连还是走代理，由测速决定**（2026-12-25 新增）：
+  - `ACCEL_SPEED=1`（workflow 里已设）时，`speed_check()` 对每个 app 的资产链接测「直连」与「加速前缀」两边
+    （Range 跳过开头 512KB，每边最多读 800KB / 最多 5 秒 / 采 2 次取中位数）。
+  - 直连快 → `pick="direct"` → 加速源里这个 app 的下载链接**保持直连**；代理快 → `pick="accel"` → 套前缀。
+  - 差距不到 20%（`SPEED_HYSTERESIS`）视为噪声，沿用上次 pick；两边都测不到 → 沿用旧行为（套前缀）。
+  - 结果存 `speed-cache.json`（`asset_url -> {direct, accel, pick, at}`，**7 天有效**）：没发新版的 app 不会重测，
+    所以项目多了也不会让 Action 变慢；图标（`iconURL`/`sourceIcon`/`sourceicon`）不做测速、始终走加速。
+  - `APPS.md` 表格最后一列写着每个 app 的加速源下载是「直连 / 代理 + 两边速度」。
+  - 没配 `ACCEL_SPEED=1` 时不测速，加速源里所有下载链接都套前缀（旧行为，本地自测默认走这条）。
 - **认证头只发 api.github.com**（`_auth_headers`）：Release 资产链接会 302 到对象存储签名 URL，把 `Authorization` 带过去会变 401。
 
 ---
@@ -117,6 +128,7 @@ GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
 | 图标取成 UI 素材 | 包里 `ic_*`、`tab_icon` 之类名字也带 icon | `_is_ui_asset` 剔除 |
 | 中文 repo 名在 `# 注释` 里变 `%E4...` 乱码 | GitHub 链接里 repo 名是百分号编码 | `normalize_links_text` 里 `urllib.parse.unquote` |
 | 换 `icon.jpg` 不触发 Action | workflow `paths` 只列了 `icon.png` | 本轮已补齐 jpg/jpeg/webp |
+| 测速时假代理比直连还「快」 | 测试的假代理只是首包 sleep，读到 200KB 时差已消失；本地回环太快 | 假代理改成限速发送（`proxy_rate`），测速窗口放大到 1MB；真机只要测到「代理慢」就能选直连 |
 | gh-proxy 加速后头像 404 | gh-proxy 不代理 `github.com/<owner>.png` | `accel_url` 跳过头像地址 |
 | Action 里 403/429 | API 限流或 CDN 瞬时错误 | `_jget` / `_get_range` / `_get_head` 退避重试 3 次 |
 | Action 自己触发自己死循环 | 机器人提交触发 push 事件 | 提交信息带 `[skip ci]` |
@@ -174,6 +186,7 @@ curl -s https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json |
 - **删一个项目**：从 `ipalinks.txt` 删掉那一行（连同上面的 `# 项目名` 注释）。下次 Action 会把它从 `source.json` 和 `icons/` 里清掉（`_write_icons` 只清理上次自己写过的）。
 - **换源图标**：替换仓库根目录的 `icon.png`（或 `icon.jpg` 等）。
 - **换加速前缀 / 关闭加速版**：改 `scripts/build_source.py` 里 `ACCEL_PREFIX` 的默认值，或在 workflow 的 env 里设 `ACCEL_PREFIX`（空串关闭）。
+- **关掉测速 / 调测速参数**：workflow 里删掉 `ACCEL_SPEED: "1"`（或在本地不设）；参数都是环境变量：`SPEED_BYTES`（每边最多读多少，默认 800000）、`SPEED_MAX_SECONDS`（每边最多读多久，默认 5）、`SPEED_SAMPLES`（采几次，默认 2）、`SPEED_SKIP`（跳过开头多少字节，默认 524288）、`SPEED_CACHE`（缓存路径，默认 `speed-cache.json`）。
 - **改源名称 / 标识**：环境变量 `SOURCE_NAME`、`SOURCE_ID`、`SOURCE_SUBTITLE`（workflow 里注释了示例）。
 - **本地调试**：`DRY_RUN=1` 只打印不写盘；`GH_TOKEN` 不设也能跑（匿名，API 限额低）。
 

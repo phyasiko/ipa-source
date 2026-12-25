@@ -99,6 +99,20 @@ RANGE_TAIL = 131072          # 尾部读取上限 128KB（EOCD + 中央目录）
 MAX_PLIST_BYTES = 1_500_000  # Info.plist 解压后上限
 BETA_FLAGS = {"beta", "测试版", "测试"}
 
+# 速测（决定每个 app 在「加速源」里走直连还是走代理）：
+#   没配 ACCEL_SPEED=1 就不测速，加速源里的链接全部套代理（旧行为，本地自测默认走这条）。
+#   配了则对每个 app 的资产链接做一次 Range 小窗口测速，取中位数，谁快用谁：
+#   直连快 → 加速源里这个 app 也用直连链接；代理快 → 用带前缀的链接。
+SPEED_CHECK = os.environ.get("ACCEL_SPEED") == "1"
+SPEED_SKIP = int(os.environ.get("SPEED_SKIP", "524288"))          # 跳过开头（避开 TLS/首包）
+SPEED_BYTES = int(os.environ.get("SPEED_BYTES", "800000"))       # 每边最多读这么多字节
+SPEED_MAX_SECONDS = float(os.environ.get("SPEED_MAX_SECONDS", "5"))   # 每边最长读这么久
+SPEED_SAMPLES = int(os.environ.get("SPEED_SAMPLES", "2"))          # 每边采样次数，取中位数
+SPEED_CACHE_FILE = os.environ.get("SPEED_CACHE", "speed-cache.json")
+SPEED_CACHE: dict = {}       # asset_url -> {direct, accel, pick, at}
+SPEED_TTL = 7 * 24 * 3600    # 同一资产 URL 的测速结果 7 天内复用（每天 Action 不必重测）
+SPEED_HYSTERESIS = 1.2       # 快慢 < 20% 视为持平（测速噪声内），沿用上次选择
+
 # Info.plist 隐私键 → SideStore PermissionType（见 sidestore-source-types PermissionType）
 PRIVACY_KEY_MAP = [
     ("NSCameraUsageDescription", "camera"),
@@ -293,21 +307,34 @@ def accel_url(url: str) -> str:
 
 
 def accel_source(source: dict) -> dict:
-    """由直连版源对象派生加速版源：名字与直连版一致，只有 identifier 加 .accel 区分，
-    所有下载与图标 URL 走加速。"""
+    """由直连版源对象派生加速版源：名字与直连版一致，只有 identifier 加 .accel 区分。
+
+    加速源里每个 app 的下载链接走直连还是走代理，由测速结果决定（SPEED_CACHE[url]["pick"]）：
+      "accel"  → 前缀套 ACCEL_PREFIX
+      "direct" → 保持直连
+    没有测速结果的（没测过 / 测速失败）沿用旧行为：全部套前缀。
+    图标（app iconURL、源 iconURL）保持走加速，不做测速。
+    """
     s = copy.deepcopy(source)
     s["identifier"] = f"{SOURCE_ID}.accel"
     for k in ("iconURL", "sourceIcon", "sourceicon"):
         if k in s:
             s[k] = accel_url(s[k])
     for app in s.get("apps") or []:
-        for k in ("iconURL", "downloadURL"):
-            if k in app:
-                app[k] = accel_url(app[k])
+        if "iconURL" in app:
+            app["iconURL"] = accel_url(app["iconURL"])
+        # 下载链接按测速结果逐条决定（直连快就保持直连，否则套前缀）；没有测速结果则套前缀。
+        if "downloadURL" in app:
+            app["downloadURL"] = _accel_or_direct(app["downloadURL"])
         for v in app.get("versions") or []:
             if "downloadURL" in v:
-                v["downloadURL"] = accel_url(v["downloadURL"])
+                v["downloadURL"] = _accel_or_direct(v["downloadURL"])
     return s
+
+
+def _accel_or_direct(url: str) -> str:
+    """加速源里单个下载链接：测过硬且直连更快 → 不加前缀；否则加前缀。"""
+    return url if (SPEED_CACHE.get(url) or {}).get("pick") == "direct" else accel_url(url)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -419,6 +446,109 @@ def _get_head(url: str, retries: int = 3) -> dict:
                 continue
             raise FetchError(f"HEAD → {last}")
     raise FetchError(f"HEAD → {last}")
+
+
+# ─────────────────────────────────────────────────────────────
+# 测速：决定加速源里每个 app 的下载链接走直连还是走代理
+# ─────────────────────────────────────────────────────────────
+def _speed_bytes(url: str, skip: int, cap: int, maxs: float) -> Optional[float]:
+    """用 Range 读一小段，返回字节/秒。超时/出错返回 None。
+
+    读满 cap 字节就停（所以上限只受带宽影响）；读得慢则到 maxs 秒就停，用已读的字节算。
+    返回 None 表示这一边不可用（连不上 / 一个字节都没读到）——不能当成「速度 0」，
+    否则刚好网络抖动会把这一边误判成永远更差。
+    """
+    url = _quote_url(url)
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA, "Accept": "*/*",
+        "Range": f"bytes={skip}-{skip + cap - 1}"})
+    t0 = time.time()
+    got = 0
+    try:
+        with urllib.request.urlopen(req, timeout=maxs) as r:
+            while got < cap:
+                if time.time() - t0 >= maxs:
+                    break
+                b = r.read(65536)
+                if not b:
+                    break
+                got += len(b)
+    except Exception:
+        dt = time.time() - t0
+        return (got / dt) if got else None
+    dt = time.time() - t0
+    return (got / dt) if got and dt > 0 else None
+
+
+def _sample_speed(url: str) -> Optional[float]:
+    """同一 URL 采 SPEED_SAMPLES 次取中位数（一次抖动不代表真实速度）。"""
+    vals = [v for v in (_speed_bytes(url, SPEED_SKIP, SPEED_BYTES, SPEED_MAX_SECONDS)
+                        for _ in range(max(1, SPEED_SAMPLES))) if v]
+    if not vals:
+        return None
+    vals.sort()
+    return vals[len(vals) // 2]
+
+
+def _speed_pick(url: str) -> Optional[dict]:
+    """测一个资产链接：直连 vs 加速，返回写进 SPEED_CACHE 的记录。
+    两边都测不到 → None；只有一边测到 → 选测到的那边；两边都测到 → 比大小，
+    差距小于 SPEED_HYSTERESIS 时沿用上次的选择（噪声内不来回跳）。
+    """
+    prev = SPEED_CACHE.get(url) or {}
+    d = _sample_speed(url)
+    a = _sample_speed(accel_url(url)) if ACCEL_PREFIX else None
+    if d is None and a is None:
+        return None
+    if a is None:
+        pick = "direct"
+    elif d is None:
+        pick = "accel"
+    elif d >= a * SPEED_HYSTERESIS:
+        pick = "direct"
+    elif a >= d * SPEED_HYSTERESIS:
+        pick = "accel"
+    else:
+        pick = prev.get("pick") or ("direct" if d >= a else "accel")
+    return {"direct": round(d / 1048576, 3) if d else None,
+            "accel": round(a / 1048576, 3) if a else None,
+            "pick": pick, "at": int(time.time())}
+
+
+def load_speed_cache() -> None:
+    global SPEED_CACHE
+    try:
+        with open(SPEED_CACHE_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            SPEED_CACHE = {k: v for k, v in d.items() if isinstance(v, dict)}
+    except Exception:
+        SPEED_CACHE = {}
+
+
+def speed_check(infos: list) -> None:
+    """对本次成功的 app 逐个测速，结果写进 SPEED_CACHE（未过期的直接复用）。
+
+    只对「下载链接」测速（iconURL 不测）：一个 app 一次两小段 800KB 的 Range 读，
+    7 个 app 约 12MB 流量、10-50 秒，对 Action（限 20 分钟）没问题；项目多了也只
+    按资产 URL 缓存 7 天，没发新版的 app 不会重测。
+    """
+    now = int(time.time())
+    for i in infos:
+        if i.status != "ok" or not i.app:
+            continue
+        u = (i.app.get("versions") or [{}])[0].get("downloadURL") or ""
+        if not u:
+            continue
+        prev = SPEED_CACHE.get(u)
+        if isinstance(prev, dict) and prev.get("pick") and now - int(prev.get("at") or 0) < SPEED_TTL:
+            continue
+        r = _speed_pick(u)
+        if r:
+            SPEED_CACHE[u] = r
+            print(f"  测速 {i.name}: 直连 {r['direct']} MB/s · 加速 {r['accel']} MB/s → {r['pick']}")
+        else:
+            print(f"  测速 {i.name}: 两边都测不到，加速源里沿用加速链接")
 
 
 # ─────────────────────────────────────────────────────────────
@@ -1042,13 +1172,24 @@ def render(infos: list[Info]) -> tuple[dict, str]:
          f"- 加速前缀：`{ACCEL_PREFIX}`（换前缀请改 `ACCEL_PREFIX` 环境变量后重跑 Action）",
          f"- 加速源本身也可以用代理地址添加：`{accel_url_proxied}`",
          "",
-         "| 行 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 |",
-         "|----|------|-----------|------|---------|------|------|"]
+         "| 行 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 加速源下载 |",
+         "|----|------|-----------|------|---------|------|------|-----------|"]
     for i in infos:
         if i.status != "ok":
             continue
         mb = f"{i.size / 1048576:.2f} MB" if i.size else "?"
-        L.append(f"| {i.line} | **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} | {'beta' if i.beta else '正式'} |")
+        u = (i.app or {}).get("downloadURL") or ""
+        sp = SPEED_CACHE.get(u) or {}
+        if sp.get("pick") == "direct":
+            # 直连更快 → 加速源里这个 app 的下载也用直连
+            accel_col = (f"直连（{sp['direct']} vs {sp['accel']} MB/s）" if sp.get("direct") and sp.get("accel")
+                         else "直连")
+        elif sp.get("pick") == "accel":
+            accel_col = (f"代理（{sp['direct']} vs {sp['accel']} MB/s）" if sp.get("direct") and sp.get("accel")
+                         else "代理")
+        else:
+            accel_col = "代理（未测速）"
+        L.append(f"| {i.line} | **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} | {'beta' if i.beta else '正式'} | {accel_col} |")
     L += ["", "## 本次抓取详情", ""]
     for i in sorted(infos, key=lambda x: x.line):
         if i.status == "ok":
@@ -1062,7 +1203,7 @@ def render(infos: list[Info]) -> tuple[dict, str]:
           "- 同一项目多个 IPA：行尾写 `关键字.ipa` 只用于过滤资产（不当软件名，名字取 IPA 里的 CFBundleDisplayName）；只贴某个版本的具体 IPA 链接时，自动取项目最新版里的同名 IPA",
           "- 想跟预发布/测试版：行尾加 `# beta`",
           "- 保存后自动触发 Action；每天北京时间 06:00 也会自动刷新",
-          f"- 同时生成直连版 `{OUT_JSON}` 与加速版 `{OUT_ACCEL}`（后者所有下载/图标链接前加 `{ACCEL_PREFIX}`）",
+          f"- 同时生成直连版 `{OUT_JSON}` 与加速版 `{OUT_ACCEL}`（加速源的图标走 `{ACCEL_PREFIX}`；下载链接按测速结果定：直连快就直连，否则走加速）",
           "- 每个项目只出一张卡片、只收最新版本（方案 A：不转存 IPA，链接直达原项目 Release）", ""]
     return source, "\n".join(L)
 
@@ -1093,6 +1234,28 @@ def _write_icons(infos: list) -> set:
     return wanted
 
 
+def _write_speed_cache(infos: list) -> None:
+    """把本次用到的资产 URL 的测速结果落盘（过期的旧条目丢掉）。"""
+    urls = set()
+    for i in infos:
+        if i.status == "ok" and i.app:
+            for u in [i.app.get("downloadURL")] + [v.get("downloadURL") for v in (i.app.get("versions") or [])]:
+                if u:
+                    urls.add(u)
+    now = int(time.time())
+    out = {u: v for u, v in SPEED_CACHE.items()
+           if u in urls and isinstance(v, dict) and now - int(v.get("at") or 0) < SPEED_TTL}
+    try:
+        with open(SPEED_CACHE_FILE, encoding="utf-8") as f:
+            old = json.load(f)
+    except Exception:
+        old = None
+    if old != out:
+        with open(SPEED_CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, indent=2, sort_keys=True)
+            f.write("\n")
+
+
 def main() -> int:
     _load_cache()
     with open(APPS_FILE, encoding="utf-8") as f:
@@ -1109,6 +1272,9 @@ def main() -> int:
     entries = parse_apps(norm_text)
     print(f"ipalinks.txt 解析出 {len(entries)} 条")
     infos = build(entries)
+    if SPEED_CHECK:
+        load_speed_cache()
+        speed_check(infos)
     source, md_text = render(infos)
     json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
     accel_text = ""
@@ -1147,6 +1313,8 @@ def main() -> int:
     if old_cache != cache_text:
         with open(META_CACHE_FILE, "w", encoding="utf-8") as f:
             f.write(cache_text)
+    if SPEED_CHECK:
+        _write_speed_cache(infos)
     # 校验生成物可解析
     json.loads(json_text)
     if accel_text:
