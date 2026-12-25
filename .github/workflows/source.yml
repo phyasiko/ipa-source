@@ -51,6 +51,8 @@ jobs:
         env:
           TEXT: ${{ github.event.client_payload.text }}
         run: |
+          # 别的 run 可能刚 push 过（两条 dispatch 几乎同时来）→ 先拉最新再决定写 inbox.txt 还是队列
+          git pull --rebase --quiet origin main || true
           python3 - <<'PY'
           import os, re
 
@@ -119,4 +121,16 @@ jobs:
           else
             git commit -m "chore: 自动更新软件源 [skip ci]"
           fi
-          git push
+          # 两条 dispatch 几乎同时跑时，另一个 run 可能已经先 push 了 → 只 pull --rebase 资源文件，
+          # 冲突以自己这份为准再重推（同样的提交信息重打一次）。
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push; then
+              pushed=1
+              break
+            fi
+            echo "push 被拒（第 $attempt 次），抓最新后重试"
+            git fetch --quiet origin main
+            git rebase -X ours origin/main || { git rebase --abort; echo "rebase 冲突，放弃"; exit 1; }
+          done
+          [ "$pushed" = "1" ] || { echo "push 连续失败，退出"; exit 1; }
