@@ -1,0 +1,44 @@
+{
+  "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa": {
+    "accel": 2.905,
+    "at": 1798167017,
+    "direct": 7.193,
+    "pick": "direct"
+  },
+  "https://github.com/NaiveTomcat/HotCards/releases/download/v1.4.0/HotCards-unsigned.ipa": {
+    "accel": 3.434,
+    "at": 1798167019,
+    "direct": 6.728,
+    "pick": "direct"
+  },
+  "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.24-252-r965/FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa": {
+    "accel": 3.0,
+    "at": 1798167018,
+    "direct": 6.199,
+    "pick": "direct"
+  },
+  "https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34673/Reza-13.5-b34673.ipa": {
+    "accel": 3.931,
+    "at": 1798167022,
+    "direct": 3.698,
+    "pick": "accel"
+  },
+  "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa": {
+    "accel": 3.679,
+    "at": 1798167021,
+    "direct": 5.122,
+    "pick": "direct"
+  },
+  "https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa": {
+    "accel": 3.163,
+    "at": 1798167020,
+    "direct": 6.695,
+    "pick": "direct"
+  },
+  "https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa": {
+    "accel": 3.784,
+    "at": 1798167022,
+    "direct": 7.308,
+    "pick": "direct"
+  }
+}
