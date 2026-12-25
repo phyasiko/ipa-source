@@ -738,16 +738,27 @@ demo/diff-ok  diff-ok.ipa
     assert "🗑 **Beta应用**" in md8 and "com.demo.beta" in md8, md8[:1500]
 
     # ---------- 队列：连续多条（一条一个文本）→ 每次运行只消费一条，队首依次补进 inbox.txt ----------
-    # 模拟 workflow「写入收件箱」的效果：当前 inbox.txt 是第 1 条，后面还有 2 条排在 inbox.queue/
+    # 用 workflow 同款命令（scripts/inbox_queue.py push）写 3 条：inbox 空 → 第 1 条直接进 inbox.txt，
+    # 后两条依次排到 inbox.queue/000001.txt、000002.txt
     qdir = os.path.join(inbox_dir, "inbox.queue")
-    os.makedirs(qdir, exist_ok=True)
-    with open(inbox_file, "w", encoding="utf-8") as f:
-        f.write(f"{base}/demo/ytkace\n")            # 第 1 条（当前）
-    with open(os.path.join(qdir, "000001.txt"), "w", encoding="utf-8") as f:
-        f.write("删除 single\n")                    # 第 2 条
-    with open(os.path.join(qdir, "000002.txt"), "w", encoding="utf-8") as f:
-        f.write(f"{base}/demo/beta\n")              # 第 3 条
     env4q = dict(env4, INBOX_QUEUE_DIR=qdir)
+    open(inbox_file, "w", encoding="utf-8").close()
+    inbox_script = os.path.join(os.path.dirname(SCRIPT), "inbox_queue.py")
+    for t in (f"{base}/demo/ytkace", "删除 single", f"{base}/demo/beta"):
+        p = subprocess.run([sys.executable, inbox_script, "push"], env=dict(env4q, TEXT=t),
+                           capture_output=True, text=True)
+        assert p.returncode == 0, p.stderr
+    assert open(inbox_file, encoding="utf-8").read().strip() == f"{base}/demo/ytkace"
+    assert open(os.path.join(qdir, "000001.txt"), encoding="utf-8").read().strip() == "删除 single"
+    assert open(os.path.join(qdir, "000002.txt"), encoding="utf-8").read().strip() == f"{base}/demo/beta"
+    pend = subprocess.run([sys.executable, inbox_script, "pending"], env=env4q,
+                          capture_output=True, text=True)
+    assert pend.stdout.strip() == "2", pend.stdout
+    # 空内容 push → 忽略，不占位
+    p_empty = subprocess.run([sys.executable, inbox_script, "push"], env=dict(env4q, TEXT="  "),
+                             capture_output=True, text=True)
+    assert p_empty.returncode == 0 and "忽略" in p_empty.stdout
+    assert sorted(os.listdir(qdir)) == ["000001.txt", "000002.txt"], os.listdir(qdir)
     r9 = subprocess.run([sys.executable, SCRIPT], env=env4q, capture_output=True, text=True)
     assert r9.returncode == 0, r9.stderr[-1500:]
     assert "从队列" not in r9.stdout, "第 1 条在 inbox.txt 里，不该先去动队列"

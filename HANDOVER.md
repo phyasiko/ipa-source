@@ -27,7 +27,8 @@
 | `ipalinks.txt` | 软件清单。加/删项目只改它（一行一个 GitHub 链接，空行分隔） | 用户手改；Action 会自动按项目名 A→Z 重排并加 `# 项目名` 备注 |
 | `inbox.txt` | 收件箱：`快捷指令 dispatch` 由 workflow 写进来，或人工在网页上写。两种行：链接（语法同 `ipalinks.txt`）/ `删除 应用名`（可混在同一条里）。**一条 dispatch = 一条条目（整段文本）**，Action 每次只处理一条，处理完清空（文件保留，内容为空） | 用户手改；workflow 写入；Action 清空 |
 | `inbox.queue/` | 排队目录（**要入 git**，跨 run 传递）：`inbox.txt` 已有内容（上一条还没被处理）又来了新一条 → 新来的排进队尾 `inbox.queue/NNNNNN.txt`（编号越小越先，先进先出）。Action 消费完当前条会把队首补回 `inbox.txt` | workflow 写入；Action 消费 |
-| `scripts/build_source.py` | 生成器（唯一的核心代码，约 1160 行） | 维护者 |
+| `scripts/inbox_queue.py` | 收件箱队列（先进先出）的唯一实现：`push / take / promote / pending / clear`。workflow 调 `push`、`pending`；生成器 import 同一份 | 维护者 |
+| `scripts/build_source.py` | 生成器（核心代码，约 1380 行） | 维护者 |
 | `scripts/test_local.py` | 本地自测：起假 GitHub API + 假 IPA（支持 Range），跑全流程并断言 | 改代码后必跑 |
 | `scripts/make_shortcut.py` | 生成 `scripts/放纸源·更新.shortcut`（未签名 binary plist）。改完要用签名服务转 AEA1 才能导入 | 维护者 |
 | `scripts/放纸源·更新.shortcut` | **已签名（AEA1）**的 iOS 快捷指令：问一段文字（链接行 = 加，`删除 名字` 行 = 删，可混写）→ 一次 `POST /dispatches` → 显示「已推送」 | 由脚本生成后签名，勿手改 |
@@ -35,7 +36,7 @@
 | `icon.png` | **源**图标（源列表里那个），`?v=` 自动带内容哈希 | 用户可换图 |
 | `README.md` | 面向用户的说明（添加地址、语法、图标规则、常见问题） | 写给人看 |
 | `source.json` / `source-accel.json` / `APPS.md` | 线上生成物，**不要手改**，由 Action 写 | 自动 |
-| `meta-cache.json` | 解析缓存：`assets[downloadURL] = {bundle_id, version, build, name, min_os, permissions, icon}`；`icons = [文件名]` | 自动 |
+| `meta-cache.json` | 解析缓存：`assets[downloadURL] = {bundle_id, version, name, min_os, permissions, icon}`；`icons = [文件名]` | 自动 |
 | `icons/` | App 图标，`<bundleId>.png` | 自动 |
 
 `.gitignore` 只有 `__pycache__/` 和 `*.pyc`。
@@ -45,15 +46,15 @@
 ## 2. 数据流（按顺序）
 
 ```
-ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → workflow 写入 / 人工网页编辑）
-       \                 /          inbox.queue/*.txt（排队；workflow 写入）
-        └─ main() 开头：inbox.txt 为空且队列非空 → 取队首补进来；
-            按行分两类：· 链接行 → 追加到 ipalinks.txt 末尾
+ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → workflow `inbox_queue.py push` / 人工网页编辑）
+       \                 /          inbox.queue/*.txt（排队；同上写入）
+        └─ main() 开头：inbox_queue.take()（inbox.txt，空则队首）；按行分两类：
+                        · 链接行 → 追加到 ipalinks.txt 末尾
                         · `删除 名字` → 先 build（缓存）拿软件名，按 名字 匹配要删的 Entry，从 ipalinks.txt 去掉
-           然后清空 inbox.txt（文件保留）；队列还有 → 把队首搬进 inbox.txt（提交变化触发下一轮）
+           然后 inbox_queue.clear()；inbox_queue.promote() 把队首搬进 inbox.txt（提交变化触发下一轮）
   └─ normalize_links_text()   重排：按 repo 名 A→Z，每条前加 `# 项目名`，去重（幂等）
   └─ parse_apps()             解析成 Entry 列表（owner/repo、行尾关键词、tag、beta、行级错误）
-  └─ build()                  逐条 resolve()；同 bundleIdentifier 只留版本高的
+  └─ build()                  并发（ThreadPoolExecutor，最多 8 路）逐条 resolve()；同 bundleIdentifier 只留版本高的
         └─ release_candidates() 列候选 Release：默认正式版；`# beta` 预发布在前（没有就退回正式版）
         └─ choose_asset()     选资产：该版本没有 .ipa 就往更旧的版本找（如 dsh-Go 取 v2.3.0）；
                               关键字不匹配 / 多个 .ipa 没指定 → 就地跳过并提示（不往回翻）
@@ -83,31 +84,35 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
 
 ---
 
-## 3. 当前状态（截至 2026-12-25 中午）
+## 3. 当前状态（截至 2026-12-25 下午，最终版）
 
-- 线上 `source.json` 收录 **9 个 app**：Erosion-CN、Facet、Fanqie-novel-Downloader、HotCards、iReloc、PiliPlus、Reza（`app.swiftgram.ios`）、WQManager、YouTube（`YTKACE_1.3.1_YouTube_21.51.1.ipa`，靠 `YouTube -iOS16` 排除语法）；`icons/` 9 个 PNG。
-- **本轮（2026-12-25 中午）改动**（提交 `0cc8f90` 及本次）：
+- 线上 `source.json` 收录 **10 个 app**：DSH Go（2.3.0 —— 最新版 v2.3.3 没有 .ipa，回退到 v2.3.0）、Erosion-CN、Facet、Fanqie-novel-Downloader、HotCards、iPadn、PiliPlus、Reza（`app.swiftgram.ios`）、WQManager、YouTube（`YTKACE_1.3.1_YouTube_21.51.1.ipa`，`YouTube -iOS16` 排除语法）；`icons/` 10 个 PNG。
+- **2026-12-25 下午 收尾（最终版）**：
+  - dsh-Go：最新版没有 .ipa 不再整条跳过 —— `release_candidates()` 列候选、`choose_asset()` 往回找最近一个带 .ipa 的版本（dsh-Go → v2.3.0），APPS.md 备注写明「最新版 v2.3.3 没有 .ipa，已回退到 v2.3.0」；关键字不匹配 / 多个 .ipa 没指定仍就地报错，不往回翻。
+  - 去冗余：删 `usage_descriptions` / `build` 字段与 `Info.tag` / `Info.date`；`_get_range` / `_get_head` 的重复重试合并进 `_http()`；`parse_apps` 关键词解析、`_looks_like_app_icon` 简化；`latest_release()` 并入 `release_candidates()`。
+  - 提取 `scripts/inbox_queue.py`：队列规则（push/take/promote/pending/clear）一处实现；workflow 的「写入收件箱」不再内嵌 Python（改 `python3 scripts/inbox_queue.py push`），提交步骤的积压计数也用 `pending`。
+  - 加速：`build()` 并发 resolve（最多 8 路）；`RemoteZip.read_file()` 一次 Range 读完 local 头+数据（原 2 次）；`release_candidates` / `_repo_desc` 进程内 `lru_cache`（删除后二次 build 不再重复打 API）；workflow `push.paths` 改 `scripts/**`。
+  - 验证：`test_local.py` 全绿（11 个 app 断言 + 回退 + 队列 `push`/`pending` CLI）；推送后 Action 成功，线上 10 个 app、跳过 0。
+- **2026-12-25 中午 的改动（留档）**：
   - `APPS.md` 改成「运行结果报告」：统计行 → ⚠️ 需要处理（顶部）→ 本次变化（🆕/🔁/🗑）→ 本轮收录表格 → 备注 → 添加地址；`_load_prev_versions()` 返回 `{bundleId: (version, name)}`，🗑 行能写软件名。
-  - 收件箱新增 `删除 名字` 指令（见 `_DELETE_LINE_RE` / `_delete_hits`）：软件名 / repo / bundle id / owner/repo 精确匹配（忽略大小写），否则子串（≥3 字符）；多个命中全删并写提示；找不到写 `⚠️ 没找到要删除的「…」`（`render(..., notices=...)` 的引用块）。
-  - 触发新增 `repository_dispatch`（`types: [shortcut]`）：workflow 里「写入收件箱（来自快捷指令）」步骤把 `client_payload.text` 原样写进收件箱（`inbox.txt` 空就直接写它；非空就把新内容排到 `inbox.queue/` 队尾）；同一段文本里链接行和 `删除 名字` 行可以混写、一起生效。`inbox.queue/` 入 git（workflow 提交步骤 `git add -A -- inbox.queue`），脚本 `_queue_entries()` 按编号先进先出消费。
-  - 快捷指令合并成一个 `放纸源·更新.shortcut`（5 个动作、一次 POST，204 立刻返回，末步只显示两行短文案；输入同时支持添加和删除）。旧的 添加/删除 两个已删。
-  - 并发修了两次：① `inbox.queue` 还不存在时 `git add -A -- inbox.queue` 报 pathspec 错 → 先判目录在才 add（`387b4ce`，run 37 验证）；② 两条 dispatch 几乎同时跑，两边各自 commit 后 push，后推的会被非快进拒掉（run 40 `! [rejected] main -> main (fetch first)`）→ 「写入收件箱」步骤开头先 `git pull --rebase` 拿最新再决定写 inbox 还是队列；提交步骤 `git push` 被拒时 `git fetch` + `git pull --rebase -X ours` 重试（最多 3 次，合并时以自己这份为准）（`33d420c` + `a4c80e8`）。实测两条同时到：run 43/44 都 success，两条都生效（删 PiliPlus → 加回 PiliPlus），`inbox.txt` 清空、无 `inbox.queue` 残留。
-  - 测试：新增「删除（按软件名/项目名、找不到提示、inbox 清空、source.json 移除、APPS.md 🗑 与引用块）」断言。
-  - 门禁/数据：`gh_token` 在 `/tmp/gh_token`；推送用 `git push "https://x-access-token:$(cat /tmp/gh_token)@github.com/phyasiko/ipa-source.git" main`。
-- 2026-12-25 上午已推送并验证：测速功能回滚（`8624438`）、`-排除词` + inbox（`db765e5`）、APPS.md 运行结果报告（`0cc8f90`），对应 Action run 24 / 26 / 后一次均 success，线上核对过。
+  - 收件箱 `删除 名字` 指令（`_DELETE_LINE_RE` / `_delete_hits`）：软件名 / repo / bundle id / owner/repo 精确匹配（忽略大小写），否则子串（≥3 字符）；多个命中全删并写提示；找不到写 `⚠️ 没找到要删除的「…」`。
+  - 触发 `repository_dispatch`（`types: [shortcut]`）；快捷指令合并成一个 `放纸源·更新.shortcut`（5 个动作、一次 POST，输入里可混写链接行与 `删除 名字` 行）；旧的 添加/删除 两个已删。
+  - `inbox.queue/` 先进先出（**要入 git**），队列有积压时提交不带 `[skip ci]`，清空后带。
+  - 并发：写入前先 `git pull --rebase` 再决定写 inbox 还是队列；`git push` 被拒时 `git fetch` + `git pull --rebase -X ours` 重试（最多 3 次）；`inbox.queue` 不存在时不 `git add`（避免 pathspec 错）。
+- 门禁/数据：`gh_token` 在 `/tmp/gh_token`；推送用 `git push "https://x-access-token:$(cat /tmp/gh_token)@github.com/phyasiko/ipa-source.git" main`。
 
 ---
 
 ## 4. 验证怎么做（改完必须跑）
 
 ```bash
-# 1) 本地自测（不联网，起假 API + 假 IPA，约 1 秒）
+# 1) 本地自测（不联网，起假 API + 假 IPA，约 1–2 秒）
 python3 scripts/test_local.py
-# 期望最后一行：✅ 全部断言通过：10 个 app、…、inbox 收件箱（加/删/混写/队列/找不到提示）、APPS.md 运行结果均符合预期
+# 期望最后一行：✅ 全部断言通过：11 个 app、…、inbox 收件箱（加/删/混写/队列/找不到提示）、APPS.md 运行结果均符合预期
 
 # 2) 真实数据 dry run（不写仓库文件，只打印）
 GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
-# 期望：ipalinks.txt 解析出 9 条 / 成功 9 条（ytkace 已用 `YouTube -iOS16` 排除语法收进来）
+# 期望：ipalinks.txt 解析出 10 条 / 成功 10 条（dsh-Go 回退到 2.3.0；ytkace 用 `YouTube -iOS16`）
 ```
 
 真实 dry run 后可以对比线上产物是否一致：

@@ -45,8 +45,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Optional
+
+# 同目录的收件箱队列（scripts/inbox_queue.py）：队列规则只写在那一个文件里
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import inbox_queue  # noqa: E402
 
 GITHUB_API = os.environ.get("GITHUB_API_BASE", "https://api.github.com")
 # 网页基址：仅本地模拟测试时改为 http://127.0.0.1:PORT，生产环境保持 https://github.com
@@ -85,9 +91,7 @@ SOURCE_ICON = _detect_icon_url()
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
 APPS_FILE = os.environ.get("APPS_FILE", "ipalinks.txt")
-# 收件箱：快捷指令每次「覆盖」写这个文件（一行一个链接，和 ipalinks.txt 同语法），
-# Action 运行时把里面的行并入 ipalinks.txt，然后把文件清空（保留文件本身，方便下次覆盖）。
-INBOX_FILE = os.environ.get("INBOX_FILE", "inbox.txt")
+# 收件箱 inbox.txt / 队列 inbox.queue/ 的读写都在 inbox_queue.py（路径也可用环境变量改）
 OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
 OUT_ACCEL = os.environ.get("ACCEL_FILE", "source-accel.json")
 OUT_MD = os.environ.get("INDEX_FILE", "APPS.md")
@@ -164,6 +168,10 @@ def keyword_parts(keyword: str) -> tuple[list[str], list[str]]:
     return inc, exc
 
 
+_WEB_RE = re.compile(r"https?://" + re.escape(re.sub(r"^https?://", "", GITHUB_WEB))
+                     + r"/([^/\s]+)/([^/\s]+)(\S*)")
+
+
 def parse_apps(text: str) -> list[Entry]:
     entries: list[Entry] = []
     seen: set[tuple[str, str]] = set()
@@ -171,8 +179,7 @@ def parse_apps(text: str) -> list[Entry]:
         raw = line.strip()
         if not raw or raw.startswith("#"):
             continue
-        m = re.search(r"https?://" + re.escape(GITHUB_WEB.replace("https://", "").replace("http://", ""))
-                      + r"/([^/\s]+)/([^/\s]+)(\S*)", raw)
+        m = _WEB_RE.search(raw)
         if m:
             owner, repo = m.group(1), m.group(2)
             path = m.group(3) or ""
@@ -199,37 +206,20 @@ def parse_apps(text: str) -> list[Entry]:
         elif pt:
             tag_from_link = urllib.parse.unquote(pt.group(1))
 
-        # 行尾：不带 # 的 token 一律当「过滤关键词」（有没有 .ipa 后缀都行），
-        # 只用于在多个 .ipa 里挑资产，绝不当软件显示名（名字取 IPA 里的 CFBundleDisplayName）。
+        # 行尾：不带 # 的 token 一律当「过滤关键词」（有没有 .ipa 后缀都行），只用于在多个
+        # .ipa 里挑资产，绝不当软件显示名（名字取 IPA 里的 CFBundleDisplayName）。
         # 多个 token 用空格/逗号/分号分隔，`-词` 表示排除（见 keyword_parts）。
-        # # 后面的只认 beta 标记和「关键字.ipa」，其余当注释。
-        head, hash_part = (tail.split("#", 1) + [""])[:2] if "#" in tail else (tail, "")
-        kw_tokens = [t for t in re.split(r"[\s,;]+", head.strip()) if t]
-        for tok in re.split(r"[\s,;]+", hash_part.strip()):
-            if not tok:
-                continue
-            if tok.lower() in BETA_FLAGS:
-                beta = True
-            elif not kw_tokens and tok.lower().endswith(".ipa"):
-                kw_tokens.append(tok)
-        # beta 不是关键字：从 kw_tokens 里剔除并置标记
-        clean_tokens: list[str] = []
-        for tok in kw_tokens:
-            if tok.lower() in BETA_FLAGS:
-                beta = True
-            else:
-                clean_tokens.append(tok)
-
-        # 合成最终的 keyword 字符串：普通项去掉 .ipa 后缀，排除项保留 `-词`
-        parts: list[str] = []
-        for tok in clean_tokens:
-            if tok.startswith("-") and len(tok) > 1:
-                parts.append("-" + tok[1:])
-            else:
-                parts.append(tok[:-4] if tok.lower().endswith(".ipa") else tok)
-        # 链接自带的关键词（releases/download/<tag>/<file>.ipa）优先保留
-        if parts:
-            keyword = " ".join(parts)
+        # # 后面只认 beta 标记和「关键字.ipa」（行尾没写关键词时用它），其余当注释。
+        head, _, comment = tail.partition("#")
+        head_tokens = [t for t in re.split(r"[\s,;]+", head) if t]
+        comment_tokens = [t for t in re.split(r"[\s,;]+", comment) if t]
+        if any(t.lower() in BETA_FLAGS for t in head_tokens + comment_tokens):
+            beta = True
+        tokens = [t for t in head_tokens if t.lower() not in BETA_FLAGS]
+        if not head_tokens:
+            tokens = [t for t in comment_tokens if t.lower().endswith(".ipa")]
+        if tokens:
+            keyword = " ".join(t[:-4] if t.lower().endswith(".ipa") else t for t in tokens)
 
         key = (owner.lower(), repo.lower())
         if key in seen:
@@ -402,60 +392,49 @@ def _auth_headers(url: str) -> dict:
     return {}
 
 
+def _http(url: str, headers: dict, method: str = "GET",
+          retries: int = 3, timeout: int = 60) -> tuple[int, dict, bytes]:
+    """带重试的请求 → (状态码, 小写响应头, body)。5xx / 429 / 网络抖动重试，其余 HTTP 错误直接抛。"""
+    last = ""
+    for attempt in range(retries):
+        req = urllib.request.Request(url, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+        except urllib.error.HTTPError as e:
+            last = f"HTTP {e.code}"
+            if (e.code >= 500 or e.code == 429) and attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise FetchError(f"{method} → {last}")
+        except Exception as e:
+            last = str(e)
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+    raise FetchError(f"{method} → {last}")
+
+
 def _get_range(url: str, start: int, end: int, retries: int = 3) -> bytes:
     if end < start:
         return b""
     url = _quote_url(url)
     headers = {"User-Agent": UA, "Range": f"bytes={start}-{end}", "Accept": "*/*"}
     headers.update(_auth_headers(url))
-    last = ""
-    for attempt in range(retries):
-        req = urllib.request.Request(url, headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                data = r.read()
-                if r.status == 200 and len(data) > (end - start + 1):
-                    return data[start:end + 1]   # 服务器忽略 Range 时自行截取
-                return data
-        except urllib.error.HTTPError as e:
-            last = f"HTTP {e.code}"
-            # 5xx / 429 多为 CDN 瞬时错误，重试
-            if (e.code >= 500 or e.code == 429) and attempt < retries - 1:
-                time.sleep(1.5 * (attempt + 1))
-                continue
-            raise FetchError(f"Range {start}-{end} → {last}")
-        except Exception as e:
-            last = str(e)
-            if attempt < retries - 1:
-                time.sleep(1.5 * (attempt + 1))
-                continue
-            raise FetchError(f"Range {start}-{end} → {last}")
-    raise FetchError(f"Range {start}-{end} → {last}")
+    try:
+        status, _hdrs, data = _http(url, headers, retries=retries)
+    except FetchError as e:
+        raise FetchError(f"Range {start}-{end} {e}") from e
+    if status == 200 and len(data) > (end - start + 1):
+        return data[start:end + 1]   # 服务器忽略 Range 时自行截取
+    return data
 
 
 def _get_head(url: str, retries: int = 3) -> dict:
     url = _quote_url(url)
     headers = {"User-Agent": UA, "Accept": "*/*"}
     headers.update(_auth_headers(url))
-    last = ""
-    for attempt in range(retries):
-        req = urllib.request.Request(url, headers=headers, method="HEAD")
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return {k.lower(): v for k, v in r.headers.items()}
-        except urllib.error.HTTPError as e:
-            last = f"HTTP {e.code}"
-            if (e.code >= 500 or e.code == 429) and attempt < retries - 1:
-                time.sleep(1.5 * (attempt + 1))
-                continue
-            raise FetchError(f"HEAD → {last}")
-        except Exception as e:
-            last = str(e)
-            if attempt < retries - 1:
-                time.sleep(1.5 * (attempt + 1))
-                continue
-            raise FetchError(f"HEAD → {last}")
-    raise FetchError(f"HEAD → {last}")
+    return _http(url, headers, method="HEAD", retries=retries, timeout=30)[1]
 
 
 # ─────────────────────────────────────────────────────────────
@@ -535,13 +514,18 @@ class RemoteZip:
         return entries
 
     def read_file(self, entry: dict) -> bytes:
-        lh = _get_range(self.url, entry["local_off"], entry["local_off"] + 4096)
-        if lh[:4] != b"PK\x03\x04":
+        # local 头(30 字节) + 文件名/extra + 压缩数据：一次 Range 读完（省一次往返；
+        # 文件名/extra 长度在头里才知道，所以前面多读 4KB 再按实际长度切）
+        blob = _get_range(self.url, entry["local_off"],
+                          entry["local_off"] + 4096 + entry["csize"] - 1)
+        if blob[:4] != b"PK\x03\x04":
             raise FetchError("zip 本地文件头无效")
-        fn_len = struct.unpack_from("<H", lh, 26)[0]
-        extra_len = struct.unpack_from("<H", lh, 28)[0]
-        start = entry["local_off"] + 30 + fn_len + extra_len
-        raw = _get_range(self.url, start, start + entry["csize"] - 1)
+        fn_len = struct.unpack_from("<H", blob, 26)[0]
+        extra_len = struct.unpack_from("<H", blob, 28)[0]
+        start = 30 + fn_len + extra_len
+        raw = blob[start:start + entry["csize"]]
+        if len(raw) < entry["csize"]:
+            raise FetchError("zip 数据读取不完整")
         if entry["method"] == 0:
             out = raw
         elif entry["method"] == 8:
@@ -705,23 +689,14 @@ def _is_ui_asset(stem: str) -> bool:
 
 
 def _looks_like_app_icon(stem: str) -> bool:
-    """兜底档：这个名字像不像应用图标。"""
+    """兜底档：这个名字像不像应用图标（带 icon 词的，或是正方形尺寸 ≥40 的）。"""
     s = _icon_base_stem(stem).lower()
     if _is_ui_asset(s):
         return False
-    if s.startswith("appicon"):
-        return True
-    if s == "icon":
-        return True
-    if "icon" in s:
-        # 例如 "MyIcon"、"MyIcon-60" —— 但排除 "LogoIcon"/"BannerIcon" 这类（已在 _UI_WORDS 里拦）
+    if "icon" in s:                     # AppIcon / MyIcon / MyIcon-60 / Icon
         return True
     m = _ICON_SIZE_RE.search(s)
-    if m:
-        a, b = int(m.group(1)), int(m.group(2))
-        if a == b and a >= 40:      # 正方形、且不是 16/24/32 这种小素材
-            return True
-    return False
+    return bool(m and m.group(1) == m.group(2) and int(m.group(1)) >= 40)
 
 
 def parse_ipa_metadata(url: str) -> dict:
@@ -737,12 +712,9 @@ def parse_ipa_metadata(url: str) -> dict:
     return {
         "bundle_id": str(info.get("CFBundleIdentifier") or ""),
         "version": str(info.get("CFBundleShortVersionString") or ""),
-        "build": str(info.get("CFBundleVersion") or ""),
         "name": str(info.get("CFBundleDisplayName") or info.get("CFBundleName") or ""),
         "min_os": str(info.get("MinimumOSVersion") or ""),
         "permissions": extract_permissions(info),
-        "usage_descriptions": {k: str(v) for k, v in info.items()
-                               if isinstance(k, str) and k.startswith("NS") and k.endswith("UsageDescription")},
         "icon_png": icon_png,
     }
 
@@ -772,6 +744,7 @@ def _rel_key(r: dict) -> str:
 NO_IPA = "该 Release 没有 .ipa 资产"
 
 
+@lru_cache(maxsize=None)
 def release_candidates(owner: str, repo: str, beta: bool) -> tuple[list[dict], str]:
     """按优先顺序列出候选 Release（新的在前），不是只挑第一个。
 
@@ -858,11 +831,9 @@ class Info:
     name: str = ""
     bundle_id: str = ""
     version: str = ""
-    tag: str = ""
     asset: str = ""
     min_os: str = ""
     size: int = 0
-    date: str = ""
     beta: bool = False
     app: Optional[dict] = None
     icon_bytes: Optional[bytes] = None
@@ -877,6 +848,7 @@ def _iso(rel: dict) -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+@lru_cache(maxsize=None)
 def _repo_desc(owner: str, repo: str) -> str:
     try:
         return str(_jget(f"{GITHUB_API}/repos/{owner}/{repo}").get("description") or "")
@@ -920,7 +892,7 @@ def _meta_for_asset(url: str) -> tuple:
             except Exception:
                 ok = False   # 图标文件丢了 → 重新解析
         if ok:
-            meta = {k: ent.get(k) for k in ("bundle_id", "version", "build", "name", "min_os")}
+            meta = {k: ent.get(k) for k in ("bundle_id", "version", "name", "min_os")}
             meta["permissions"] = ent.get("permissions") or []
             SEEN_URLS.add(url)
             return meta, icon_bytes, ""
@@ -929,7 +901,7 @@ def _meta_for_asset(url: str) -> tuple:
     except Exception as e:
         return None, None, str(e)
     icon_bytes = meta.pop("icon_png", None)
-    saved = {k: meta.get(k) for k in ("bundle_id", "version", "build", "name", "min_os")}
+    saved = {k: meta.get(k) for k in ("bundle_id", "version", "name", "min_os")}
     saved["permissions"] = meta.get("permissions") or []
     if icon_bytes:
         saved["icon"] = _icon_filename(meta.get("bundle_id") or "")
@@ -1048,9 +1020,8 @@ def resolve(entry: Entry) -> Info:
 
     inf.status, inf.reason, inf.note = "ok", "", note
     inf.name, inf.bundle_id, inf.version = name, meta["bundle_id"], meta["version"]
-    inf.tag = str(rel.get("tag_name") or "")
     inf.asset = asset.get("name", "")
-    inf.min_os, inf.size, inf.date = meta["min_os"], ver_obj["size"], date
+    inf.min_os, inf.size = meta["min_os"], ver_obj["size"]
     inf.app = app
     inf.icon_bytes, inf.icon_name = icon_bytes, icon_name
     return inf
@@ -1062,7 +1033,11 @@ def semver_key(v: str) -> tuple:
 
 
 def build(entries: list[Entry]) -> list[Info]:
-    infos = [resolve(e) for e in entries]
+    if not entries:
+        return []
+    # 每条 resolve 以网络等待为主（Releases / repo / IPA Range）→ 并发跑；map 保证结果顺序不变
+    with ThreadPoolExecutor(max_workers=min(8, len(entries))) as pool:
+        infos = list(pool.map(resolve, entries))
     # 同一 bundleIdentifier 只留版本最高的一条（其余标 skip 并注明）
     best: dict[str, Info] = {}
     for inf in infos:
@@ -1266,57 +1241,23 @@ def _delete_hits(name: str, infos: list[Info]) -> tuple[list[Info], str]:
     return hits, ""
 
 
-# 队列（先进先出，多条连发不丢、不混，每条一次运行单独处理）：
-#   每次快捷指令的整段文本 = 一条条目（可多行，链接行 + `删除 名字` 行混写）。
-#     inbox.txt     最早到、当前要处理的那一条（下一条就是它）
-#     inbox.queue/  后面排队的条目，文件名按编号排（000001.txt 越小编号越先）
-#   workflow 的「写入收件箱」步骤：inbox.txt 空 → 直接写进去；非空 → 新内容追加到队列尾部。
-#   本脚本：读 inbox.txt 处理完 → 把它从队列里取队首补进 inbox.txt（有的话）；
-#   提交后 inbox.txt 变了 → push 触发的下一轮接着跑，直到队列清空。
-INBOX_QUEUE_DIR = os.environ.get("INBOX_QUEUE_DIR", "inbox.queue")
-
-
-def _queue_entries() -> list[tuple[int, str]]:
-    """按编号升序返回 inbox.queue 里的 (编号, 路径)。"""
-    try:
-        names = os.listdir(INBOX_QUEUE_DIR)
-    except FileNotFoundError:
-        return []
-    out = []
-    for n in names:
-        m = re.fullmatch(r"(\d+)\.txt", n)
-        if m:
-            out.append((int(m.group(1)), os.path.join(INBOX_QUEUE_DIR, n)))
-    return sorted(out)
+# 收件箱 / 队列的读写规则见 scripts/inbox_queue.py：
+#   inbox.txt       = 当前要处理的那条（下一条就是它）
+#   inbox.queue/    = 后面排队的（NNNNNN.txt，编号小的先处理）
+#   队列还有积压时，本次运行的提交不带 [skip ci]，push 会触发下一轮接着消化。
 
 
 def main() -> int:
     _load_cache()
     with open(APPS_FILE, encoding="utf-8") as f:
         raw_text = f.read()
-    # 收件箱 inbox.txt（快捷指令 / 手工写入），两种行：
+    # 收件箱 inbox.txt（一条 dispatch 的整段文本 = 一条，多行），两种行：
     #   - 链接行（语法同 ipalinks.txt，可带 关键字 / -排除词 / # beta）→ 并入 ipalinks.txt
     #   - `删除 名字` 行 → 从 ipalinks.txt 删掉对应应用（可写多个名字）
-    # 一条 dispatch 的整段文本 = 一条条目（多行），一次运行只处理一条；处理完才清空 inbox.txt。
-    # 队列 inbox.queue/ 是后面排队的条目（见 _queue_entries）；消费掉当前这条后，若队列还有，
-    # 顺手把队首搬进 inbox.txt：这次运行的提交就会带上它（内容变了），触发下一轮继续消化。
-    try:
-        with open(INBOX_FILE, encoding="utf-8") as f:
-            inbox_text = f.read()
-    except FileNotFoundError:
-        inbox_text = ""
-    if not inbox_text.strip():
-        queued = _queue_entries()
-        if queued:
-            num, path = queued[0]
-            with open(path, encoding="utf-8") as f:
-                inbox_text = f.read()
-            if not DRY_RUN:
-                try:
-                    os.remove(path)
-                except OSError:
-                    pass
-            print(f"inbox.txt 空，从队列取出第 {num} 条（还剩 {len(queued) - 1} 条）")
+    # 一次运行只处理一条；处理完才清空 inbox.txt，再从队列补上队首（见 inbox_queue.py）。
+    num, inbox_text = inbox_queue.take()
+    if num > 0:
+        print(f"inbox.txt 空，从队列取出第 {num} 条（队列还剩 {inbox_queue.pending()} 条）")
     inbox_lines: list[str] = []
     del_names: list[str] = []
     for ln in (x.strip() for x in inbox_text.splitlines()):
@@ -1329,10 +1270,7 @@ def main() -> int:
         else:
             inbox_lines.append(ln)
     if inbox_text.strip():
-        if not DRY_RUN:
-            # 这一条已经解析出来了 → 清掉 inbox.txt（保留空文件）
-            with open(INBOX_FILE, "w", encoding="utf-8") as f:
-                f.write("")
+        inbox_queue.clear()        # 这一条已解析出来 → 清掉（保留空文件）
         if inbox_lines:
             if raw_text and not raw_text.endswith("\n"):
                 raw_text += "\n"
@@ -1343,19 +1281,10 @@ def main() -> int:
         if not (inbox_lines or del_names):
             print("inbox.txt 有内容但没有可识别的链接或删除指令，已清空")
         # 队列里还有 → 把队首搬进 inbox.txt：这次运行的提交会带上它（inbox.txt 变了），
-        # 提交后的 push 再触发下一轮；队列清空后提交才会带 [skip ci]（见 workflow）。
-        queued = _queue_entries()
-        if queued and not DRY_RUN:
-            num, path = queued[0]
-            with open(path, encoding="utf-8") as f:
-                nxt = f.read()
-            try:
-                os.remove(path)
-            except OSError:
-                pass
-            with open(INBOX_FILE, "w", encoding="utf-8") as f:
-                f.write(nxt)
-            print(f"队列还有 {len(queued)} 条：第 {num} 条已放进 inbox.txt，下一轮接着处理")
+        # 提交后的 push 再触发下一轮；队列空了提交才带 [skip ci]（见 workflow）。
+        nxt = inbox_queue.promote()
+        if nxt > 0:
+            print(f"队列还有 {inbox_queue.pending()} 条：第 {nxt} 条已放进 inbox.txt，下一轮接着处理")
     # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
     norm_text = normalize_links_text(raw_text)
     entries = parse_apps(norm_text)

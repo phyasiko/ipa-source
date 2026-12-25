@@ -188,8 +188,9 @@ https://github.com/owner/repo  关键字 -排除词   # beta
 
 **连续发多条也不丢**：Action 每次只处理一条（一次运行 = inbox 里的整段文本），按到达顺序先进先出。
 上一条还没被处理时又发来一条，新内容会排进 `inbox.queue/` 队列尾部（编号越小越先）；
-当前这条处理完，workflow 会把队首补进 `inbox.txt`（提交变化），自动再触发下一轮，一条条消化完。
+当前这条处理完，会把队首补进 `inbox.txt`（提交变化），自动再触发下一轮，一条条消化完。
 两条前后紧挨着发、内容一个加一个删也不会互相覆盖或混在一起。
+（队列的写入 / 取出规则都在 `scripts/inbox_queue.py`，workflow 和生成器共用这一份。）
 
 **删除怎么认名字**：先按 软件名 / 项目名（repo）/ bundle id / `owner/repo` 精确匹配（忽略大小写），
 匹配不到再按子串（至少 3 个字符）；一个名字对上多个就全删，并在 `APPS.md` 顶部（引用块）说明。
@@ -237,6 +238,8 @@ https://github.com/owner/repo  关键字 -排除词   # beta
   （几十 MB 的包也只拉几百 KB，且同一版本只读一次，之后走缓存）
 - 权限：从 `Info.plist` 的 `NS*UsageDescription` 映射成 SideStore 的 PermissionType（camera、photos…）
 - 生成的 `source.json` 是 SideStore 官方 `Source` 结构：`versions` 列表第一条即最新版本
+- 多个项目**并发**拉取（Releases / 描述 / IPA 解析最多 8 路并行），结果顺序不变，耗时 ≈ 最慢的那一条；
+  每个 IPA 只读 1 次文件头 + 1 次数据（Range 请求），同一资产解析过一次就进 `meta-cache.json`，之后不再碰 IPA
 
 ## 本地自测
 
@@ -245,5 +248,5 @@ python3 scripts/test_local.py
 ```
 
 启动一个本地假 GitHub API + 假 IPA 文件（支持 Range），把 `build_source.py` 全流程跑一遍，
-覆盖单 IPA、多 IPA 关键字（含 `-排除词`）、`# beta`、无 IPA、贴旧链接取新版、重复条目、简写、tag 回退、
-bundle 去重、inbox 收件箱（并入后清空）等场景。
+覆盖单 IPA、多 IPA 关键字（含 `-排除词`）、`# beta`、无 IPA、最新版没 ipa 回退旧版、贴旧链接取新版、
+重复条目、简写、tag 回退、bundle 去重、inbox 收件箱（并入/删除/混写/队列）等场景。

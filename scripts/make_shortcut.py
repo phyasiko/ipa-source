@@ -14,7 +14,6 @@ Action 里由 workflow 把输入写进 inbox.txt，再走和手工改 inbox.txt 
 链接行并入 ipalinks.txt，`删除 名字` 行从 ipalinks.txt 删掉对应项目。
 
 用法:
-    python3 scripts/make_shortcut.py scripts
     python3 scripts/make_shortcut.py scripts   # 写到 scripts/（仓库里的快捷指令就放这）
 
 生成后要签名才能导入 iOS 15+（文件头必须是 AEA1）：
