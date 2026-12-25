@@ -1,23 +1,5 @@
 {
   "assets": {
-    "https://github.com/Alex0510/ipadn/releases/download/2.6.0/iPadn-2.6.0.ipa": {
-      "build": "63",
-      "bundle_id": "com.local.ipadn",
-      "icon": "com.local.ipadn.png",
-      "min_os": "16.0",
-      "name": "iPadn",
-      "permissions": [
-        {
-          "type": "location",
-          "usageDescription": "仅用于在后台下载时维持灵动岛实时进度刷新（突破系统 30 秒限制），iPadn 不会读取、保存或上传你的位置信息。"
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
-        }
-      ],
-      "version": "2.6.0"
-    },
     "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa": {
       "build": "44",
       "bundle_id": "com.jbdotparty.Erosion",
@@ -98,6 +80,14 @@
         }
       ],
       "version": "13.5"
+    },
+    "https://github.com/ResistanceTo/MiniWatts/releases/download/v1.8.0/MiniWatts-unsigned.ipa": {
+      "bundle_id": "org.zhaohe.MiniWatts",
+      "icon": "org.zhaohe.MiniWatts.png",
+      "min_os": "17.0",
+      "name": "MiniWatts",
+      "permissions": [],
+      "version": "1.8.0"
     },
     "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa": {
       "build": "5655",
@@ -256,6 +246,7 @@
     "com.pofl.fanqienoveldownloader.png",
     "com.sociart.fpsync.png",
     "io.github.ccch1mneyyy.dshgo.png",
-    "mumu.pduola.WQManager.png"
+    "mumu.pduola.WQManager.png",
+    "org.zhaohe.MiniWatts.png"
   ]
 }

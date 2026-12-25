@@ -1,14 +1,12 @@
 # 放纸源 · 运行结果
 
-**2026-12-25 08:47 UTC** · 成功 **10** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **1** · 移除 **1**
+**2026-12-25 09:23 UTC** · 成功 **11** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **0** · 移除 **0**
 
 ## 本次变化
 
-- 🆕 **3uFPSync-iOS** `com.sociart.fpsync` 1.0.6
-- 🔁 **Fanqie Novel Downloader** `com.pofl.fanqienoveldownloader` 2026.12.24 → 2026.12.25
-- 🗑 **iPadn** `com.local.ipadn`（已从 ipalinks.txt 移除）
+- 🆕 **MiniWatts** `org.zhaohe.MiniWatts` 1.8.0
 
-## 本轮收录（10）
+## 本轮收录（11）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
@@ -18,6 +16,7 @@
 | **Facet** | `com.huami.facet` | 0.2.6 | 16.0 | 2.50 MB | 正式 | `Facet_0.2.6.ipa` |
 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.25 | 14.0 | 8.61 MB | 正式 | `FanqieNovelDownloader-2026.12.25-624-Fanqie.Novel.Downloader.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
+| **MiniWatts** | `org.zhaohe.MiniWatts` | 1.8.0 | 17.0 | 3.37 MB | 正式 | `MiniWatts-unsigned.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.1 | 15.0 | 23.89 MB | 正式 | `PiliPlus_ios_2.2.1+5655.ipa` |
 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 | `Reza-13.5-b34673.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
@@ -43,4 +42,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 10 个，与上一版相同的有 8 个
+- 本轮共 11 个，与上一版相同的有 10 个

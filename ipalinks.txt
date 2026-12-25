@@ -53,6 +53,9 @@ https://github.com/POf-L/Fanqie-novel-Downloader
 # HotCards
 https://github.com/NaiveTomcat/HotCards
 
+# MiniWatts
+https://github.com/ResistanceTo/MiniWatts
+
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
