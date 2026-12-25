@@ -40,10 +40,9 @@ https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/
 
 一行一个 GitHub 链接，**隔一行空一行**。空行与 `#` 开头的行忽略。
 
-> **不想手动编辑 GitHub？** 仓库根目录还有一个 `inbox.txt` 收件箱：用快捷指令（或任何方式）**覆盖**写入
-> `inbox.txt`（语法和 `ipalinks.txt` 一样，一行一个链接，可以带关键字 / `-排除词` / `# beta`），
-> Action 一跑就会把它**并入 `ipalinks.txt` 并把 `inbox.txt` 清空**。所以每次都是覆盖同一个文件，
-> 不会越积越多。详见 [用快捷指令添加](README.md#用快捷指令添加可选)。
+> **不想手动编辑 GitHub？** 用 [快捷指令](#用快捷指令添加--删除可选) 一步搞定（两个文件：添加 / 删除）。
+> 也可以直接编辑仓库根目录的 `inbox.txt` 收件箱（一行一个链接，可以带关键字 / `-排除词` / `# beta`；
+> 或者一行 `删除 应用名`）——Action 一跑就把里面的行**并入 `ipalinks.txt` 并把 `inbox.txt` 清空**。
 
 **每次 Action 运行时会自动把 `ipalinks.txt` 整理成「按项目名（链接里的 repo 名）A→Z、每条前加一行 `# 项目名` 备注」的样子并写回仓库**——所以你随手往下追加就行，不用自己排序：
 
@@ -149,45 +148,43 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 解析结果和图标都缓存在 `meta-cache.json` + `icons/`：**只有该项目发了新 Release（资产链接变了）
 才会再去读一次 IPA**；`icons/` 和 `meta-cache.json` 由 Action 自动提交，不用手动管。
 
-## 用快捷指令添加（可选）
+## 用快捷指令添加 / 删除（可选）
 
-不想每次都开 GitHub 网页 → 编辑 → 粘贴？可以用 iOS「快捷指令」一步搞定。
+仓库里有两个已经签好名的快捷指令（AEA1 格式，iOS 15+ 直接导入）：
 
-**已经做好了一个签好名的快捷指令**：[`放纸源快捷添加.shortcut`](放纸源快捷添加.shortcut)
-（AEA1 签名格式，iOS 15+ 可以直接导入）
+| 文件 | 干什么 | 输入 |
+|---|---|---|
+| [`放纸源·添加.shortcut`](放纸源·添加.shortcut) | 加项目 | 链接 + 自定义项，一行一个（语法同 `ipalinks.txt`，可带 `关键字` / `-排除词` / `# beta`） |
+| [`放纸源·删除.shortcut`](放纸源·删除.shortcut) | 删项目 | 应用名，多个用空格 / 逗号 / 换行分开（软件名如 `YouTube`、项目名如 `ytkace`、bundle id 都认） |
 
 **怎么用：**
 
-1. 用 iPhone 下载/接收这个 `.shortcut` 文件（放到「文件」里，或 AirDrop / 微信传给自己）
-2. 点它 → 「添加快捷指令」——**导入时会问一次 GitHub PAT**，填进去就存在快捷指令里了
-3. 以后每次运行：粘贴「链接 + 自定义项」（一行一个，语法和 `ipalinks.txt` 一样），点完成
+1. 用 iPhone 下载/接收这两个 `.shortcut` 文件（放到「文件」里，或 AirDrop / 微信传给自己）
+2. 点它 → 「添加快捷指令」——**导入时会问一次 GitHub PAT**，填进去就存在快捷指令里
+3. 以后每次运行：粘内容 → 点完成 → 立刻提示「✅ 已推送」；等 Action 跑完（一般 1 分钟内）`APPS.md` 见结果
 
 > 文件已经是 **AEA1 签名**格式（未签名的 `.shortcut` 在 iOS 15+ 上导不进去）。
-> 导入时填的 PAT 想改，可以到快捷指令里编辑第 1 个「文本」动作。
+> 导入时填的 PAT 想改，到快捷指令里编辑第 2 个「文本」动作。
+> 删除的结果：`APPS.md` 的「本次变化」会多一行「🗑 软件名 + bundleId（已从 ipalinks.txt 移除）」；
+> 名字没找到会写成「⚠️ 没找到要删除的「…」」。
 
-**原理**：仓库根目录有个 `inbox.txt` 收件箱（现在是空文件）。快捷指令把内容**覆盖**写到它里面
-（GitHub 的「创建或更新文件」接口对同一个路径就是覆盖），Action 检测到 `inbox.txt` 变了就自动跑：
-把里面的行并入 `ipalinks.txt`，然后把 `inbox.txt` 清空。所以**每次都是覆盖同一个文件**，不会越积越多。
+**为什么快**：快捷指令只发**一次** `POST /repos/phyasiko/ipa-source/dispatches`
+（`repository_dispatch`，204 立刻返回）——不带 sha、不 base64、不读回一大段 JSON。
+内容放在 `client_payload`：添加是 `{"op":"add","text":"…"}`，删除是 `{"op":"del","text":"…"}`。
+Action 里由 workflow 把它写进 `inbox.txt`，再走和手工改 `inbox.txt` 一样的路：
+并入 `ipalinks.txt`，然后清空收件箱。
 
-**如果不想用现成的文件，也可以自己搭（3 步）：**
+**删除怎么认名字**：先按 软件名 / 项目名（repo）/ bundle id / `owner/repo` 精确匹配（忽略大小写），
+匹配不到再按子串（至少 3 个字符）；一个名字对上多个就全删，并在 `APPS.md` 顶部（引用块）说明。
 
-1. **获取输入**：`文本`（你填的链接 + 关键字，一行一个）
-2. **调用 GitHub API**（「获取 URL 内容」）：
-   - URL：`https://api.github.com/repos/phyasiko/ipa-source/contents/inbox.txt`
-   - 方法：`PUT`
-   - 请求头：`Authorization: Bearer <你的 GitHub PAT>`、`Accept: application/vnd.github+json`
-   - 请求体（JSON）：
-     ```json
-     {"message":"inbox: 从快捷指令添加","content":"<上面文本的 Base64>","sha":"<当前 inbox.txt 的 sha>"}
-     ```
-3. **把文本转 Base64** 再塞进 `content`（快捷指令有「Base64 编码」动作）；`sha` 用「获取 URL 内容」
-   先 GET 同 URL 拿到的那个字段。
+**手工改也行**（不用快捷指令）：在 GitHub 网页上编辑仓库根目录的 `inbox.txt`，
+一行一条链接、或者一行 `删除 应用名`（多个名字用空格/逗号/顿号隔开），保存后 Action 自动跑，跑完 `inbox.txt` 清空。
 
-> 想改快捷指令内容或重新生成：`python3 scripts/make_shortcut.py 输出.shortcut`，
-> 再用签名服务转成 AEA1（签名后文件头是 `AEA1`）就能导入了。
+> 想改快捷指令或重新生成：`python3 scripts/make_shortcut.py 输出目录`，
+> 再用签名服务转成 AEA1（签名后文件头是 `AEA1`）才能导入。
 
-**安全提醒**：PAT 用 **Fine-grained token**，只给这个仓库的 `Contents: Read and write` 权限，
-别用全权限 classic token。
+**安全提醒**：PAT 用 **Fine-grained token**，只给这个仓库的 `Contents: Read and write` 权限
+（`repository_dispatch` 也只要这一项），别用全权限 classic token。
 
 ## 自动更新
 
@@ -196,6 +193,7 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 | 每天 06:00（北京时间） | 定时刷新所有项目的最新版本 |
 | 保存 `ipalinks.txt` 到 `main` | 立即重新生成 |
 | 保存 `inbox.txt` 到 `main` | 立即重新生成（并把收件箱并入 `ipalinks.txt` 后清空） |
+| 快捷指令 `POST .../dispatches` | 立即重新生成（`repository_dispatch`，把 `client_payload` 写进 `inbox.txt` 再跑） |
 | Actions 页面「Run workflow」 | 手动触发 |
 
 每次运行后会提交 `source.json`（直连版源）、`source-accel.json`（加速版源）、`APPS.md`

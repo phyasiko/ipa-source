@@ -25,11 +25,12 @@
 | 路径 | 作用 | 谁改 |
 |---|---|---|
 | `ipalinks.txt` | 软件清单。加/删项目只改它（一行一个 GitHub 链接，空行分隔） | 用户手改；Action 会自动按项目名 A→Z 重排并加 `# 项目名` 备注 |
-| `inbox.txt` | 收件箱（快捷指令/任何方式**覆盖**写入，语法同 `ipalinks.txt`）。Action 把它并入 `ipalinks.txt` 后清空（文件保留，内容为空） | 用户/快捷指令覆盖写；Action 读后清空 |
+| `inbox.txt` | 收件箱：`快捷指令 dispatch` 由 workflow 写进来，或人工在网页上写。两种行：链接（语法同 `ipalinks.txt`）/ `删除 应用名`。Action 处理完清空（文件保留，内容为空） | 用户手改；workflow 写入；Action 清空 |
 | `scripts/build_source.py` | 生成器（唯一的核心代码，约 1160 行） | 维护者 |
 | `scripts/test_local.py` | 本地自测：起假 GitHub API + 假 IPA（支持 Range），跑全流程并断言 | 改代码后必跑 |
-| `scripts/make_shortcut.py` | 生成 `放纸源快捷添加.shortcut`（未签名 binary plist）。改完要用签名服务转 AEA1 才能导入 | 维护者 |
-| `放纸源快捷添加.shortcut` | **已签名（AEA1）**的 iOS 快捷指令：问链接 → GET inbox.txt 取 sha → Base64 → PUT 覆盖 inbox.txt | 由脚本生成后签名，勿手改 |
+| `scripts/make_shortcut.py` | 生成 `放纸源·添加.shortcut` / `放纸源·删除.shortcut`（未签名 binary plist）。改完要用签名服务转 AEA1 才能导入 | 维护者 |
+| `放纸源·添加.shortcut` | **已签名（AEA1）**的 iOS 快捷指令：问链接 → 一次 `POST /dispatches`（`op=add`）→ 显示「已推送」 | 由脚本生成后签名，勿手改 |
+| `放纸源·删除.shortcut` | 同上（`op=del`）：问应用名（可多个）→ 一次 POST → 显示「已推送」 | 由脚本生成后签名，勿手改 |
 | `.github/workflows/source.yml` | Action：定时 06:00（北京时间）/ push 触发 / 手动触发；跑脚本并提交生成物 | 维护者 |
 | `icon.png` | **源**图标（源列表里那个），`?v=` 自动带内容哈希 | 用户可换图 |
 | `README.md` | 面向用户的说明（添加地址、语法、图标规则、常见问题） | 写给人看 |
@@ -44,9 +45,12 @@
 ## 2. 数据流（按顺序）
 
 ```
-ipalinks.txt            inbox.txt（快捷指令覆盖写入，可空）
+ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → workflow 写入 / 人工网页编辑）
        \                 /
-        └─ main() 开头：若 inbox.txt 非空 → 把它的行追加到 ipalinks.txt 末尾，然后清空 inbox.txt（文件保留）
+        └─ main() 开头：读 inbox.txt，分两类行
+             · 链接行 → 追加到 ipalinks.txt 末尾
+             · `删除 名字` → 先 build（缓存）拿软件名，按 名字 匹配要删的 Entry，从 ipalinks.txt 去掉
+           然后清空 inbox.txt（文件保留）
   └─ normalize_links_text()   重排：按 repo 名 A→Z，每条前加 `# 项目名`，去重（幂等）
   └─ parse_apps()             解析成 Entry 列表（owner/repo、行尾关键词、tag、beta、行级错误）
   └─ build()                  逐条 resolve()；同 bundleIdentifier 只留版本高的
@@ -78,22 +82,17 @@ ipalinks.txt            inbox.txt（快捷指令覆盖写入，可空）
 
 ---
 
-## 3. 当前状态（截至 2026-12-25）
+## 3. 当前状态（截至 2026-12-25 中午）
 
-- 线上 `source.json` 收录 **7 个 app**：Erosion-CN、Fanqie-novel-Downloader（`com.pofl.fanqienoveldownloader`）、HotCards、iReloc、PiliPlus（`com.example.piliplus`）、Regram-ios（`Reza.ipa` → `app.swiftgram.ios`）、WQManager（`mumu.pduola.WQManager`）。
-- **本轮（2026-12-25 下午）改动**：
-  - `parse_apps` / `pick_asset` 支持行尾多关键词 + `-词` 排除语法（`keyword_parts()`）；`ytkace` 那行改成 `YouTube -iOS16` → 只取 `…YouTube_21.51.1.ipa`，**第 8 个 app 现在是 YouTube 21.51.1**（dry run 验证：8 条全成功、0 跳过）。下次版本号变了也照样匹配。
-  - 新增 `inbox.txt` 收件箱（根目录，现为空文件）：快捷指令覆盖写入 → `main()` 开头把它并入 `ipalinks.txt` 后清空（文件保留）。workflow `paths` 加 `inbox.txt`，`git add` 也带它。
-  - 测试：`test_local.py` 加 `demo/ytkace`（两个 IPA 同名前缀）+ 排除关键字断言 + inbox 端到端断言（合并/清空/空收件箱不再合并），断言文案改为 10 个 app。
-  - 文档：`README.md` 补「用快捷指令添加」与排除语法，`ipalinks.txt` 头部加 2b 用法，本文件同步。
-  - 待推送（推送前 Action 还是 8 条里的旧状态：ytkace 被跳过）→ 推完 Action 重跑后线上应是 8 个 app、`icons/` 8 个 PNG。
-- `icons/` 有 7 个 PNG，与 7 个 app 一一对应；`meta-cache.json` 有 7 个 assets、7 个 icons。
-- 本轮（2026-12-25 凌晨）已完成并验证（本地自测全过 + 真实 `DRY_RUN=1` 与线上 `apps` 相等）的改动：
-  - `scripts/build_source.py`：`render()` 现在返回 `(dict, str)`，`main()` 里再 `json.dumps`；加速版直接 `accel_source(source)` 不再「序列化→反序列化」绕一圈；删掉只剩一个调用者的 `_source_dict`（内联进 `render`）；删掉没用到的 `field` import。
-  - `.github/workflows/source.yml`：`paths` 补 `icon.jpg` / `icon.jpeg` / `icon.webp`（之前只监听 `icon.png`，换 jpg 图标不会触发 Action）。
-  - 删除 `lcsign-test-a.json`、`lcsign-test-b.json`（LCSign 源图标对照测试源，已完成使命，无引用）。
-  - 新增本文件 `HANDOVER.md`。
-  - 以上已于 2026-12-25 提交并推送（提交 `275ee55`）；推送触发 Action run 20 成功，线上核对通过：直连源 7 个 app、加速源 7 个 app 的 `downloadURL`/`iconURL` 全为 `https://gh-proxy.com/` 前缀（无例外）、`APPS.md` 跳过 1 条（ytkace）。
+- 线上 `source.json` 收录 **9 个 app**：Erosion-CN、Facet、Fanqie-novel-Downloader、HotCards、iReloc、PiliPlus、Reza（`app.swiftgram.ios`）、WQManager、YouTube（`YTKACE_1.3.1_YouTube_21.51.1.ipa`，靠 `YouTube -iOS16` 排除语法）；`icons/` 9 个 PNG。
+- **本轮（2026-12-25 中午）改动**（提交 `0cc8f90` 及本次）：
+  - `APPS.md` 改成「运行结果报告」：统计行 → ⚠️ 需要处理（顶部）→ 本次变化（🆕/🔁/🗑）→ 本轮收录表格 → 备注 → 添加地址；`_load_prev_versions()` 返回 `{bundleId: (version, name)}`，🗑 行能写软件名。
+  - 收件箱新增 `删除 名字` 指令（见 `_DELETE_LINE_RE` / `_delete_hits`）：软件名 / repo / bundle id / owner/repo 精确匹配（忽略大小写），否则子串（≥3 字符）；多个命中全删并写提示；找不到写 `⚠️ 没找到要删除的「…」`（`render(..., notices=...)` 的引用块）。
+  - 触发新增 `repository_dispatch`（`types: [shortcut]`）：workflow 里「写入收件箱（来自快捷指令）」步骤把 `client_payload.text` 写成 `inbox.txt`（`op=del` 前缀 `删除 `），后面与手工 inbox 同路。
+  - 快捷指令换成两个：`放纸源·添加.shortcut` / `放纸源·删除.shortcut`（各 5 个动作、一次 POST，204 立刻返回，末步只显示两行短文案）。旧的单独一个（GET sha + PUT + 显示 JSON）已删。
+  - 测试：新增「删除（按软件名/项目名、找不到提示、inbox 清空、source.json 移除、APPS.md 🗑 与引用块）」断言。
+  - 门禁/数据：`gh_token` 在 `/tmp/gh_token`；推送用 `git push "https://x-access-token:$(cat /tmp/gh_token)@github.com/phyasiko/ipa-source.git" main`。
+- 2026-12-25 上午已推送并验证：测速功能回滚（`8624438`）、`-排除词` + inbox（`db765e5`）、APPS.md 运行结果报告（`0cc8f90`），对应 Action run 24 / 26 / 后一次均 success，线上核对过。
 
 ---
 
@@ -102,11 +101,11 @@ ipalinks.txt            inbox.txt（快捷指令覆盖写入，可空）
 ```bash
 # 1) 本地自测（不联网，起假 API + 假 IPA，约 1 秒）
 python3 scripts/test_local.py
-# 期望最后一行：✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱均符合预期
+# 期望最后一行：✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/找不到提示）、APPS.md 运行结果均符合预期
 
 # 2) 真实数据 dry run（不写仓库文件，只打印）
 GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
-# 期望：ipalinks.txt 解析出 8 条 / 成功 8 条（ytkace 已用 `YouTube -iOS16` 排除语法收进来）
+# 期望：ipalinks.txt 解析出 9 条 / 成功 9 条（ytkace 已用 `YouTube -iOS16` 排除语法收进来）
 ```
 
 真实 dry run 后可以对比线上产物是否一致：
@@ -133,6 +132,11 @@ GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
 | gh-proxy 加速后头像 404 | gh-proxy 不代理 `github.com/<owner>.png` | `accel_url` 跳过头像地址 |
 | Action 里 403/429 | API 限流或 CDN 瞬时错误 | `_jget` / `_get_range` / `_get_head` 退避重试 3 次 |
 | Action 自己触发自己死循环 | 机器人提交触发 push 事件 | 提交信息带 `[skip ci]` |
+| 快捷指令加一个链接要等很久 | 先 GET inbox.txt 取 sha 再 PUT，最后把整段 JSON 响应显示出来 | 改 `repository_dispatch`：一次 POST 204 返回，末步只显示两行短文案 |
+| `.shortcut` 里嵌套 JSON 字典（`client_payload`）导入后是空的 | 嵌套字典 `WFValue` 要套**两层** `WFDictionaryFieldValue`（`WFItemType=1`） | 用 cherri 编译对照过结构（`WFValue.Value = {Value:{WFDictionaryFieldValueItems}, WFSerializationType}`） |
+| 未签名的 `.shortcut` iOS 15+ 导不进去 | 系统只认 AEA1 签名容器 | 用 `https://sign.shortcuty.app/api/v1/sign` 签，回读文件头为 `AEA1` |
+| 导入问题填的 PAT 没写进对的动作 | `WFWorkflowImportQuestions.ActionIndex` 是 `WFWorkflowActions` 的下标（注释动作占了 0） | 脚本里 `PAT_ACTION_INDEX = 1`；签名后回读校验过指向 `gettext` |
+| 删除按「应用名」怎么才能删掉 | 用户嘴里的是软件名（YouTube/Reza），链接里是 repo 名（ytkace/Regram-ios） | 先精确匹配 name/repo/bundleId/owner-repo，再子串（≥3 字符）|
 
 ---
 
@@ -184,7 +188,7 @@ curl -s https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json |
 ## 8. 常见维护任务怎么下手
 
 - **加一个项目**：在 `ipalinks.txt` 往下追加一行 `https://github.com/owner/repo`（多 `.ipa` 就在行尾写 `关键字.ipa` 或 `含词 -排除词`，要预发布加 `# beta`）。保存到 `main` 即自动触发 Action。不用自己排序，Action 会重排。
-- **用快捷指令加项目（不动 GitHub 网页）**：用 iPhone 导入 `放纸源快捷添加.shortcut`（已签名 AEA1；导入问一次 GitHub PAT），以后每次运行粘「链接 + 自定义项」就行。它把内容**覆盖**写入 `inbox.txt`（语法同 `ipalinks.txt`）；Action 一跑就把 inbox 并入 `ipalinks.txt` 后清空 inbox（文件保留）。workflow 的 `paths` 已加 `inbox.txt`，所以 push 即触发。要改快捷指令：改 `scripts/make_shortcut.py` → 生成 → 签名（`curl --form 'file=@x.shortcut' https://sign.shortcuty.app/api/v1/sign`，文件头应为 `AEA1`）。
+- **用快捷指令加 / 删项目（不动 GitHub 网页）**：用 iPhone 导入 `放纸源·添加.shortcut` 与 `放纸源·删除.shortcut`（已签名 AEA1；导入各问一次 GitHub PAT，可填同一个）。它们各只发**一次** `POST /repos/phyasiko/ipa-source/dispatches`（`repository_dispatch`，204，`client_payload = {op, text}`），workflow 的「写入收件箱」步骤把 `text` 写成 `inbox.txt` 的行（`op=del` 时前缀 `删除 `），后续与手工改 inbox 同路。要改快捷指令：改 `scripts/make_shortcut.py` → `python3 scripts/make_shortcut.py 目录` → 签名（`curl --form 'file=@x.shortcut' https://sign.shortcuty.app/api/v1/sign`，文件头应为 `AEA1`，读完能回读 5 个动作）。
 - **删一个项目**：从 `ipalinks.txt` 删掉那一行（连同上面的 `# 项目名` 注释）。下次 Action 会把它从 `source.json` 和 `icons/` 里清掉（`_write_icons` 只清理上次自己写过的）。
 - **换源图标**：替换仓库根目录的 `icon.png`（或 `icon.jpg` 等）。
 - **换加速前缀 / 关闭加速版**：改 `scripts/build_source.py` 里 `ACCEL_PREFIX` 的默认值，或在 workflow 的 env 里设 `ACCEL_PREFIX`（空串关闭）。

@@ -261,7 +261,6 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = urlparse(self.path).path
-        files = urlparse(self.path)
         # 1) releases list
         m = re.match(r"^/repos/([^/]+)/([^/]+)/releases$", p)
         if m:
@@ -537,7 +536,7 @@ demo/diff-ok  diff-ok.ipa
     assert bs.accel_url(bs.accel_url(_rel)) == bs.accel_url(_rel)
 
     # ---------- 通用图标命名规则（不针对某个 App） ----------
-    from bs import _icon_stem, _looks_like_app_icon, _is_ui_asset
+    from bs import _icon_stem, _looks_like_app_icon
     _icon_score = bs.RemoteZip._icon_score
     # 常见应用图标命名 → 都算
     for nm in ("AppIcon60x60@2x.png", "AppIcon-60@3x.png", "AppIcon.png",
@@ -665,7 +664,27 @@ demo/diff-ok  diff-ok.ipa
     assert "| **Single应用**" in md6 and "2.0.0" in md6, md6[:800]
     assert md6.lstrip().startswith("# 放纸源 · 运行结果"), md6[:120]
 
-    print("\n✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱、APPS.md 运行结果均符合预期")
+    # ---------- inbox 删除指令：写「删除 应用名」（可多个）→ 从 ipalinks.txt 删掉 ----------
+    with open(inbox_file, "w", encoding="utf-8") as f:
+        f.write("删除 single应用、ytkace\n")   # 软件名（忽略大小写）+ 项目名（repo），一行两个
+        f.write("删除 不存在XYZ\n")            # 找不到 → 要在 APPS.md 里提示
+    r7 = subprocess.run([sys.executable, SCRIPT], env=env4, capture_output=True, text=True)
+    assert r7.returncode == 0, r7.stderr[-1500:]
+    merged7 = open(inbox_links, encoding="utf-8").read()
+    assert "demo/single" not in merged7, "按软件名删除失败：\n" + merged7
+    assert "demo/ytkace" not in merged7, "按项目名删除失败：\n" + merged7
+    assert "demo/beta" in merged7, "没让删的项目不能被删：\n" + merged7
+    assert open(inbox_file, encoding="utf-8").read() == "", "inbox.txt 应已清空（删除指令也用完即清）"
+    src7 = json.load(open(os.path.join(inbox_dir, "source.json"), encoding="utf-8"))
+    bids7 = {a["bundleIdentifier"] for a in src7["apps"]}
+    assert "com.demo.single" not in bids7 and "com.demo.ytk" not in bids7, bids7
+    md7 = open(md_path, encoding="utf-8").read()
+    assert "移除 **2**" in md7, md7[:300]
+    assert "🗑 **Single应用** `com.demo.single`" in md7, md7[:1500]
+    assert "🗑 **YTKACE** `com.demo.ytk`" in md7, md7[:1500]
+    assert "⚠️ 没找到要删除的「不存在XYZ」" in md7, md7[:1500]
+
+    print("\n✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/找不到提示）、APPS.md 运行结果均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

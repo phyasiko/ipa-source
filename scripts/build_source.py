@@ -1047,8 +1047,9 @@ def build(entries: list[Entry]) -> list[Info]:
 # ─────────────────────────────────────────────────────────────
 # 输出
 # ─────────────────────────────────────────────────────────────
-def _load_prev_versions() -> dict[str, str]:
-    """读取上一次生成的 source.json，返回 {bundleIdentifier: version}，用于对比「新增/更新」。
+def _load_prev_versions() -> dict[str, tuple[str, str]]:
+    """读取上一次生成的 source.json，返回 {bundleIdentifier: (version, 软件名)}，
+    用于对比「新增 / 更新 / 移除」（移除那条也要能写出软件名）。
     读不到（首次、文件坏了）就当没有历史。"""
     try:
         with open(OUT_JSON, encoding="utf-8") as f:
@@ -1059,13 +1060,14 @@ def _load_prev_versions() -> dict[str, str]:
             vers = a.get("versions") or []
             ver = vers[0].get("version") if vers else a.get("version")
             if bid and ver:
-                out[bid] = str(ver)
+                out[bid] = (str(ver), str(a.get("name") or ""))
         return out
     except Exception:
         return {}
 
 
-def render(infos: list[Info], prev_versions: Optional[dict] = None) -> tuple[dict, str]:
+def render(infos: list[Info], prev_versions: Optional[dict] = None,
+           notices: Optional[list[str]] = None) -> tuple[dict, str]:
     """返回 (直连源对象, APPS.md 文本)。
 
     源对象单独返回（而不是字符串），加速版由同一个 dict 派生，避免「先序列化再
@@ -1073,6 +1075,7 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None) -> tuple[dic
 
     APPS.md 是「一次运行的结果报告」：先写错误/跳过（有问题先看这里），再写
     本次变化（新增 / 更新 / 移除），最后才是本次成功的条目清单。
+    notices 是收件箱删除指令的反馈（没找到 / 匹配到多个），写在统计行下面。
     """
     apps = [i.app for i in infos if i.status == "ok" and i.app]
     source = {
@@ -1100,8 +1103,10 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None) -> tuple[dic
     cur = {i.bundle_id: i.version for i in ok_list}
 
     added = [i for i in ok_list if i.bundle_id not in prev]
-    updated = [i for i in ok_list if i.bundle_id in prev and prev[i.bundle_id] != i.version]
-    same = [i for i in ok_list if i.bundle_id in prev and prev[i.bundle_id] == i.version]
+    updated = [i for i in ok_list
+               if i.bundle_id in prev and prev[i.bundle_id][0] != i.version]
+    same = [i for i in ok_list
+            if i.bundle_id in prev and prev[i.bundle_id][0] == i.version]
     removed = [b for b in prev if b not in cur]
 
     direct_url = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_JSON}"
@@ -1110,6 +1115,12 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None) -> tuple[dic
     L: list[str] = [f"# {SOURCE_NAME} · 运行结果", ""]
     L += [f"**{now}** · 成功 **{len(ok_list)}** 个 · 跳过 **{len(bad_list)}** 条"
           f" · 新增 **{len(added)}** · 更新 **{len(updated)}** · 移除 **{len(removed)}**", ""]
+    for idx, n in enumerate(notices or []):
+        if idx:
+            L.append(">")
+        L.append(f"> {n}")
+    if notices:
+        L.append("")
 
     # ── 1) 先写问题（有错先看这里）─────────────────────────────
     if bad_list:
@@ -1125,9 +1136,10 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None) -> tuple[dic
         for i in sorted(added, key=lambda x: x.name.lower()):
             L.append(f"- 🆕 **{i.name}** `{i.bundle_id}` {i.version}")
         for i in sorted(updated, key=lambda x: x.name.lower()):
-            L.append(f"- 🔁 **{i.name}** `{i.bundle_id}` {prev.get(i.bundle_id)} → {i.version}")
-        for bid in sorted(removed):
-            L.append(f"- 🗑 `{bid}`（已从 ipalinks.txt 移除）")
+            L.append(f"- 🔁 **{i.name}** `{i.bundle_id}` {prev[i.bundle_id][0]} → {i.version}")
+        for bid in sorted(removed, key=lambda b: (prev[b][1] or b).lower()):
+            nm = prev[bid][1]
+            L.append(f"- 🗑 {f'**{nm}** `{bid}`' if nm else f'`{bid}`'}（已从 ipalinks.txt 移除）")
         L.append("")
     else:
         L += ["本次没有新增、更新或移除。", ""]
@@ -1190,28 +1202,98 @@ def _write_icons(infos: list) -> set:
     return wanted
 
 
+# 「删除」指令（写在 inbox.txt 里，或由快捷指令 dispatch 后由 workflow 写入）：
+#     删除 Reza
+#     删除 Reza, YouTube        多个名字用空格 / 逗号 / 顿号 / 分号分隔
+# 名字可以是 IPA 里的软件名（CFBundleDisplayName）、项目名（链接里的 repo 名）、
+# bundle id 或 owner/repo，忽略大小写；精确匹配不到再按子串（至少 3 个字符）。
+_DELETE_LINE_RE = re.compile(
+    r"^(?:(?:删除|删掉|移除)\s*[:：]?\s*|(?:del|delete)\s*[:：]?\s+)(.+)$", re.I)
+_NAME_SPLIT_RE = re.compile(r"[\s,，、;；]+")
+
+
+def _delete_hits(name: str, infos: list[Info]) -> tuple[list[Info], str]:
+    """返回 (要删的条目, 额外说明)。空列表 = 没找到。"""
+    key = (name or "").strip().lower()
+    if not key:
+        return [], ""
+
+    def fields(i: Info) -> list[str]:
+        vals = (i.name, i.repo, i.bundle_id, f"{i.owner}/{i.repo}")
+        return [v.lower() for v in vals if v]
+
+    hits = [i for i in infos if key in fields(i)]
+    if not hits and len(key) >= 3:
+        hits = [i for i in infos if any(key in f for f in fields(i))]
+    if len(hits) > 1:
+        shown = "、".join(sorted({i.name or i.repo or i.raw for i in hits}))
+        return hits, f"「{name}」匹配到 {len(hits)} 个（{shown}），全部删除"
+    return hits, ""
+
+
 def main() -> int:
     _load_cache()
     with open(APPS_FILE, encoding="utf-8") as f:
         raw_text = f.read()
-    # 收件箱 inbox.txt（快捷指令覆盖写入）：并入 ipalinks.txt 后清空（保留空文件，方便下次覆盖）
+    # 收件箱 inbox.txt（快捷指令 / 手工写入），两种行：
+    #   - 链接行（语法同 ipalinks.txt，可带 关键字 / -排除词 / # beta）→ 并入 ipalinks.txt
+    #   - `删除 名字` 行 → 从 ipalinks.txt 删掉对应应用（可写多个名字）
+    # 用完就把文件清空（保留空文件，下次照样覆盖写入）
     try:
         with open(INBOX_FILE, encoding="utf-8") as f:
             inbox_text = f.read()
     except FileNotFoundError:
         inbox_text = ""
-    if inbox_text.strip():
-        # 收件箱里的行直接接到 ipalinks.txt 末尾（同样支持 关键字.ipa、-排除词、# beta）
-        inbox_lines = [ln.strip() for ln in inbox_text.splitlines() if ln.strip()]
-        if raw_text and not raw_text.endswith("\n"):
-            raw_text += "\n"
-        raw_text += "\n".join(inbox_lines) + "\n"
+    inbox_lines: list[str] = []
+    del_names: list[str] = []
+    for ln in (x.strip() for x in inbox_text.splitlines()):
+        if not ln:
+            continue
+        m = _DELETE_LINE_RE.match(ln)
+        if m:
+            del_names += [n for n in _NAME_SPLIT_RE.split(m.group(1)) if n]
+        else:
+            inbox_lines.append(ln)
+    if inbox_lines or del_names:
         if not DRY_RUN:
             with open(INBOX_FILE, "w", encoding="utf-8") as f:
                 f.write("")
-        print(f"inbox.txt 并入 {len(inbox_lines)} 行到 ipalinks.txt，已清空收件箱")
+        if inbox_lines:
+            if raw_text and not raw_text.endswith("\n"):
+                raw_text += "\n"
+            raw_text += "\n".join(inbox_lines) + "\n"
+            print(f"inbox.txt 并入 {len(inbox_lines)} 行到 ipalinks.txt，已清空收件箱")
+        if del_names:
+            print(f"inbox.txt 删除 {len(del_names)} 个：{'、'.join(del_names)}，已清空收件箱")
     # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
     norm_text = normalize_links_text(raw_text)
+    entries = parse_apps(norm_text)
+    print(f"ipalinks.txt 解析出 {len(entries)} 条")
+    notices: list[str] = []
+    hit: list[tuple[str, Info]] = []
+    if del_names:
+        # 删除要先知道「软件名」，先 build 一遍（命中缓存，不额外拉 IPA）
+        probe = build(entries)
+        drops: set[str] = set()
+        for nm in del_names:
+            hits, note = _delete_hits(nm, probe)
+            if not hits:
+                notices.append(f"⚠️ 没找到要删除的「{nm}」：ipalinks.txt 里没有这个应用名")
+                continue
+            if note:
+                notices.append(f"🗑 {note}")
+            for h in hits:
+                drops.add(h.raw)
+                hit.append((nm, h))
+        if drops:
+            kept = [ln for ln in norm_text.splitlines() if ln.strip() not in drops]
+            norm_text = normalize_links_text("\n".join(kept))
+            entries = parse_apps(norm_text)
+            infos = build(entries)
+        else:
+            infos = probe
+    else:
+        infos = build(entries)
     if norm_text != raw_text:
         if DRY_RUN:
             print("ipalinks.txt 需要重排（项目名 A→Z + # 项目名 备注）；DRY_RUN 不写盘")
@@ -1219,10 +1301,12 @@ def main() -> int:
             with open(APPS_FILE, "w", encoding="utf-8") as f:
                 f.write(norm_text)
             print("ipalinks.txt 已重排：按项目名 A→Z，每条链接前加「# 项目名」备注")
-    entries = parse_apps(norm_text)
-    print(f"ipalinks.txt 解析出 {len(entries)} 条")
-    infos = build(entries)
-    source, md_text = render(infos, _load_prev_versions())
+    prev = _load_prev_versions()
+    for nm, h in hit:
+        # 上次就不在 source.json 里的（比如一直跳过/失败），🗑 变化里不会出现，这里补一句
+        if h.bundle_id not in prev:
+            notices.append(f"🗑 已从 ipalinks.txt 删除「{nm}」")
+    source, md_text = render(infos, prev, notices)
     json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
     accel_text = ""
     if ACCEL_PREFIX:

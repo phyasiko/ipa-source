@@ -18,6 +18,11 @@ on:
       - ".github/workflows/source.yml"
   # 网页上手动点「Run workflow」
   workflow_dispatch:
+  # 快捷指令：一次 POST /dispatches（不用 GET 拿 sha、不用 base64）→ client_payload
+  #   op=add, text=几行链接          → 写进 inbox.txt 当「加」
+  #   op=del, text=几个应用名        → 写进 inbox.txt 当「删除 xxx」
+  repository_dispatch:
+    types: [shortcut]
 
 permissions:
   contents: write
@@ -33,6 +38,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # 快捷指令只发一次 dispatch，这里把内容摆进 inbox.txt，后面和手工改 inbox.txt 走同一条路
+      - name: 写入收件箱（来自快捷指令）
+        if: github.event_name == 'repository_dispatch'
+        env:
+          OP: ${{ github.event.client_payload.op }}
+          TEXT: ${{ github.event.client_payload.text }}
+        run: |
+          if [ "$OP" = "del" ]; then
+            printf '删除 %s\n' "$(printf '%s' "$TEXT" | tr '\n\r' '  ')" > inbox.txt
+          else
+            printf '%s\n' "$TEXT" > inbox.txt
+          fi
 
       - name: Setup Python
         uses: actions/setup-python@v5

@@ -1,30 +1,48 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""生成「放纸源 · 快捷添加」.shortcut（Apple binary plist，未签名）。
+"""生成两个 iOS 快捷指令（未签名 binary plist）：·添加 与 ·删除。
 
 用法:
-    python3 scripts/make_shortcut.py 输出.shortcut
+    python3 scripts/make_shortcut.py 输出目录
+    python3 scripts/make_shortcut.py      # 默认写到当前目录
 
-生成后还要签名才能导入 iOS 15+（文件头必须是 AEA1），签名可以：
-    curl --fail --form 'file=@输出.shortcut' --output 已签名.shortcut \
+每个快捷指令只发 **一次** HTTP 请求（repository_dispatch，204 立刻返回）：
+    1. 文本：PAT（导入时填一次，之后存在快捷指令里）
+    2. 问你要输入的东西
+    3. POST https://api.github.com/repos/phyasiko/ipa-source/dispatches
+       body: {"event_type":"shortcut","client_payload":{"op":"add|del","text":"<输入>"}}
+    4. 显示「已推送」
+
+Action 里由 workflow 把 text 写进 inbox.txt，再走和手工改 inbox.txt 一样的路：
+    加 → 链接并进 ipalinks.txt；删除 → 从 ipalinks.txt 删掉对应应用。
+
+生成后要签名才能导入 iOS 15+（文件头必须是 AEA1）：
+    curl --fail --form 'file=@放纸源·添加.shortcut' --output out.shortcut \
          https://sign.shortcuty.app/api/v1/sign
-
-流程:
-    1. 文本：PAT（导入时填一次，存在快捷指令里，之后不用再填）
-    2. 询问输入：链接 + 自定义项（多行）
-    3. GET  inbox.txt 的 sha
-    4. Base64 编码输入内容
-    5. PUT 覆盖 inbox.txt（message / content / sha）
-    6. 显示结果
 """
-import plistlib, sys, uuid
+import os
+import plistlib
+import sys
+import uuid
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "放纸源快捷添加.shortcut"
-
-REPO_API = "https://api.github.com/repos/phyasiko/ipa-source/contents/inbox.txt"
+DISPATCH = "https://api.github.com/repos/phyasiko/ipa-source/dispatches"
 USER_AGENT = "Shortcut-ipa-source"
-PAT_PLACEHOLDER = "在这里填你的 GitHub PAT"
-PAT_ACTION_INDEX = 1  # WFWorkflowActions 里 PAT 那个「文本」动作的下标
+PAT_ACTION_INDEX = 1  # WFWorkflowActions 里 PAT 那个「文本」动作的下标（0 是注释）
+
+SPECS = {
+    "add": {
+        "file": "放纸源·添加.shortcut",
+        "name": "放纸源 · 添加",
+        "prompt": "粘贴链接和自定义项（一行一个，例如：\nhttps://github.com/owner/repo  YouTube -iOS16）",
+        "done": "✅ 已推送添加\n约 1 分钟后看 APPS.md 的结果",
+    },
+    "del": {
+        "file": "放纸源·删除.shortcut",
+        "name": "放纸源 · 删除",
+        "prompt": "要删除的应用名（可多个，空格 / 逗号 / 换行分开，如：YouTube Reza）",
+        "done": "✅ 已推送删除\n约 1 分钟后看 APPS.md 的结果",
+    },
+}
 
 
 def uid():
@@ -46,138 +64,111 @@ def att_output(uuid_, name):
             "Aggrandizements": []}
 
 
-def dict_field(items):
-    out = []
-    for k, v in items:
-        if isinstance(v, str):
-            v = text_token(v)
-        out.append({"WFItemType": 0, "WFKey": text_token(k), "WFValue": v})
-    return {"Value": {"WFDictionaryFieldValueItems": out},
-            "WFSerializationType": "WFDictionaryFieldValue"}
-
-
 def text_with(s, att):
-    """s 里有一个 \\ufffc 占位符，att 是要插入的附件"""
+    """s 里有一个 \\ufffc 占位符，att 是要插进去的附件（变量）"""
     pos = s.index("\ufffc")
     return text_token(s, {"{%d, 1}" % pos: att})
 
 
-actions = []
+def _dict_items(pairs):
+    """WFDictionaryFieldValueItems。pairs 的 value: str / 文本 token / list（嵌套字典）。"""
+    items = []
+    for k, v in pairs:
+        if isinstance(v, list):
+            # 嵌套字典：Shortcuts 要套两层 WFDictionaryFieldValue（cherri 源码 shortcutgen.go 确认）
+            inner = {"WFDictionaryFieldValueItems": _dict_items(v)}
+            v = {"WFSerializationType": "WFDictionaryFieldValue",
+                 "Value": {"WFSerializationType": "WFDictionaryFieldValue",
+                           "Value": inner}}
+            items.append({"WFItemType": 1, "WFKey": text_token(k), "WFValue": v})
+        else:
+            if isinstance(v, str):
+                v = text_token(v)
+            items.append({"WFItemType": 0, "WFKey": text_token(k), "WFValue": v})
+    return items
 
-U_PAT = uid()
-U_INPUT = uid()
-U_TEXT = uid()
-U_GET = uid()
-U_SHA = uid()
-U_B64 = uid()
-U_PUT = uid()
 
-actions.append(action("is.workflow.actions.comment", {
-    "WFCommentActionText": "放纸源 · 快捷添加：把链接和自定义项写进 inbox.txt，Action 会自动并入 ipalinks.txt",
-}))
+def dict_field(pairs):
+    return {"Value": {"WFDictionaryFieldValueItems": _dict_items(pairs)},
+            "WFSerializationType": "WFDictionaryFieldValue"}
 
-# 1) PAT 文本（导入时会问一次，之后固定存在快捷指令里）
-actions.append(action("is.workflow.actions.gettext", {
-    "WFTextActionText": PAT_PLACEHOLDER,
-    "UUID": U_PAT,
-    "CustomOutputName": "PAT",
-}))
 
-# 2) 问输入（多行文本）
-actions.append(action("is.workflow.actions.ask", {
-    "WFAskActionPrompt": "粘贴链接和自定义项（每行一个，例如：\nhttps://github.com/owner/repo  YouTube -iOS16）",
-    "WFInputType": "Text",
-    "WFAskActionDefaultAnswer": "",
-    "UUID": U_INPUT,
-    "CustomOutputName": "链接",
-}))
+def build_shortcut(op: str) -> dict:
+    sp = SPECS[op]
+    u_pat, u_input, u_post = uid(), uid(), uid()
 
-# 3) 输入 + 换行，作为 inbox.txt 的内容
-actions.append(action("is.workflow.actions.gettext", {
-    "WFTextActionText": text_token("\ufffc\n", {"{0, 1}": att_output(U_INPUT, "链接")}),
-    "UUID": U_TEXT,
-    "CustomOutputName": "文本",
-}))
+    actions = [action("is.workflow.actions.comment", {
+        "WFCommentActionText": "放纸源 · %s：一次 POST 到 GitHub，剩下交给 Action" %
+                               ("添加" if op == "add" else "删除"),
+    })]
+    # 0) 注释（上面第 1 个）→ 索引 1 是 PAT 文本，导入问题时填它
+    actions.append(action("is.workflow.actions.gettext", {
+        "WFTextActionText": "在这里填你的 GitHub PAT",
+        "UUID": u_pat,
+        "CustomOutputName": "PAT",
+    }))
+    actions.append(action("is.workflow.actions.ask", {
+        "WFAskActionPrompt": sp["prompt"],
+        "WFInputType": "Text",
+        "WFAskActionDefaultAnswer": "",
+        "UUID": u_input,
+        "CustomOutputName": "内容",
+    }))
+    actions.append(action("is.workflow.actions.downloadurl", {
+        "WFURL": DISPATCH,
+        "WFHTTPMethod": "POST",
+        "WFHTTPHeaders": dict_field([
+            ("Authorization", text_with("Bearer \ufffc", att_output(u_pat, "PAT"))),
+            ("Accept", "application/vnd.github+json"),
+            ("Content-Type", "application/json"),
+            ("User-Agent", USER_AGENT),
+        ]),
+        "WFHTTPBodyType": "JSON",
+        "WFJSONValues": dict_field([
+            ("event_type", "shortcut"),
+            ("client_payload", [
+                ("op", op),
+                ("text", text_with("\ufffc", att_output(u_input, "内容"))),
+            ]),
+        ]),
+        "UUID": u_post,
+        "CustomOutputName": "响应",
+    }))
+    actions.append(action("is.workflow.actions.showresult", {
+        "Text": sp["done"],
+    }))
 
-# 4) GET inbox.txt（要它的 sha 才能覆盖）
-actions.append(action("is.workflow.actions.downloadurl", {
-    "WFURL": REPO_API,
-    "WFHTTPMethod": "GET",
-    "WFHTTPHeaders": dict_field([
-        ("Authorization", text_with("Bearer \ufffc", att_output(U_PAT, "PAT"))),
-        ("Accept", "application/vnd.github+json"),
-        ("User-Agent", USER_AGENT),
-    ]),
-    "UUID": U_GET,
-    "CustomOutputName": "inbox.json",
-}))
+    return {
+        "WFWorkflowActions": actions,
+        "WFWorkflowClientVersion": "2700.0.4",
+        "WFWorkflowHasOutputFallback": False,
+        "WFWorkflowIcon": {"WFWorkflowIconGlyphNumber": 59511,
+                           "WFWorkflowIconStartColor": 4282601983},
+        "WFWorkflowImportQuestions": [{
+            "ActionIndex": PAT_ACTION_INDEX,
+            "Category": "Parameter",
+            "DefaultValue": "",
+            "ParameterKey": "WFTextActionText",
+            "Text": "填入你的 GitHub PAT（Fine-grained，本仓库 Contents: Read and write）",
+        }],
+        "WFWorkflowMinimumClientVersion": 900,
+        "WFWorkflowMinimumClientVersionString": "900",
+        "WFWorkflowName": sp["name"],
+        "WFWorkflowOutputContentItemClasses": [],
+        "WFWorkflowTypes": [],
+    }
 
-# 5) 取 sha
-actions.append(action("is.workflow.actions.getvalueforkey", {
-    "WFGetDictionaryValueType": "Value",
-    "WFDictionaryKey": "sha",
-    "WFInput": {"Value": att_output(U_GET, "inbox.json"),
-                "WFSerializationType": "WFTextTokenAttachment"},
-    "UUID": U_SHA,
-    "CustomOutputName": "sha",
-}))
 
-# 6) Base64 编码文本
-actions.append(action("is.workflow.actions.base64encode", {
-    "WFEncodeMode": "Encode",
-    "WFInput": {"Value": att_output(U_TEXT, "文本"),
-                "WFSerializationType": "WFTextTokenAttachment"},
-    "UUID": U_B64,
-    "CustomOutputName": "b64",
-}))
+def main() -> int:
+    outdir = sys.argv[1] if len(sys.argv) > 1 else "."
+    os.makedirs(outdir, exist_ok=True)
+    for op, sp in SPECS.items():
+        path = os.path.join(outdir, sp["file"])
+        with open(path, "wb") as f:
+            f.write(plistlib.dumps(build_shortcut(op), fmt=plistlib.FMT_BINARY))
+        print("written:", path)
+    return 0
 
-# 7) PUT 覆盖 inbox.txt
-actions.append(action("is.workflow.actions.downloadurl", {
-    "WFURL": REPO_API,
-    "WFHTTPMethod": "PUT",
-    "WFHTTPHeaders": dict_field([
-        ("Authorization", text_with("Bearer \ufffc", att_output(U_PAT, "PAT"))),
-        ("Accept", "application/vnd.github+json"),
-        ("User-Agent", USER_AGENT),
-    ]),
-    "WFHTTPBodyType": "JSON",
-    "WFJSONValues": dict_field([
-        ("message", "inbox: 从快捷指令添加"),
-        ("content", text_with("\ufffc", att_output(U_B64, "b64"))),
-        ("sha", text_with("\ufffc", att_output(U_SHA, "sha"))),
-    ]),
-    "UUID": U_PUT,
-    "CustomOutputName": "put.json",
-}))
 
-# 8) 显示结果
-actions.append(action("is.workflow.actions.showresult", {
-    "Text": text_with("✅ 已写入 inbox.txt，Action 会自动并入 ipalinks.txt\n\ufffc",
-                      att_output(U_PUT, "put.json")),
-}))
-
-# 导入时问 PAT，填进第 1 个动作（文本）
-import_questions = [{
-    "ActionIndex": PAT_ACTION_INDEX,
-    "Category": "Parameter",
-    "DefaultValue": "",
-    "ParameterKey": "WFTextActionText",
-    "Text": "填入你的 GitHub PAT（Fine-grained，仅本仓库 Contents: Read and write）",
-}]
-
-d = {
-    "WFWorkflowActions": actions,
-    "WFWorkflowClientVersion": "2700.0.4",
-    "WFWorkflowHasOutputFallback": False,
-    "WFWorkflowIcon": {"WFWorkflowIconGlyphNumber": 59511,
-                       "WFWorkflowIconStartColor": 4282601983},
-    "WFWorkflowImportQuestions": import_questions,
-    "WFWorkflowMinimumClientVersion": 900,
-    "WFWorkflowMinimumClientVersionString": "900",
-    "WFWorkflowName": "放纸源 · 快捷添加",
-    "WFWorkflowOutputContentItemClasses": [],
-    "WFWorkflowTypes": [],
-}
-with open(OUT, "wb") as f:
-    f.write(plistlib.dumps(d, fmt=plistlib.FMT_BINARY))
-print("written:", OUT, len(actions), "actions")
+if __name__ == "__main__":
+    sys.exit(main())
