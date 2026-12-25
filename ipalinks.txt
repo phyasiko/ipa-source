@@ -53,9 +53,6 @@ https://github.com/Alex0510/ipadn
 # iReloc
 https://github.com/copymuse/iReloc
 
-# not-exist-repo
-https://github.com/phyasiko/not-exist-repo
-
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
