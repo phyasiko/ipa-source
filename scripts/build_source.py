@@ -1047,11 +1047,32 @@ def build(entries: list[Entry]) -> list[Info]:
 # ─────────────────────────────────────────────────────────────
 # 输出
 # ─────────────────────────────────────────────────────────────
-def render(infos: list[Info]) -> tuple[dict, str]:
+def _load_prev_versions() -> dict[str, str]:
+    """读取上一次生成的 source.json，返回 {bundleIdentifier: version}，用于对比「新增/更新」。
+    读不到（首次、文件坏了）就当没有历史。"""
+    try:
+        with open(OUT_JSON, encoding="utf-8") as f:
+            d = json.load(f)
+        out = {}
+        for a in d.get("apps") or []:
+            bid = a.get("bundleIdentifier") or ""
+            vers = a.get("versions") or []
+            ver = vers[0].get("version") if vers else a.get("version")
+            if bid and ver:
+                out[bid] = str(ver)
+        return out
+    except Exception:
+        return {}
+
+
+def render(infos: list[Info], prev_versions: Optional[dict] = None) -> tuple[dict, str]:
     """返回 (直连源对象, APPS.md 文本)。
 
     源对象单独返回（而不是字符串），加速版由同一个 dict 派生，避免「先序列化再
     反序列化」绕一圈——少一次解析、也少一处可能出错的格式假设。
+
+    APPS.md 是「一次运行的结果报告」：先写错误/跳过（有问题先看这里），再写
+    本次变化（新增 / 更新 / 移除），最后才是本次成功的条目清单。
     """
     apps = [i.app for i in infos if i.status == "ok" and i.app]
     source = {
@@ -1072,43 +1093,74 @@ def render(infos: list[Info]) -> tuple[dict, str]:
         "apps": apps,
     }
 
+    prev = prev_versions or {}
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    skipped = [i for i in infos if i.status != "ok"]
+    ok_list = [i for i in infos if i.status == "ok"]
+    bad_list = [i for i in infos if i.status != "ok"]
+    cur = {i.bundle_id: i.version for i in ok_list}
+
+    added = [i for i in ok_list if i.bundle_id not in prev]
+    updated = [i for i in ok_list if i.bundle_id in prev and prev[i.bundle_id] != i.version]
+    same = [i for i in ok_list if i.bundle_id in prev and prev[i.bundle_id] == i.version]
+    removed = [b for b in prev if b not in cur]
+
     direct_url = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_JSON}"
     accel_url_direct = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_ACCEL}"
-    accel_url_proxied = accel_url(accel_url_direct)
-    ok_count = sum(1 for i in infos if i.status == "ok")
-    L = [f"# {SOURCE_NAME} · 应用索引", "",
-         f"生成时间：{now}　｜　收录 **{ok_count}** 个应用，跳过 {len(skipped)} 条", "",
-         "直连源（SideStore / AltStore / LCSign 添加）：", "",
-         "```", direct_url, "```", "",
-         "加速源（下载与图标都走加速前缀，客户端同样直接添加）：", "",
-         "```", accel_url_direct, "```", "",
-         f"- 加速前缀：`{ACCEL_PREFIX}`（换前缀请改 `ACCEL_PREFIX` 环境变量后重跑 Action）",
-         f"- 加速源本身也可以用代理地址添加：`{accel_url_proxied}`",
-         "",
-         "| 行 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 |",
-         "|----|------|-----------|------|---------|------|------|"]
-    for i in infos:
-        if i.status != "ok":
-            continue
-        mb = f"{i.size / 1048576:.2f} MB" if i.size else "?"
-        L.append(f"| {i.line} | **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} | {'beta' if i.beta else '正式'} |")
-    L += ["", "## 本次抓取详情", ""]
-    for i in sorted(infos, key=lambda x: x.line):
-        if i.status == "ok":
-            L.append(f"- ✅ 第 {i.line} 行 **{i.name}** · {i.bundle_id} · {i.version}（tag `{i.tag}` · 资产 `{i.asset}`）")
-            if i.note:
-                L.append(f"  - {i.note}")
-        else:
-            L.append(f"- ⚠️ 第 {i.line} 行跳过：{i.reason}")
-    L += ["", "## 维护说明", "",
-          "- 编辑 `ipalinks.txt`：一行一个 GitHub 链接（Action 会自动按项目名 A→Z 排序并给每条加 `# 项目名` 备注）",
-          "- 同一项目多个 IPA：行尾写 `关键字.ipa` 只用于过滤资产（不当软件名，名字取 IPA 里的 CFBundleDisplayName）；只贴某个版本的具体 IPA 链接时，自动取项目最新版里的同名 IPA",
-          "- 想跟预发布/测试版：行尾加 `# beta`",
-          "- 保存后自动触发 Action；每天北京时间 06:00 也会自动刷新",
-          f"- 同时生成直连版 `{OUT_JSON}` 与加速版 `{OUT_ACCEL}`（后者所有下载/图标链接前加 `{ACCEL_PREFIX}`）",
-          "- 每个项目只出一张卡片、只收最新版本（方案 A：不转存 IPA，链接直达原项目 Release）", ""]
+
+    L: list[str] = [f"# {SOURCE_NAME} · 运行结果", ""]
+    L += [f"**{now}** · 成功 **{len(ok_list)}** 个 · 跳过 **{len(bad_list)}** 条"
+          f" · 新增 **{len(added)}** · 更新 **{len(updated)}** · 移除 **{len(removed)}**", ""]
+
+    # ── 1) 先写问题（有错先看这里）─────────────────────────────
+    if bad_list:
+        L += ["## ⚠️ 需要处理（本轮未进源）", ""]
+        for i in sorted(bad_list, key=lambda x: x.line):
+            L.append(f"- 第 {i.line} 行 `{i.raw}`")
+            L.append(f"  - {i.reason}")
+        L.append("")
+
+    # ── 2) 本次变化 ───────────────────────────────────────────
+    if added or updated or removed:
+        L += ["## 本次变化", ""]
+        for i in sorted(added, key=lambda x: x.name.lower()):
+            L.append(f"- 🆕 **{i.name}** `{i.bundle_id}` {i.version}")
+        for i in sorted(updated, key=lambda x: x.name.lower()):
+            L.append(f"- 🔁 **{i.name}** `{i.bundle_id}` {prev.get(i.bundle_id)} → {i.version}")
+        for bid in sorted(removed):
+            L.append(f"- 🗑 `{bid}`（已从 ipalinks.txt 移除）")
+        L.append("")
+    else:
+        L += ["本次没有新增、更新或移除。", ""]
+
+    # ── 3) 本轮成功的条目 ──────────────────────────────────────
+    if ok_list:
+        L += [f"## 本轮收录（{len(ok_list)}）", "",
+              "| 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |",
+              "|------|-----------|------|---------|------|------|------|"]
+        for i in sorted(ok_list, key=lambda x: x.name.lower()):
+            mb = f"{i.size / 1048576:.2f} MB" if i.size else "—"
+            asset = i.asset.replace("|", "\\|") if i.asset else "—"
+            L.append(f"| **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} "
+                     f"| {'beta' if i.beta else '正式'} | `{asset}` |")
+        L.append("")
+        # 有备注的条目（如「关键字匹配到多个」「beta 但用了正式版」「链接 tag 回退」）单列
+        noted = [i for i in ok_list if i.note]
+        if noted:
+            L += ["### 备注", ""]
+            for i in sorted(noted, key=lambda x: x.name.lower()):
+                L.append(f"- **{i.name}**：{i.note}")
+            L.append("")
+
+    # ── 4) 怎么添加 ────────────────────────────────────────────
+    L += ["## 添加地址", "",
+          "直连源（SideStore / AltStore / LCSign）：", "",
+          "```", direct_url, "```", "",
+          "加速源（下载与图标都走加速前缀）：", "",
+          "```", accel_url_direct, "```", "",
+          f"- 加速前缀：`{ACCEL_PREFIX}`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）",
+          f"- 加速源也可用代理地址添加：`{accel_url(accel_url_direct)}`",
+          f"- 本轮共 {len(ok_list)} 个，与上一版相同的有 {len(same)} 个", ""]
+
     return source, "\n".join(L)
 
 
@@ -1170,7 +1222,7 @@ def main() -> int:
     entries = parse_apps(norm_text)
     print(f"ipalinks.txt 解析出 {len(entries)} 条")
     infos = build(entries)
-    source, md_text = render(infos)
+    source, md_text = render(infos, _load_prev_versions())
     json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
     accel_text = ""
     if ACCEL_PREFIX:

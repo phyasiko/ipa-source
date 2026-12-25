@@ -422,6 +422,20 @@ demo/diff-ok  diff-ok.ipa
     m = _re.search(r"──────── source\.json ────────\n(.*?)\n──────── APPS\.md", r.stdout, _re.S)
     assert m, "没找到 source.json 输出段"
     src = json.loads(m.group(1))
+    # APPS.md 是运行结果报告：有问题的条目（跳过/报错）要写在最上面，其次是本次变化，最后才是成功清单
+    _md = _re.search(r"──────── APPS\.md ────────\n(.*?)\n──────── source-accel\.json", r.stdout, _re.S)
+    assert _md, "没找到 APPS.md 输出段"
+    _md = _md.group(1)
+    assert "## ⚠️ 需要处理（本轮未进源）" in _md, _md[:500]
+    _bad_pos = _md.index("## ⚠️ 需要处理（本轮未进源）")
+    _ok_pos = _md.index("## 本轮收录")
+    assert _bad_pos < _ok_pos, "错误/跳过条目应该排在成功清单前面"
+    # 每条跳过原因都有落文案
+    for _why in ("该 Release 没有 .ipa 资产", "有 2 个 .ipa", "bundleIdentifier 重复"):
+        assert _why in _md, (_why, _md[:800])
+    # 首行是「运行结果」标题 + 一行统计
+    assert _md.lstrip().startswith("# 放纸源 · 运行结果"), _md[:120]
+    assert "成功 **10** 个" in _md and "跳过 **3** 条" in _md, _md[:300]
     apps = {a["bundleIdentifier"]: a for a in src["apps"]}
     expect = {
         "com.demo.single": "2.0.0",
@@ -641,7 +655,17 @@ demo/diff-ok  diff-ok.ipa
     assert r6.returncode == 0, r6.stderr[-1000:]
     assert "inbox.txt 并入" not in r6.stdout, "空收件箱不应再次合并"
 
-    print("\n✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱均符合预期")
+    # ---------- APPS.md 的「本次变化」：第二次跑同一份清单 → 不应把一切当新增 ----------
+    # 非 DRY_RUN 时 APPS.md 写进 INDEX_FILE（不打印），所以读文件
+    md_path = os.path.join(inbox_dir, "APPS.md")
+    # 先看第二次跑的结果（r6 之后文件已是第二次的内容）
+    md6 = open(md_path, encoding="utf-8").read()
+    assert "本次没有新增、更新或移除。" in md6, md6[:400]
+    assert "🆕" not in md6 and "🔁" not in md6 and "🗑" not in md6, md6[:800]
+    assert "| **Single应用**" in md6 and "2.0.0" in md6, md6[:800]
+    assert md6.lstrip().startswith("# 放纸源 · 运行结果"), md6[:120]
+
+    print("\n✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱、APPS.md 运行结果均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

@@ -28,6 +28,8 @@
 | `inbox.txt` | 收件箱（快捷指令/任何方式**覆盖**写入，语法同 `ipalinks.txt`）。Action 把它并入 `ipalinks.txt` 后清空（文件保留，内容为空） | 用户/快捷指令覆盖写；Action 读后清空 |
 | `scripts/build_source.py` | 生成器（唯一的核心代码，约 1160 行） | 维护者 |
 | `scripts/test_local.py` | 本地自测：起假 GitHub API + 假 IPA（支持 Range），跑全流程并断言 | 改代码后必跑 |
+| `scripts/make_shortcut.py` | 生成 `放纸源快捷添加.shortcut`（未签名 binary plist）。改完要用签名服务转 AEA1 才能导入 | 维护者 |
+| `放纸源快捷添加.shortcut` | **已签名（AEA1）**的 iOS 快捷指令：问链接 → GET inbox.txt 取 sha → Base64 → PUT 覆盖 inbox.txt | 由脚本生成后签名，勿手改 |
 | `.github/workflows/source.yml` | Action：定时 06:00（北京时间）/ push 触发 / 手动触发；跑脚本并提交生成物 | 维护者 |
 | `icon.png` | **源**图标（源列表里那个），`?v=` 自动带内容哈希 | 用户可换图 |
 | `README.md` | 面向用户的说明（添加地址、语法、图标规则、常见问题） | 写给人看 |
@@ -182,7 +184,7 @@ curl -s https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json |
 ## 8. 常见维护任务怎么下手
 
 - **加一个项目**：在 `ipalinks.txt` 往下追加一行 `https://github.com/owner/repo`（多 `.ipa` 就在行尾写 `关键字.ipa` 或 `含词 -排除词`，要预发布加 `# beta`）。保存到 `main` 即自动触发 Action。不用自己排序，Action 会重排。
-- **用快捷指令加项目（不动 GitHub 网页）**：用快捷指令把链接（一行一个，语法同 `ipalinks.txt`）**覆盖**写入仓库根目录的 `inbox.txt`；Action 一跑就把 inbox 并入 `ipalinks.txt` 后清空 inbox（文件保留）。workflow 的 `paths` 已加 `inbox.txt`，所以 push 即触发。
+- **用快捷指令加项目（不动 GitHub 网页）**：用 iPhone 导入 `放纸源快捷添加.shortcut`（已签名 AEA1；导入问一次 GitHub PAT），以后每次运行粘「链接 + 自定义项」就行。它把内容**覆盖**写入 `inbox.txt`（语法同 `ipalinks.txt`）；Action 一跑就把 inbox 并入 `ipalinks.txt` 后清空 inbox（文件保留）。workflow 的 `paths` 已加 `inbox.txt`，所以 push 即触发。要改快捷指令：改 `scripts/make_shortcut.py` → 生成 → 签名（`curl --form 'file=@x.shortcut' https://sign.shortcuty.app/api/v1/sign`，文件头应为 `AEA1`）。
 - **删一个项目**：从 `ipalinks.txt` 删掉那一行（连同上面的 `# 项目名` 注释）。下次 Action 会把它从 `source.json` 和 `icons/` 里清掉（`_write_icons` 只清理上次自己写过的）。
 - **换源图标**：替换仓库根目录的 `icon.png`（或 `icon.jpg` 等）。
 - **换加速前缀 / 关闭加速版**：改 `scripts/build_source.py` 里 `ACCEL_PREFIX` 的默认值，或在 workflow 的 env 里设 `ACCEL_PREFIX`（空串关闭）。

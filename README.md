@@ -153,11 +153,23 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
 
 不想每次都开 GitHub 网页 → 编辑 → 粘贴？可以用 iOS「快捷指令」一步搞定。
 
+**已经做好了一个签好名的快捷指令**：[`放纸源快捷添加.shortcut`](放纸源快捷添加.shortcut)
+（AEA1 签名格式，iOS 15+ 可以直接导入）
+
+**怎么用：**
+
+1. 用 iPhone 下载/接收这个 `.shortcut` 文件（放到「文件」里，或 AirDrop / 微信传给自己）
+2. 点它 → 「添加快捷指令」——**导入时会问一次 GitHub PAT**，填进去就存在快捷指令里了
+3. 以后每次运行：粘贴「链接 + 自定义项」（一行一个，语法和 `ipalinks.txt` 一样），点完成
+
+> 文件已经是 **AEA1 签名**格式（未签名的 `.shortcut` 在 iOS 15+ 上导不进去）。
+> 导入时填的 PAT 想改，可以到快捷指令里编辑第 1 个「文本」动作。
+
 **原理**：仓库根目录有个 `inbox.txt` 收件箱（现在是空文件）。快捷指令把内容**覆盖**写到它里面
 （GitHub 的「创建或更新文件」接口对同一个路径就是覆盖），Action 检测到 `inbox.txt` 变了就自动跑：
 把里面的行并入 `ipalinks.txt`，然后把 `inbox.txt` 清空。所以**每次都是覆盖同一个文件**，不会越积越多。
 
-**快捷指令里要做的 3 步：**
+**如果不想用现成的文件，也可以自己搭（3 步）：**
 
 1. **获取输入**：`文本`（你填的链接 + 关键字，一行一个）
 2. **调用 GitHub API**（「获取 URL 内容」）：
@@ -168,19 +180,11 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
      ```json
      {"message":"inbox: 从快捷指令添加","content":"<上面文本的 Base64>","sha":"<当前 inbox.txt 的 sha>"}
      ```
-3. **把文本转 Base64** 再塞进 `content`（快捷指令有「Base64 编码」动作）。
+3. **把文本转 Base64** 再塞进 `content`（快捷指令有「Base64 编码」动作）；`sha` 用「获取 URL 内容」
+   先 GET 同 URL 拿到的那个字段。
 
-> `sha`：GitHub 更新文件时必须带当前文件的 `sha`（版本号）。可以先 `GET` 同 URL 拿到
-> `{"sha":"..."}`，或者干脆用下面的**更简单办法**。
-
-**更简单的办法（推荐）：** 用 GitHub 的 **Actions workflow_dispatch** 或直接往 `inbox.txt` 的
-raw 地址 PUT 也行。其实最省事的是：**把 PAT 存进快捷指令变量**，然后调用
-
-```
-PUT https://api.github.com/repos/phyasiko/ipa-source/contents/inbox.txt
-```
-
-先 GET 一次拿 `sha`，再 PUT（两步都在同一个快捷指令里，十几秒搞定）。
+> 想改快捷指令内容或重新生成：`python3 scripts/make_shortcut.py 输出.shortcut`，
+> 再用签名服务转成 AEA1（签名后文件头是 `AEA1`）就能导入了。
 
 **安全提醒**：PAT 用 **Fine-grained token**，只给这个仓库的 `Contents: Read and write` 权限，
 别用全权限 classic token。
@@ -195,8 +199,21 @@ PUT https://api.github.com/repos/phyasiko/ipa-source/contents/inbox.txt
 | Actions 页面「Run workflow」 | 手动触发 |
 
 每次运行后会提交 `source.json`（直连版源）、`source-accel.json`（加速版源）、`APPS.md`
-（给人看的索引 + 本次抓取详情，含哪些条目被跳过、为什么）、`ipalinks.txt`（自动排序后的清单）、
-`icons/`（App 图标）和 `meta-cache.json`（解析缓存）。`APPS.md` 里也有一键复制用的添加链接。
+（本次运行的结果报告：先是出错/跳过条目，再是新增/更新/移除，最后是成功清单与添加地址）、
+`ipalinks.txt`（自动排序后的清单）、`icons/`（App 图标）和 `meta-cache.json`（解析缓存）。
+
+## `APPS.md` 怎么看
+
+它只记**这一次运行的结果**，从上到下：
+
+| 段落 | 内容 |
+|---|---|
+| 标题行 | 时间 + 成功/跳过/新增/更新/移除 的条数 |
+| ⚠️ 需要处理（本轮未进源） | 跳过的条目和原因（没资产、Bundle ID 重复、匹配不到等）——**有问题先看这里** |
+| 本次变化 | 🆕 新增、🔁 版本更新（旧 → 新）、🗑 已移除 |
+| 本轮收录 | 成功进入源的条目表：软件、Bundle ID、版本、最低 iOS、大小、通道、资产文件名 |
+| 备注 | 有特殊情况才会出现（如关键字匹配到多个、beta 却取了正式版、链接 tag 回退） |
+| 添加地址 | 直连源 / 加速源的地址 |
 
 ## 实现要点
 
