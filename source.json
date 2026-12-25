@@ -11,6 +11,31 @@
   "version": "1.0",
   "apps": [
     {
+      "name": "3uFPSync-iOS",
+      "bundleIdentifier": "com.sociart.fpsync",
+      "developerName": "soci-art",
+      "subtitle": "移植上游 3uFPSync，支持 aid 原生加密 IPA 与 3uTools c1f2 双通道安装，内置无线配对与回环。 Port of upstream 3",
+      "localizedDescription": "3uFPSync-iOS（soci-art/3uFPSync-iOS）：移植上游 3uFPSync，支持 aid 原生加密 IPA 与 3uTools c1f2 双通道安装，内置无线配对与回环。 Port of upstream 3uFPSync with aid native encrypted IPA + 3uTools c1f2 dual-channel install, on-device wireless pairing and built-in loopback.",
+      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.sociart.fpsync.png?v=23deebc4",
+      "tintColor": "#3580F0",
+      "versions": [
+        {
+          "version": "1.0.6",
+          "date": "2026-12-21T16:04:17Z",
+          "downloadURL": "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.6/3uFPSync-iOS-1.0.6-unsigned.ipa",
+          "size": 6033058,
+          "localizedDescription": "> **aid 不是 3uTools 的完全替代品，它是 3uTools 接口挂掉后的可用替代。**\n>\n> **1.0.6 默认使用 aid；已经完成 3uTools/c1f2 授权的设备，可以在「设置 → 授权服务」切换到 3uTools 模式，继续离线安装 c1f2 包。**\n\n## 重要说明：aid 通道只安装 aid 原生包\n\n本版按「设置 → 授权服务」把两条通道明确分开，并在安装前校验 IPA 的 SINF 类型：\n\n- **aid 模式**：只安装 **aid 原生包**——原始 App Store 加密 IPA（未解密、未重包，SINF selector 不是 c1f2 `e3cfae50 / 00000002`），且 `iTunesMetadata.plist` 里有 `DSPersonID` / `PurchaserID`（支持嵌套 `downloadInfo.accountInfo.DSPersonID`）。App 自动读取 DSID，走 aid 授权，**原样安装，不重包 SINF**。\n- **3uTools 模式**：只安装 c1f2 / 3uTools 包，继续走 c1f2 重包；3uTools 授权接口仍不可用，只保留给已授权设备。\n- 通道与包类型不匹配、混合 SINF、没有 SINF 的包会直接提示并拒绝。\n\n### 上游测试仓库和示例 IPA\n\n- aid 上游仓库：[aidserv/aid](https://github.com/aidserv/aid)\n- v2.6.1 发布包（含示例 IPA）：[aid_v2.6.1.zip](https://github.com/aidserv/aid/releases/download/v2.6.1/aid_v2.6.1.zip)\n- 示例原始加密包：\n  - `h1.0.25.ipa`（换机助手，DSID 18337962755）\n  - `tonbu11.1.0.ipa`（DSID 18337203647）\n  - `ChatGPT 1.2023.21 1.ipa`（DSID 18337203647）\n- 这些包直接导入 App，授权服务选 **aid**，DSID 留 0；App 会自动读取各自的 metadata DSID 并走 aid 授权。不要再用 3uTools 重包。\n\n### 怎么把自己的 IPA 处理成 aid 能用的包\n\n1. 在 Windows 安装 iTunes，用你的 Apple ID 登录并完成「授权此电脑」。\n2. 从 [aidserv/aid v2.7.1](https://github.com/aidserv/aid/releases/tag/v2.7.1)（或 v2.6.1 包）取出 `aid-cli.exe`，运行 `aid-cli push`，把该 Apple ID 的 SC Info 上传到 aid 服务器。\n3. 用同一个 Apple ID 在 iTunes 下载目标 App 的**原始加密 IPA**；不要解密、不要改 SINF。\n4. 导入 3uFPSync-iOS，授权服务选 **aid**，`aid DSID` 留 0，直接安装。App 会读取 IPA 的 DSID、走 aid 授权、原样安装。之后这个 IPA 就是 aid 原生包，别的设备也能装，不需要分享 Apple ID 密码；但 IPA 内的 `iTunesMetadata.plist` 仍包含原始 Apple ID、DSPersonID、购买信息等，公开分享前请注意隐私（见下方隐私提醒）。\n\n> **Mac 说明**：`aid-cli push` 官方公开版只支持 **Windows 10+ + 非 Microsoft Store 版 iTunes**，公开源码也没有现成的 macOS 构建。Mac 可以用兼容的 iTunes 12.6.5.3（带 App Store）登录并下载原始加密 IPA，但 `aid-cli push` 需要在 **Windows 真机**或 **macOS 上的 Windows 虚拟机**（Parallels / UTM / VMware 等）中运行；也可以借用一台 Windows 电脑完成一次 push。不想自己 push 时，可以直接使用上面的 aid 示例 IPA，它们对应的账号 SC Info 已经在 aid 服务端。\n\n### 哪些包不能走 aid\n\n- 3uTools 下载的 c1f2 包（SINF 是 `e3cfae50 / 00000002`）：aid 模式会提示并拒绝，请切到 3uTools 模式。\n- 已解密 / 没有 `SC_Info/*.sinf` 的 IPA。\n- 没有 `iT",
+          "minOSVersion": "17.0"
+        }
+      ],
+      "version": "1.0.6",
+      "versionDate": "2026-12-21T16:04:17Z",
+      "size": 6033058,
+      "downloadURL": "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.6/3uFPSync-iOS-1.0.6-unsigned.ipa",
+      "versionDescription": "> **aid 不是 3uTools 的完全替代品，它是 3uTools 接口挂掉后的可用替代。**\n>\n> **1.0.6 默认使用 aid；已经完成 3uTools/c1f2 授权的设备，可以在「设置 → 授权服务」切换到 3uTools 模式，继续离线安装 c1f2 包。**\n\n## 重要说明：aid 通道只安装 aid 原生包\n\n本版按「设置 → 授权服务」把两条通道明确分开，并在安装前校验 IPA 的 SINF 类型：\n\n- **aid 模式**：只安装 **aid 原生包**——原始 App Store 加密 IPA（未解密、未重包，SINF selector 不是 c1f2 `e3cfae50 / 00000002`），且 `iTunesMetadata.plist` 里有 `DSPersonID` / `PurchaserID`（支持嵌套 `downloadInfo.accountInfo.DSPersonID`）。App 自动读取 DSID，走 aid 授权，**原样安装，不重包 SINF**。\n- **3uTools 模式**：只安装 c1f2 / 3uTools 包，继续走 c1f2 重包；3uTools 授权接口仍不可用，只保留给已授权设备。\n- 通道与包类型不匹配、混合 SINF、没有 SINF 的包会直接提示并拒绝。\n\n### 上游测试仓库和示例 IPA\n\n- aid 上游仓库：[aidserv/aid](https://github.com/aidserv/aid)\n- v2.6.1 发布包（含示例 IPA）：[aid_v2.6.1.zip](https://github.com/aidserv/aid/releases/download/v2.6.1/aid_v2.6.1.zip)\n- 示例原始加密包：\n  - `h1.0.25.ipa`（换机助手，DSID 18337962755）\n  - `tonbu11.1.0.ipa`（DSID 18337203647）\n  - `ChatGPT 1.2023.21 1.ipa`（DSID 18337203647）\n- 这些包直接导入 App，授权服务选 **aid**，DSID 留 0；App 会自动读取各自的 metadata DSID 并走 aid 授权。不要再用 3uTools 重包。\n\n### 怎么把自己的 IPA 处理成 aid 能用的包\n\n1. 在 Windows 安装 iTunes，用你的 Apple ID 登录并完成「授权此电脑」。\n2. 从 [aidserv/aid v2.7.1](https://github.com/aidserv/aid/releases/tag/v2.7.1)（或 v2.6.1 包）取出 `aid-cli.exe`，运行 `aid-cli push`，把该 Apple ID 的 SC Info 上传到 aid 服务器。\n3. 用同一个 Apple ID 在 iTunes 下载目标 App 的**原始加密 IPA**；不要解密、不要改 SINF。\n4. 导入 3uFPSync-iOS，授权服务选 **aid**，`aid DSID` 留 0，直接安装。App 会读取 IPA 的 DSID、走 aid 授权、原样安装。之后这个 IPA 就是 aid 原生包，别的设备也能装，不需要分享 Apple ID 密码；但 IPA 内的 `iTunesMetadata.plist` 仍包含原始 Apple ID、DSPersonID、购买信息等，公开分享前请注意隐私（见下方隐私提醒）。\n\n> **Mac 说明**：`aid-cli push` 官方公开版只支持 **Windows 10+ + 非 Microsoft Store 版 iTunes**，公开源码也没有现成的 macOS 构建。Mac 可以用兼容的 iTunes 12.6.5.3（带 App Store）登录并下载原始加密 IPA，但 `aid-cli push` 需要在 **Windows 真机**或 **macOS 上的 Windows 虚拟机**（Parallels / UTM / VMware 等）中运行；也可以借用一台 Windows 电脑完成一次 push。不想自己 push 时，可以直接使用上面的 aid 示例 IPA，它们对应的账号 SC Info 已经在 aid 服务端。\n\n### 哪些包不能走 aid\n\n- 3uTools 下载的 c1f2 包（SINF 是 `e3cfae50 / 00000002`）：aid 模式会提示并拒绝，请切到 3uTools 模式。\n- 已解密 / 没有 `SC_Info/*.sinf` 的 IPA。\n- 没有 `iT",
+      "beta": false
+    },
+    {
       "name": "DSH Go",
       "bundleIdentifier": "io.github.ccch1mneyyy.dshgo",
       "developerName": "ccch1mneyyy",
@@ -135,19 +160,19 @@
       "tintColor": "#3580F0",
       "versions": [
         {
-          "version": "2026.12.24",
-          "date": "2026-12-24T03:52:06Z",
-          "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.24-252-r965/FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa",
-          "size": 9021259,
-          "localizedDescription": "## 2026.12.24-252（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `052893fffe31` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 本次修复\n\n- 对齐番茄官方 7.4.9.32 客户端画像\n- 分类发现新增上架时间筛选、最多3个分类多选、小说/经典频道\n- 分类排序接入上游实测生效的最热/最新/评分（selected_order）\n- 排行榜后端支持 history 历史榜参数\n- 段评弹窗：操作提示可隐藏并持久化、空回复不显示「查看回复」、子评论默认折叠且紧凑缩进样式（#607）\n\n> [!IMPORTANT]\n> **旧便携版需要手动迁移一次**：关闭旧程序，下载同架构的 `windows-*-portable.exe` 覆盖原文件。修复版之后会在原路径自动更新，不会变成安装版，也不会创建快捷方式或卸载项。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `wi",
+          "version": "2026.12.25",
+          "date": "2026-12-25T06:53:55Z",
+          "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-2026.12.25-624-Fanqie.Novel.Downloader.ipa",
+          "size": 9024245,
+          "localizedDescription": "## 2026.12.25-624（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `c3380b6418aa` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/rel",
           "minOSVersion": "14.0"
         }
       ],
-      "version": "2026.12.24",
-      "versionDate": "2026-12-24T03:52:06Z",
-      "size": 9021259,
-      "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.24-252-r965/FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa",
-      "versionDescription": "## 2026.12.24-252（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `052893fffe31` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 本次修复\n\n- 对齐番茄官方 7.4.9.32 客户端画像\n- 分类发现新增上架时间筛选、最多3个分类多选、小说/经典频道\n- 分类排序接入上游实测生效的最热/最新/评分（selected_order）\n- 排行榜后端支持 history 历史榜参数\n- 段评弹窗：操作提示可隐藏并持久化、空回复不显示「查看回复」、子评论默认折叠且紧凑缩进样式（#607）\n\n> [!IMPORTANT]\n> **旧便携版需要手动迁移一次**：关闭旧程序，下载同架构的 `windows-*-portable.exe` 覆盖原文件。修复版之后会在原路径自动更新，不会变成安装版，也不会创建快捷方式或卸载项。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `wi",
+      "version": "2026.12.25",
+      "versionDate": "2026-12-25T06:53:55Z",
+      "size": 9024245,
+      "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-2026.12.25-624-Fanqie.Novel.Downloader.ipa",
+      "versionDescription": "## 2026.12.25-624（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `c3380b6418aa` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/rel",
       "beta": false
     },
     {
@@ -178,41 +203,6 @@
         {
           "type": "photos",
           "usageDescription": "HotCards needs permission to save official Wallet card artwork to your Photo Library."
-        }
-      ]
-    },
-    {
-      "name": "iPadn",
-      "bundleIdentifier": "com.local.ipadn",
-      "developerName": "Alex0510",
-      "subtitle": "Search, download and install the apps you own on iPhone and iPad: older versions",
-      "localizedDescription": "iPadn（Alex0510/ipadn）：Search, download and install the apps you own on iPhone and iPad: older versions, removed apps, regional prices and native install. 11 languages. | 在 iPhone 和 iPad 上搜索、下载、安装你拥有的 App：历史版本、已下架应用、多地区比价与原生安装。",
-      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.local.ipadn.png?v=ed90550d",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "2.6.0",
-          "date": "2026-12-24T14:35:38Z",
-          "downloadURL": "https://github.com/Alex0510/ipadn/releases/download/2.6.0/iPadn-2.6.0.ipa",
-          "size": 69736731,
-          "localizedDescription": "更新说明\r\n增加账号订阅功能查看订阅记录；\r\n修复一些已知bug",
-          "minOSVersion": "16.0"
-        }
-      ],
-      "version": "2.6.0",
-      "versionDate": "2026-12-24T14:35:38Z",
-      "size": 69736731,
-      "downloadURL": "https://github.com/Alex0510/ipadn/releases/download/2.6.0/iPadn-2.6.0.ipa",
-      "versionDescription": "更新说明\r\n增加账号订阅功能查看订阅记录；\r\n修复一些已知bug",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "location",
-          "usageDescription": "仅用于在后台下载时维持灵动岛实时进度刷新（突破系统 30 秒限制），iPadn 不会读取、保存或上传你的位置信息。"
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
         }
       ]
     },

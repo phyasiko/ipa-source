@@ -41,14 +41,13 @@
       ],
       "version": "1.4.0"
     },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.24-252-r965/FanqieNovelDownloader-2026.12.24-252-Fanqie.Novel.Downloader.ipa": {
-      "build": "2026.12.24",
+    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-624-r969/FanqieNovelDownloader-2026.12.25-624-Fanqie.Novel.Downloader.ipa": {
       "bundle_id": "com.pofl.fanqienoveldownloader",
       "icon": "com.pofl.fanqienoveldownloader.png",
       "min_os": "14.0",
       "name": "Fanqie Novel Downloader",
       "permissions": [],
-      "version": "2026.12.24"
+      "version": "2026.12.25"
     },
     "https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34673/Reza-13.5-b34673.ipa": {
       "build": "34673",
@@ -237,6 +236,14 @@
         }
       ],
       "version": "21.51.1"
+    },
+    "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.6/3uFPSync-iOS-1.0.6-unsigned.ipa": {
+      "bundle_id": "com.sociart.fpsync",
+      "icon": "com.sociart.fpsync.png",
+      "min_os": "17.0",
+      "name": "3uFPSync-iOS",
+      "permissions": [],
+      "version": "1.0.6"
     }
   },
   "icons": [
@@ -246,8 +253,8 @@
     "com.google.ios.youtube.png",
     "com.huami.facet.png",
     "com.jbdotparty.Erosion.png",
-    "com.local.ipadn.png",
     "com.pofl.fanqienoveldownloader.png",
+    "com.sociart.fpsync.png",
     "io.github.ccch1mneyyy.dshgo.png",
     "mumu.pduola.WQManager.png"
   ]

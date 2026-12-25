@@ -35,6 +35,9 @@
 # 下面示例均为占位，可按需删除或修改
 # ─────────────────────────────────────────────────────────────
 
+# 3uFPSync-iOS
+https://github.com/soci-art/3uFPSync-iOS
+
 # dsh-Go
 https://github.com/ccch1mneyyy/dsh-Go
 
@@ -49,9 +52,6 @@ https://github.com/POf-L/Fanqie-novel-Downloader
 
 # HotCards
 https://github.com/NaiveTomcat/HotCards
-
-# ipadn
-https://github.com/Alex0510/ipadn
 
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
