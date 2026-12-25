@@ -56,8 +56,8 @@ https://github.com/Alex0510/ipadn
 # iReloc
 https://github.com/copymuse/iReloc
 
-# PiliPlus
-https://github.com/bggRGjQaUbCoE/PiliPlus
+# Regram-ios
+https://github.com/RegramDev/Regram-ios  Reza.ipa
 
 # WQManager
 https://github.com/hseons/WQManager  WQManager
