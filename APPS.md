@@ -1,15 +1,13 @@
 # 放纸源 · 运行结果
 
-**2026-12-25 05:40 UTC** · 成功 **9** 个 · 跳过 **1** 条 · 新增 **1** · 更新 **0** · 移除 **0**
+**2026-12-25 05:45 UTC** · 成功 **9** 个 · 跳过 **1** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
 ## ⚠️ 需要处理（本轮未进源）
 
 - 第 39 行 `https://github.com/ccch1mneyyy/dsh-Go`
   - 该 Release 没有 .ipa 资产
 
-## 本次变化
-
-- 🆕 **PiliPlus** `com.example.piliplus` 2.2.1
+本次没有新增、更新或移除。
 
 ## 本轮收录（9）
 
@@ -41,4 +39,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 9 个，与上一版相同的有 8 个
+- 本轮共 9 个，与上一版相同的有 9 个
