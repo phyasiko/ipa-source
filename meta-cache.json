@@ -135,12 +135,27 @@
         }
       ],
       "version": "0.7.3"
+    },
+    "https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_0.2.6.ipa": {
+      "build": "1",
+      "bundle_id": "com.huami.facet",
+      "icon": "com.huami.facet.png",
+      "min_os": "16.0",
+      "name": "Facet",
+      "permissions": [
+        {
+          "type": "photos",
+          "usageDescription": "Choose an image to use as a custom icon or Wallet card artwork."
+        }
+      ],
+      "version": "0.2.6"
     }
   },
   "icons": [
     "app.swiftgram.ios.png",
     "cn.naivetomcat.hotcards.png",
     "com.example.piliplus.png",
+    "com.huami.facet.png",
     "com.ireloc.ios.png",
     "com.jbdotparty.Erosion.png",
     "com.pofl.fanqienoveldownloader.png",
