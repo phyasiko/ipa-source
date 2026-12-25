@@ -54,8 +54,9 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
   └─ normalize_links_text()   重排：按 repo 名 A→Z，每条前加 `# 项目名`，去重（幂等）
   └─ parse_apps()             解析成 Entry 列表（owner/repo、行尾关键词、tag、beta、行级错误）
   └─ build()                  逐条 resolve()；同 bundleIdentifier 只留版本高的
-        └─ latest_release()   选 Release：默认最新正式版；`# beta` 取预发布版（没有就退回正式版）
-        └─ pick_asset()       选资产：多 .ipa 用行尾关键词子串过滤；不写关键词且有多个 → 跳过并提示
+        └─ release_candidates() 列候选 Release：默认正式版；`# beta` 预发布在前（没有就退回正式版）
+        └─ choose_asset()     选资产：该版本没有 .ipa 就往更旧的版本找（如 dsh-Go 取 v2.3.0）；
+                              关键字不匹配 / 多个 .ipa 没指定 → 就地跳过并提示（不往回翻）
         └─ _meta_for_asset()  缓存命中且图标文件还在 → 不碰 IPA；否则 parse_ipa_metadata()
               └─ RemoteZip     HTTP Range 只读 zip：HEAD 取长度 → 尾 128KB 找 EOCD → 解析中央目录
                                → 主 .app/Info.plist（排除 PlugIns/Watch/Extensions）→ zlib 解压 → plistlib

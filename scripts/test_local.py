@@ -200,6 +200,31 @@ REPOS = {
              "assets": [{"name": "diff-ok.ipa", "browser_download_url": None}]},
         ],
     },
+    "demo/ipa-fallback": {
+        "description": "最新版只发了 Android 包，旧版才有 .ipa（dsh-Go 那种）",
+        "releases": [
+            {"tag_name": "v3.0", "name": "v3.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-10T00:00:00Z", "body": "最新版只有 apk",
+             "assets": [{"name": "app-3.0-arm64.apk", "browser_download_url": None}]},
+            {"tag_name": "v2.5", "name": "v2.5", "draft": False, "prerelease": False,
+             "published_at": "2026-12-08T00:00:00Z", "body": "还是只有 apk",
+             "assets": [{"name": "app-2.5-arm64.apk", "browser_download_url": None}]},
+            {"tag_name": "v2.0", "name": "v2.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-01T00:00:00Z", "body": "最后一个有 ipa 的版本",
+             "assets": [{"name": "app-2.0-ios-unsigned.ipa", "browser_download_url": None}]},
+        ],
+    },
+    "demo/kw-nofallback": {
+        "description": "最新版有 .ipa 但关键字不匹配 → 应报错，不能往回翻到旧版",
+        "releases": [
+            {"tag_name": "v2.0", "name": "v2.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-10T00:00:00Z", "body": "",
+             "assets": [{"name": "NewName.ipa", "browser_download_url": None}]},
+            {"tag_name": "v1.0", "name": "v1.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-01T00:00:00Z", "body": "",
+             "assets": [{"name": "OldName.ipa", "browser_download_url": None}]},
+        ],
+    },
 }
 
 # 真 IPA 字节 & 大小
@@ -217,6 +242,9 @@ IPA_DATA = {
     ("demo/old-link", "v5.0", "OldLink.ipa"): make_ipa("com.demo.oldlink", "OldLink", "5.0.0"),
     ("demo/old-link", "v4.0", "OldLink.ipa"): make_ipa("com.demo.oldlink", "OldLink", "4.0.0"),
     ("demo/diff-ok", "v1.0", "diff-ok.ipa"): make_ipa("com.demo.diff", "丁凤", "1.0.0"),
+    ("demo/ipa-fallback", "v2.0", "app-2.0-ios-unsigned.ipa"): make_ipa("com.demo.ipafallback", "回退应用", "2.0.0"),
+    ("demo/kw-nofallback", "v2.0", "NewName.ipa"): make_ipa("com.demo.kwnf", "KW新", "2.0.0"),
+    ("demo/kw-nofallback", "v1.0", "OldName.ipa"): make_ipa("com.demo.kwnf", "KW旧", "1.0.0"),
     ("demo/dup-a", "v1.0", "dup.ipa"): make_ipa("com.demo.dup", "重复A", "1.0.0"),
     ("demo/dup-b", "v2.0", "dup.ipa"): make_ipa("com.demo.dup", "重复B", "2.0.0"),
     ("demo/reza-like", "v1.0", "reza.ipa"): make_custom_icon_ipa(
@@ -402,6 +430,12 @@ demo/diff-ok  diff-ok.ipa
 
 # 图标文件带自定义前缀 + @2x 后缀
 {base}/demo/reza-like
+
+# 最新版只有 apk（没有 .ipa）→ 回退到最近一个带 .ipa 的 v2.0（dsh-Go 那种）
+{base}/demo/ipa-fallback
+
+# 最新版有 .ipa 但关键字不匹配 → 就地报错，不回退到旧版
+{base}/demo/kw-nofallback  OldName.ipa
 """
     with open("/tmp/test_ipalinks.txt", "w", encoding="utf-8") as f:
         f.write(apps_txt)
@@ -434,7 +468,9 @@ demo/diff-ok  diff-ok.ipa
         assert _why in _md, (_why, _md[:800])
     # 首行是「运行结果」标题 + 一行统计
     assert _md.lstrip().startswith("# 放纸源 · 运行结果"), _md[:120]
-    assert "成功 **10** 个" in _md and "跳过 **3** 条" in _md, _md[:300]
+    assert "成功 **11** 个" in _md and "跳过 **4** 条" in _md, _md[:300]
+    # 最新版无 .ipa → 回退到旧版，且 APPS.md 写明回退到哪个版本
+    assert "最新版 v3.0 没有 .ipa，已回退到 v2.0" in _md, _md[:1500]
     apps = {a["bundleIdentifier"]: a for a in src["apps"]}
     expect = {
         "com.demo.single": "2.0.0",
@@ -447,6 +483,7 @@ demo/diff-ok  diff-ok.ipa
         "com.demo.dup": "2.0.0",
         "com.demo.reza": "1.0.0",
         "com.demo.ytk": "1.3.1",
+        "com.demo.ipafallback": "2.0.0",
     }
     assert set(apps) == set(expect), f"app 集合不符: {sorted(apps)}"
     for bid, ver in expect.items():
@@ -582,7 +619,7 @@ demo/diff-ok  diff-ok.ipa
     assert accel2 == asrc, "落盘的加速版与 DRY_RUN 输出不一致"
     icons = sorted(os.listdir(os.path.join(outdir, "icons")))
     assert "com.demo.single.png" in icons, icons
-    assert len(icons) == 9, icons                   # 10 个 app，其中 diff 没 PNG 图标
+    assert len(icons) == 10, icons                  # 11 个 app，其中 diff 没 PNG 图标
     for bid in ("com.demo.multi.official", "com.demo.beta", "com.demo.oldlink"):
         assert f"{bid}.png" in icons, (bid, icons)
     assert os.path.exists(os.path.join(outdir, "meta-cache.json"))
@@ -602,9 +639,9 @@ demo/diff-ok  diff-ok.ipa
     norm = open("/tmp/test_ipalinks.txt", encoding="utf-8").read()
     pairs = re.findall(r"^# ([A-Za-z0-9][\w.-]*)\n(\S+)", norm, re.M)
     names = [a for a, _ in pairs]
-    assert names == ["beta", "beta-stable", "diff-ok", "dup-a", "dup-b", "multi",
-                     "multi-nokey", "noipa", "old-link", "reza-like", "single",
-                     "tag-fallback", "ytkace"], names
+    assert names == ["beta", "beta-stable", "diff-ok", "dup-a", "dup-b", "ipa-fallback",
+                     "kw-nofallback", "multi", "multi-nokey", "noipa", "old-link",
+                     "reza-like", "single", "tag-fallback", "ytkace"], names
     # 每个备注行下面紧跟的就是那条链接（不是空行也不是别的）
     for n, url in pairs:
         assert url.startswith(("http://", "https://")) or "/" in url, (n, url)
@@ -734,7 +771,7 @@ demo/diff-ok  diff-ok.ipa
     bids11 = {a["bundleIdentifier"] for a in src11["apps"]}
     assert "com.demo.beta" in bids11 and "com.demo.single" not in bids11, bids11
 
-    print("\n✅ 全部断言通过：10 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示）、APPS.md 运行结果均符合预期")
+    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示）、APPS.md 运行结果均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

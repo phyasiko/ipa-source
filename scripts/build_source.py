@@ -769,30 +769,57 @@ def _rel_key(r: dict) -> str:
     return r.get("published_at") or r.get("created_at") or ""
 
 
-def latest_release(owner: str, repo: str, beta: bool) -> tuple[Optional[dict], str]:
+NO_IPA = "该 Release 没有 .ipa 资产"
+
+
+def release_candidates(owner: str, repo: str, beta: bool) -> tuple[list[dict], str]:
+    """按优先顺序列出候选 Release（新的在前），不是只挑第一个。
+
+    只取第一个的话，最新版万一只发了别的平台、没有 .ipa（dsh-Go 就是这样），
+    整个项目就会被跳过；有候选列表才能往前找最近一个带 .ipa 的版本。
+    返回的 why 只在「一个候选都没有」时才是跳过原因。
+    """
     try:
         rels = _jget(f"{GITHUB_API}/repos/{owner}/{repo}/releases?per_page=30")
     except FetchError as e:
-        return None, f"读取 Release 失败：{e}"
+        return [], f"读取 Release 失败：{e}"
     if not isinstance(rels, list) or not rels:
-        return None, "项目没有 GitHub Release"
-    stable = [r for r in rels if not r.get("draft") and not r.get("prerelease")]
-    pre = [r for r in rels if not r.get("draft") and r.get("prerelease")]
+        return [], "项目没有 GitHub Release"
+    stable = sorted([r for r in rels if not r.get("draft") and not r.get("prerelease")],
+                    key=_rel_key, reverse=True)
+    pre = sorted([r for r in rels if not r.get("draft") and r.get("prerelease")],
+                 key=_rel_key, reverse=True)
     if beta:
-        if pre:
-            return sorted(pre, key=_rel_key, reverse=True)[0], ""
-        if stable:
-            return sorted(stable, key=_rel_key, reverse=True)[0], "标了 beta，但没有预发布版，已用最新正式版"
-        return None, "没有可用的 Release"
+        cands = pre + stable
+        return (cands, "") if cands else ([], "没有可用的 Release")
     if not stable:
-        return None, "没有正式版 Release（想跟预发布版请在该行行尾加 # beta）"
-    return sorted(stable, key=_rel_key, reverse=True)[0], ""
+        return [], "没有正式版 Release（想跟预发布版请在该行行尾加 # beta）"
+    return stable, ""
+
+
+def choose_asset(cands: list[dict], keyword: str) -> tuple[Optional[dict], Optional[dict], str]:
+    """在候选 Release（新→旧）里找第一个取得出 .ipa 的，返回 (release, asset, 说明)。
+
+    两种「取不到」要分开：
+      - 该 Release 没有 .ipa 资产 → 换下一个（更旧的）版本找；
+      - 关键字不匹配 / 有多个 .ipa 没指定 → 是这一行写法的问题，就地报错；
+        继续往前翻只会挑到别的版本，更容易选错。
+    """
+    why = NO_IPA
+    for r in cands:
+        a, w = pick_asset(r.get("assets") or [], keyword)
+        if a is not None:
+            return r, a, ""
+        why = w
+        if w != NO_IPA:
+            break
+    return None, None, why
 
 
 def pick_asset(assets: list[dict], keyword: str) -> tuple[Optional[dict], str]:
     ipas = [a for a in assets if str(a.get("name", "")).lower().endswith(".ipa")]
     if not ipas:
-        return None, "该 Release 没有 .ipa 资产"
+        return None, NO_IPA
     if keyword:
         inc, exc = keyword_parts(keyword)
         if inc or exc:
@@ -917,43 +944,50 @@ def resolve(entry: Entry) -> Info:
         inf.reason = entry.error
         return inf
     rel: Optional[dict] = None
+    asset: Optional[dict] = None
     note = ""
+    cands, why = release_candidates(entry.owner, entry.repo, entry.beta)
+    if entry.beta and cands and not cands[0].get("prerelease"):
+        note = "标了 beta，但没有预发布版，已用最新正式版"
     if entry.tag_from_link:
         # 链接带 tag（解法一：用户贴的是旧版 IPA 链接）：
-        # 先看最新版有没有同名资产；有就取最新，没有才退回指定 tag
-        rel_latest, why = latest_release(entry.owner, entry.repo, entry.beta)
-        if rel_latest is not None:
-            a, aw = pick_asset(rel_latest.get("assets") or [], entry.asset_keyword)
-            if a is not None:
-                rel = rel_latest
-                note = f"链接指定 {entry.tag_from_link}，但已取最新版里的同名 IPA（{a['name']}）"
+        # 先看最新版（没有 .ipa 就往回找）有没有同名资产；有就取最新，没有才退回指定 tag
+        rel, asset, aw = choose_asset(cands, entry.asset_keyword)
+        if rel is not None:
+            if rel.get("tag_name") == entry.tag_from_link:
+                note = (f"链接指定的 {entry.tag_from_link} 就是最近一个带 .ipa 的版本"
+                        + (f"（更新的 {cands[0]['tag_name']} 没有 .ipa）" if rel is not cands[0] else ""))
+            elif rel is cands[0]:
+                note = f"链接指定 {entry.tag_from_link}，但已取最新版里的同名 IPA（{asset['name']}）"
             else:
-                try:
-                    rel = _jget(f"{GITHUB_API}/repos/{entry.owner}/{entry.repo}/releases/tags/"
-                                + urllib.parse.quote(entry.tag_from_link, safe=""))
-                    note = f"最新版里没有匹配资产（{aw}），退回链接指定版本 {entry.tag_from_link}"
-                except FetchError as e:
-                    inf.reason = f"指定 tag {entry.tag_from_link} 读取失败：{e}"
-                    return inf
+                note = (f"链接指定 {entry.tag_from_link}，但已取 {rel['tag_name']} 里的同名 IPA"
+                        f"（最新版 {cands[0]['tag_name']} 没有 .ipa）")
         else:
             try:
-                rel = _jget(f"{GITHUB_API}/repos/{entry.owner}/{entry.repo}/releases/tags/"
-                            + urllib.parse.quote(entry.tag_from_link, safe=""))
+                pinned = _jget(f"{GITHUB_API}/repos/{entry.owner}/{entry.repo}/releases/tags/"
+                               + urllib.parse.quote(entry.tag_from_link, safe=""))
             except FetchError as e:
-                inf.reason = f"{why}；指定 tag 也读取失败：{e}"
+                inf.reason = f"指定 tag {entry.tag_from_link} 读取失败：{e}"
                 return inf
+            a2, w2 = pick_asset(pinned.get("assets") or [], entry.asset_keyword)
+            if a2 is None:
+                inf.reason = f"{aw}；指定 tag {entry.tag_from_link} 里也取不到：{w2}"
+                return inf
+            rel, asset = pinned, a2
+            note = (f"最新版里没有匹配资产（{aw}），退回链接指定版本 {entry.tag_from_link}"
+                    if cands else f"没有可用的 Release（{why}），用链接指定版本 {entry.tag_from_link}")
     else:
-        rel, why = latest_release(entry.owner, entry.repo, entry.beta)
-        if rel is None:
+        if not cands:
             inf.reason = why
             return inf
-        if "beta" in why:
-            note = why
-
-    asset, why = pick_asset(rel.get("assets") or [], entry.asset_keyword)
-    if asset is None:
-        inf.reason = why
-        return inf
+        rel, asset, aw = choose_asset(cands, entry.asset_keyword)
+        if rel is None:
+            inf.reason = aw
+            return inf
+        if rel is not cands[0]:
+            # 最新版没有 .ipa（比如只发了 Android 包）→ 用最近一个带 .ipa 的版本，并在 APPS.md 写明
+            base = f"最新版 {cands[0]['tag_name']} 没有 .ipa，已回退到 {rel['tag_name']}"
+            note = f"{note}；{base}" if note else base
     url = asset.get("browser_download_url") or ""
     if not url:
         inf.reason = "资产没有下载链接"
