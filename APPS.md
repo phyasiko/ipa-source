@@ -1,15 +1,18 @@
 # 放纸源 · 运行结果
 
-**2026-12-25 05:30 UTC** · 成功 **10** 个 · 跳过 **1** 条 · 新增 **0** · 更新 **0** · 移除 **0**
+**2026-12-25 05:31 UTC** · 成功 **8** 个 · 跳过 **1** 条 · 新增 **0** · 更新 **0** · 移除 **2**
 
 ## ⚠️ 需要处理（本轮未进源）
 
 - 第 39 行 `https://github.com/ccch1mneyyy/dsh-Go`
   - 该 Release 没有 .ipa 资产
 
-本次没有新增、更新或移除。
+## 本次变化
 
-## 本轮收录（10）
+- 🗑 **Reza** `app.swiftgram.ios`（已从 ipalinks.txt 移除）
+- 🗑 **YouTube** `com.google.ios.youtube`（已从 ipalinks.txt 移除）
+
+## 本轮收录（8）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
@@ -20,9 +23,7 @@
 | **iPadn** | `com.local.ipadn` | 2.6.0 | 16.0 | 66.51 MB | 正式 | `iPadn-2.6.0.ipa` |
 | **iReloc** | `com.ireloc.ios` | 1.1.0 | 16.0 | 6.53 MB | 正式 | `iReloc-v1.1.0.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.1 | 15.0 | 23.89 MB | 正式 | `PiliPlus_ios_2.2.1+5655.ipa` |
-| **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 | `Reza-13.5-b34673.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
-| **YouTube** | `com.google.ios.youtube` | 21.51.1 | 17.0 | 140.13 MB | 正式 | `YTKACE_1.3.1_YouTube_21.51.1.ipa` |
 
 ## 添加地址
 
@@ -40,4 +41,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 10 个，与上一版相同的有 10 个
+- 本轮共 8 个，与上一版相同的有 8 个

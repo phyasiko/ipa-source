@@ -228,73 +228,6 @@
       ]
     },
     {
-      "name": "Reza",
-      "bundleIdentifier": "app.swiftgram.ios",
-      "developerName": "RegramDev",
-      "subtitle": "Telegram-iOS",
-      "localizedDescription": "Reza（RegramDev/Regram-ios）：Telegram-iOS",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/app.swiftgram.ios.png?v=e7e11416",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "13.5",
-          "date": "2026-12-19T14:01:39Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34673/Reza-13.5-b34673.ipa",
-          "size": 133439467,
-          "localizedDescription": "## 更新内容\n\n### 新功能与模型更新\n\n- **ReSieve 升级至 1.6.0**：\n  - 更新为 `2026-12-19.1` 模型权重（判定阈值 `0.96`，最大转换误差 `0.001088`，Core ML SHA-256 `07a2f5a873ccce02cf904def25d1e62c7bd40c4fce38ee95cf32bdb32896a1c7`），显著收敛入群验证、欢迎消息、新闻来源标注、开源分享与去广告讨论等高频误杀。\n- **Cloudflare AltStore / SideStore 软件源与自动更新备用源（#61）**：\n  - 上线官方 AltStore / SideStore v2 软件源：`https://reza.vki.im/source.json`（一键导入页 `https://reza.vki.im`），在 **设置 → Reza Pro → 管理与工具 → Reza 更新** 页面提供「添加到 AltStore / SideStore 源」与「复制源地址」入口。\n  - 当 GitHub API 触发 403/429 限流或网络不可达时，应用内更新器自动回退至 Cloudflare 备用源（`https://reza.vki.im/update/latest.json`）及镜像下载，全程保持完整字节大小与 SHA-256 校验。\n- **不活跃群组与频道一键清理（#61）**：\n  - 新增 **设置 → Reza Pro → 管理与工具 → 不活跃群组与频道清理**（支持全局设置搜索与深链 `tg://rg/settings?page=inactiveChats`）。\n  - 支持按 30/90/180/365 天、群组/频道与归档筛选，内置**服务端核验**（分批只读核对真实最新消息时间、未读数与成员状态）、点击直达会话检查、安全全选与批量退出；退出本人创建的群组或频道时绝不会全员解散。\n- **受保护会话强制转发（#60）**：\n  - 开启「允许保存受保护内容」后，禁止转发频道/群聊的长按菜单与多选底栏提供「强制转发」与「保存到收藏夹」。\n  - 在本地拉取并克隆媒体到新本地资源，保留相册分组、格式实体、剧透与文字说明并以全新消息重发（严格排除阅后即焚私密媒体）。\n- **ReSieve 批量标为正常与脱敏训练数据集导出（#58、#61）**：\n  - 过滤记录页多选工具栏新增「批量标为正常」（可选仅此消息 / 当前会话 / 全局相似），单行左滑新增快速「标为正常」。\n  - 新增「导出脱敏训练数据集」，在本地自动将网址、邮箱、`@提及` 与长数字脱敏并重映射字符区间偏移，分享前弹出脱敏内容预览供人工确认。\n\n### 问题修复\n\n- **默认发消息格式（#60）**：修复发送图片、视频、文件、音频附件时说明文字未套用「默认发送格式」的问题（避开代码块、引用、自定义表情与 `/命令`，不影响编辑旧消息）。\n- **侧载版提现按钮（#60）**：将非内购的 TON 提现与 Stars 统计/提现入口与 StoreKit IAP 限制解耦，侧载环境保留提现功能。\n- **ChatList v2 左滑串组（#60）**：开启分页视图裁剪边界，并在切换分组或横滑手势开始时自动收起已展开的侧滑操作栏。\n- **群聊天滚到底部气泡重叠（#62）**：在 `CoreVirtualListView` 重叠滚动与即时跳转时及时清理残留 `carouselExitOverlay`、补齐 CA 提前结束回调并收紧预加载边距。\n- **群聊未读回应 ❤️ 按钮无反应（#60）**：修复 `min` 增量更新丢失 `isUnseen`、论坛未存消息 `threadId` 归一化、连点取消查询与过期角标自清理。\n- **本地评级角标错位（#60）**：修复资料页本地评级角标首次显示或重现时错位到左上角的问题，同步 `SettingsScreen` 状态快照并修复设置页输入框焦点。\n- **截图水印去 Regram 品牌（#60）**：移除全部 9 套含 Regram 字样的旧水印，仅保留探头橘猫（Reza）与知秋（Zhiqiu）。\n- **本地会员服务端校验冲突（#60）**：将账号上限、自定义表情发送/面板、语音转文字试用、多回应、大字幕上限、富文本发送、消息特效与整聊翻译切回真实会员判断，保留纯本地装扮。\n- **下载 / 上传偶尔卡死（#60）**：修复 Rust worker 会话遇 `PROTOCOL_ERROR_ANSWER_LOST` 槽位挂死、分片上传 5 秒超时活锁、并发分片过高、关闭加速误关 FetchV2、V1 下载/刷新引用挂起与 MtProtoKit CDN 死锁。\n",
-          "minOSVersion": "15.0"
-        }
-      ],
-      "version": "13.5",
-      "versionDate": "2026-12-19T14:01:39Z",
-      "size": 133439467,
-      "downloadURL": "https://gh-proxy.com/https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34673/Reza-13.5-b34673.ipa",
-      "versionDescription": "## 更新内容\n\n### 新功能与模型更新\n\n- **ReSieve 升级至 1.6.0**：\n  - 更新为 `2026-12-19.1` 模型权重（判定阈值 `0.96`，最大转换误差 `0.001088`，Core ML SHA-256 `07a2f5a873ccce02cf904def25d1e62c7bd40c4fce38ee95cf32bdb32896a1c7`），显著收敛入群验证、欢迎消息、新闻来源标注、开源分享与去广告讨论等高频误杀。\n- **Cloudflare AltStore / SideStore 软件源与自动更新备用源（#61）**：\n  - 上线官方 AltStore / SideStore v2 软件源：`https://reza.vki.im/source.json`（一键导入页 `https://reza.vki.im`），在 **设置 → Reza Pro → 管理与工具 → Reza 更新** 页面提供「添加到 AltStore / SideStore 源」与「复制源地址」入口。\n  - 当 GitHub API 触发 403/429 限流或网络不可达时，应用内更新器自动回退至 Cloudflare 备用源（`https://reza.vki.im/update/latest.json`）及镜像下载，全程保持完整字节大小与 SHA-256 校验。\n- **不活跃群组与频道一键清理（#61）**：\n  - 新增 **设置 → Reza Pro → 管理与工具 → 不活跃群组与频道清理**（支持全局设置搜索与深链 `tg://rg/settings?page=inactiveChats`）。\n  - 支持按 30/90/180/365 天、群组/频道与归档筛选，内置**服务端核验**（分批只读核对真实最新消息时间、未读数与成员状态）、点击直达会话检查、安全全选与批量退出；退出本人创建的群组或频道时绝不会全员解散。\n- **受保护会话强制转发（#60）**：\n  - 开启「允许保存受保护内容」后，禁止转发频道/群聊的长按菜单与多选底栏提供「强制转发」与「保存到收藏夹」。\n  - 在本地拉取并克隆媒体到新本地资源，保留相册分组、格式实体、剧透与文字说明并以全新消息重发（严格排除阅后即焚私密媒体）。\n- **ReSieve 批量标为正常与脱敏训练数据集导出（#58、#61）**：\n  - 过滤记录页多选工具栏新增「批量标为正常」（可选仅此消息 / 当前会话 / 全局相似），单行左滑新增快速「标为正常」。\n  - 新增「导出脱敏训练数据集」，在本地自动将网址、邮箱、`@提及` 与长数字脱敏并重映射字符区间偏移，分享前弹出脱敏内容预览供人工确认。\n\n### 问题修复\n\n- **默认发消息格式（#60）**：修复发送图片、视频、文件、音频附件时说明文字未套用「默认发送格式」的问题（避开代码块、引用、自定义表情与 `/命令`，不影响编辑旧消息）。\n- **侧载版提现按钮（#60）**：将非内购的 TON 提现与 Stars 统计/提现入口与 StoreKit IAP 限制解耦，侧载环境保留提现功能。\n- **ChatList v2 左滑串组（#60）**：开启分页视图裁剪边界，并在切换分组或横滑手势开始时自动收起已展开的侧滑操作栏。\n- **群聊天滚到底部气泡重叠（#62）**：在 `CoreVirtualListView` 重叠滚动与即时跳转时及时清理残留 `carouselExitOverlay`、补齐 CA 提前结束回调并收紧预加载边距。\n- **群聊未读回应 ❤️ 按钮无反应（#60）**：修复 `min` 增量更新丢失 `isUnseen`、论坛未存消息 `threadId` 归一化、连点取消查询与过期角标自清理。\n- **本地评级角标错位（#60）**：修复资料页本地评级角标首次显示或重现时错位到左上角的问题，同步 `SettingsScreen` 状态快照并修复设置页输入框焦点。\n- **截图水印去 Regram 品牌（#60）**：移除全部 9 套含 Regram 字样的旧水印，仅保留探头橘猫（Reza）与知秋（Zhiqiu）。\n- **本地会员服务端校验冲突（#60）**：将账号上限、自定义表情发送/面板、语音转文字试用、多回应、大字幕上限、富文本发送、消息特效与整聊翻译切回真实会员判断，保留纯本地装扮。\n- **下载 / 上传偶尔卡死（#60）**：修复 Rust worker 会话遇 `PROTOCOL_ERROR_ANSWER_LOST` 槽位挂死、分片上传 5 秒超时活锁、并发分片过高、关闭加速误关 FetchV2、V1 下载/刷新引用挂起与 MtProtoKit CDN 死锁。\n",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "We need this so that you can take and share photos and videos."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "We need this so that you can record and share voice messages and videos with sound."
-        },
-        {
-          "type": "location",
-          "usageDescription": "When you send your location to your friends, Reza needs access to show them a map."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Reza stores your contacts heavily encrypted in the Telegram cloud to let you connect with your friends across all your devices."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "We need this so that you can share photos and videos from your photo library."
-        },
-        {
-          "type": "speech-recognition",
-          "usageDescription": "We need this to transcribe audio messages on your request."
-        },
-        {
-          "type": "faceid",
-          "usageDescription": "You can use Face ID to unlock the app."
-        },
-        {
-          "type": "siri",
-          "usageDescription": "You can use Siri to send messages."
-        },
-        {
-          "type": "motion",
-          "usageDescription": "When you send your location to your friends, Reza needs access to show them a map."
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
-        }
-      ]
-    },
-    {
       "name": "WQManager",
       "bundleIdentifier": "mumu.pduola.WQManager",
       "developerName": "hseons",
@@ -326,65 +259,6 @@
         {
           "type": "faceid",
           "usageDescription": "Confirm it is you before an encrypted backup is opened."
-        }
-      ]
-    },
-    {
-      "name": "YouTube",
-      "bundleIdentifier": "com.google.ios.youtube",
-      "developerName": "itzzace",
-      "subtitle": "YTKACE is a free, open-source YouTube enhancer and downloader for iOS with Spons",
-      "localizedDescription": "YouTube（itzzace/ytkace）：YTKACE is a free, open-source YouTube enhancer and downloader for iOS with SponsorBlock, background playback, player controls, and interface customization including liquid glass.",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.google.ios.youtube.png?v=c3eae9ec",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "21.51.1",
-          "date": "2026-12-22T18:51:28Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/itzzace/ytkace/releases/download/v1.3.1/YTKACE_1.3.1_YouTube_21.51.1.ipa",
-          "size": 146940564,
-          "localizedDescription": "What's new:\n• PiP captions now use your caption style from iOS Settings > Accessibility > Subtitles & Captioning (color, font, size, background, drop shadow)\n\nFixed:\n• Crash opening menus with Glass Menus\n• Tab bar staying on screen in fullscreen and on the watch page\n• Tab bar sinking lower or jumping up the screen\n• Highlighted tab jumping to another tab on launch\n• Glass tab bar too wide on iPad\n• Added tabs showing white icons in light mode with Hide Tab Labels\n• Tab bar settings missing from settings search\n• Loop not turning off from YouTube's own Loop switch, and the ⋯ menu showing Loop as On after turning it off\n• Glass Menus: white box flashing before the menu, the Quality and More menus opening slowly, value text colors in light mode, Captions not grayed out when a video has none, and the Lock screen row's font\n• Glass Menus in Hebrew and Arabic: values cut off, text on the wrong side, chevrons pointing the wrong way, the fullscreen menu on iPhone laid out left to right, and icons on the wrong side when YouTube shows the app left to right\n• Channel page ⋯ menu hiding the search and ⋯ buttons when it closes\n• iPhone Duo: the overflow tabs menu, YouTube's side column, and the system Duo tab bar\n\nYouTube 21.51.1 requires iOS 17, so there are two IPAs:\n• `YTKACE_1.3.1_YouTube_21.51.1.ipa` for iOS 17 and newer\n• `YTKACE_1.3.1_YouTube_iOS16_21.33.6.ipa` for iOS 16\n",
-          "minOSVersion": "17.0"
-        }
-      ],
-      "version": "21.51.1",
-      "versionDate": "2026-12-22T18:51:28Z",
-      "size": 146940564,
-      "downloadURL": "https://gh-proxy.com/https://github.com/itzzace/ytkace/releases/download/v1.3.1/YTKACE_1.3.1_YouTube_21.51.1.ipa",
-      "versionDescription": "What's new:\n• PiP captions now use your caption style from iOS Settings > Accessibility > Subtitles & Captioning (color, font, size, background, drop shadow)\n\nFixed:\n• Crash opening menus with Glass Menus\n• Tab bar staying on screen in fullscreen and on the watch page\n• Tab bar sinking lower or jumping up the screen\n• Highlighted tab jumping to another tab on launch\n• Glass tab bar too wide on iPad\n• Added tabs showing white icons in light mode with Hide Tab Labels\n• Tab bar settings missing from settings search\n• Loop not turning off from YouTube's own Loop switch, and the ⋯ menu showing Loop as On after turning it off\n• Glass Menus: white box flashing before the menu, the Quality and More menus opening slowly, value text colors in light mode, Captions not grayed out when a video has none, and the Lock screen row's font\n• Glass Menus in Hebrew and Arabic: values cut off, text on the wrong side, chevrons pointing the wrong way, the fullscreen menu on iPhone laid out left to right, and icons on the wrong side when YouTube shows the app left to right\n• Channel page ⋯ menu hiding the search and ⋯ buttons when it closes\n• iPhone Duo: the overflow tabs menu, YouTube's side column, and the system Duo tab bar\n\nYouTube 21.51.1 requires iOS 17, so there are two IPAs:\n• `YTKACE_1.3.1_YouTube_21.51.1.ipa` for iOS 17 and newer\n• `YTKACE_1.3.1_YouTube_iOS16_21.33.6.ipa` for iOS 16\n",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "This lets you create videos using the app."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "This lets you include audio with your videos and search using your voice."
-        },
-        {
-          "type": "location",
-          "usageDescription": "This enables local content discovery, improved recommendations, and enhanced search results."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Your contacts will be sent to YouTube servers to help you find friends to share videos with."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "This lets you upload media you've already created."
-        },
-        {
-          "type": "music",
-          "usageDescription": "This lets you add your own audio files to your videos."
-        },
-        {
-          "type": "bluetooth",
-          "usageDescription": "YouTube needs bluetooth access to scan for nearby Cast devices."
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
         }
       ]
     }
