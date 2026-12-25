@@ -25,7 +25,7 @@ ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生
   SOURCE_REPO               仓库 owner/name（默认 phyasiko/ipa-source）
   ACCEL_PREFIX              加速前缀（默认 https://gh-proxy.com/；设为空串关闭加速版）
   APPS_FILE / SOURCE_FILE / ACCEL_FILE / INDEX_FILE  文件路径（测试用）
-  INBOX_QUEUE_DIR           队列目录（默认 inbox.queue，相对当前目录）
+  INBOX_FILE / INBOX_QUEUE_DIR  收件箱 / 队列目录（默认 inbox.txt / inbox.queue，见 inbox_queue.py）
   ICON_DIR / META_CACHE     图标目录 / 解析缓存路径（默认 icons / meta-cache.json）
   DRY_RUN=1                 不写文件，只打印
 """
