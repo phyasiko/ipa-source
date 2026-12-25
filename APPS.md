@@ -1,16 +1,13 @@
 # 放纸源 · 运行结果
 
-**2026-12-25 05:36 UTC** · 成功 **8** 个 · 跳过 **1** 条 · 新增 **1** · 更新 **0** · 移除 **1**
+**2026-12-25 05:37 UTC** · 成功 **8** 个 · 跳过 **1** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
 ## ⚠️ 需要处理（本轮未进源）
 
 - 第 39 行 `https://github.com/ccch1mneyyy/dsh-Go`
   - 该 Release 没有 .ipa 资产
 
-## 本次变化
-
-- 🆕 **YouTube** `com.google.ios.youtube` 21.51.1
-- 🗑 **iReloc** `com.ireloc.ios`（已从 ipalinks.txt 移除）
+本次没有新增、更新或移除。
 
 ## 本轮收录（8）
 
@@ -41,4 +38,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 8 个，与上一版相同的有 7 个
+- 本轮共 8 个，与上一版相同的有 8 个

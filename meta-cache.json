@@ -100,20 +100,6 @@
       ],
       "version": "13.5"
     },
-    "https://github.com/copymuse/iReloc/releases/download/1.1.0/iReloc-v1.1.0.ipa": {
-      "build": "10",
-      "bundle_id": "com.ireloc.ios",
-      "icon": "com.ireloc.ios.png",
-      "min_os": "16.0",
-      "name": "iReloc",
-      "permissions": [
-        {
-          "type": "location",
-          "usageDescription": "Used during location injection to keep iReloc running in the background and trigger system Location Services subscription."
-        }
-      ],
-      "version": "1.1.0"
-    },
     "https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa": {
       "build": "13",
       "bundle_id": "mumu.pduola.WQManager",
