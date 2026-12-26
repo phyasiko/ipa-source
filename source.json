@@ -371,6 +371,31 @@
           "usageDescription": "Confirm it is you before an encrypted backup is opened."
         }
       ]
+    },
+    {
+      "name": "Build Bash",
+      "bundleIdentifier": "com.phyasiko.wxreadbashext",
+      "developerName": "phyasiko",
+      "subtitle": "微信读书刷时长助你成为霸榜“大佬” ",
+      "localizedDescription": "Build Bash（phyasiko/wxread）：微信读书刷时长助你成为霸榜“大佬” ",
+      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.phyasiko.wxreadbashext.png?v=190e7d54",
+      "tintColor": "#3580F0",
+      "versions": [
+        {
+          "version": "1.3",
+          "date": "2026-12-22T07:31:09Z",
+          "downloadURL": "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa",
+          "size": 119197,
+          "localizedDescription": "## Build Bash 1.3（未签名 IPA）\r\n\r\n- 弹窗「跳转」直接打开微信读书首页 https://weread.qq.com/\r\n- 请求头 UA（declarativeNetRequest）+ 页面 navigator（主世界脚本）双重伪装桌面 Safari，首页呈电脑版\r\n- 首页  不再被强制重定向到书架，悬浮球常驻显示\r\n- 需 iOS 17+，未签名，请用 AltStore / TrollStore 等自行签名安装\r\n\r\n**安装**：下载 iPA → 自签安装 → 在 设置 → Safari 浏览器 → 扩展 中启用 Build Bash（新增了声明式网络请求权限，如之前装过旧版，请重新开关一次扩展）。",
+          "minOSVersion": "17.0"
+        }
+      ],
+      "version": "1.3",
+      "versionDate": "2026-12-22T07:31:09Z",
+      "size": 119197,
+      "downloadURL": "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa",
+      "versionDescription": "## Build Bash 1.3（未签名 IPA）\r\n\r\n- 弹窗「跳转」直接打开微信读书首页 https://weread.qq.com/\r\n- 请求头 UA（declarativeNetRequest）+ 页面 navigator（主世界脚本）双重伪装桌面 Safari，首页呈电脑版\r\n- 首页  不再被强制重定向到书架，悬浮球常驻显示\r\n- 需 iOS 17+，未签名，请用 AltStore / TrollStore 等自行签名安装\r\n\r\n**安装**：下载 iPA → 自签安装 → 在 设置 → Safari 浏览器 → 扩展 中启用 Build Bash（新增了声明式网络请求权限，如之前装过旧版，请重新开关一次扩展）。",
+      "beta": false
     }
   ]
 }

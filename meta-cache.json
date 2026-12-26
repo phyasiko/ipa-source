@@ -177,6 +177,14 @@
       ],
       "version": "0.2.6"
     },
+    "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa": {
+      "bundle_id": "com.phyasiko.wxreadbashext",
+      "icon": "com.phyasiko.wxreadbashext.png",
+      "min_os": "17.0",
+      "name": "Build Bash",
+      "permissions": [],
+      "version": "1.3"
+    },
     "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-ios-device-unsigned.ipa": {
       "bundle_id": "com.sinspired.cloudflarebestip",
       "min_os": "15.0",
@@ -199,6 +207,7 @@
     "com.example.piliplus.png",
     "com.huami.facet.png",
     "com.jbdotparty.Erosion.png",
+    "com.phyasiko.wxreadbashext.png",
     "com.pofl.fanqienoveldownloader.png",
     "com.sociart.fpsync.png",
     "io.github.ccch1mneyyy.dshgo.png",

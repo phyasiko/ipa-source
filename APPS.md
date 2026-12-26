@@ -1,23 +1,22 @@
 # 放纸源 · 运行结果
 
-**2026-12-26 01:52 UTC** · 成功 **10** 个 · 跳过 **2** 条 · 新增 **1** · 更新 **0** · 移除 **0**
+**2026-12-26 01:54 UTC** · 成功 **11** 个 · 跳过 **1** 条 · 新增 **1** · 更新 **0** · 移除 **0**
 
 ## ⚠️ 需要处理（本轮未进源）
 
 - 第 42 行 `https://github.com/Rone89/cilicil`
   - 读取 Release 失败：https://api.github.com/repos/Rone89/cilicil/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
-- 第 72 行 `https://github.com/phyasiko/wxread`
-  - 没有正式版 Release（想跟预发布版请在该行行尾加 # beta）
 
 ## 本次变化
 
-- 🆕 **Cloudflare Best IP** `com.sinspired.cloudflarebestip` 2.5.2
+- 🆕 **Build Bash** `com.phyasiko.wxreadbashext` 1.3
 
-## 本轮收录（10）
+## 本轮收录（11）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
 | **3uFPSync-iOS** | `com.sociart.fpsync` | 1.0.6 | 17.0 | 5.75 MB | 正式 | `3uFPSync-iOS-1.0.6-unsigned.ipa` |
+| **Build Bash** | `com.phyasiko.wxreadbashext` | 1.3 | 17.0 | 0.11 MB | 正式 | `WxreadBashExt-unsigned.ipa` |
 | **Cloudflare Best IP** | `com.sinspired.cloudflarebestip` | 2.5.2 | 15.0 | 17.82 MB | 正式 | `CloudflareBestIP-ios-device-unsigned.ipa` |
 | **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
@@ -49,4 +48,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 10 个，与上一版相同的有 9 个
+- 本轮共 11 个，与上一版相同的有 10 个
