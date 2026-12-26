@@ -1,10 +1,10 @@
 # 放纸源 · 运行结果
 
-**2026-12-26 09:37 UTC** · 成功 **13** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **0** · 移除 **0**
+**2026-12-26 09:43 UTC** · 成功 **13** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
-## 本次变化
+> ➕ 未加入 ipalinks.txt `https://github.com/zhulin025/GitBook`：该 Release 没有 .ipa 资产
 
-- 🆕 **GestaltX** `com.huami.gestultx` 1.2.4
+本次没有新增、更新或移除。
 
 ## 本轮收录（13）
 
@@ -45,4 +45,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 13 个，与上一版相同的有 12 个
+- 本轮共 13 个，与上一版相同的有 13 个
