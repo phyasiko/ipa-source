@@ -1,6 +1,6 @@
 # 放纸源 · 运行结果
 
-**2026-12-26 01:46 UTC** · 成功 **9** 个 · 跳过 **2** 条 · 新增 **0** · 更新 **0** · 移除 **3**
+**2026-12-26 01:48 UTC** · 成功 **9** 个 · 跳过 **2** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
 ## ⚠️ 需要处理（本轮未进源）
 
@@ -9,11 +9,7 @@
 - 第 69 行 `https://github.com/phyasiko/wxread`
   - 没有正式版 Release（想跟预发布版请在该行行尾加 # beta）
 
-## 本次变化
-
-- 🗑 **MyDouyin** `dev.margbug.mydouyin.ios`（已从 ipalinks.txt 移除）
-- 🗑 **Shellmoor** `io.github.crazyquark.shellmoor`（已从 ipalinks.txt 移除）
-- 🗑 **紫序 Aurora** `com.fafa.lilashift.aurora`（已从 ipalinks.txt 移除）
+本次没有新增、更新或移除。
 
 ## 本轮收录（9）
 
