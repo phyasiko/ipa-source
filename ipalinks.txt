@@ -41,6 +41,9 @@ https://github.com/soci-art/3uFPSync-iOS
 # cilicil
 https://github.com/Rone89/cilicil
 
+# CloudflareBestIP
+https://github.com/sinspired/CloudflareBestIP
+
 # dsh-Go
 https://github.com/ccch1mneyyy/dsh-Go
 

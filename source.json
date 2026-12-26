@@ -36,6 +36,31 @@
       "beta": false
     },
     {
+      "name": "Cloudflare Best IP",
+      "bundleIdentifier": "com.sinspired.cloudflarebestip",
+      "developerName": "sinspired",
+      "subtitle": "CF 优选、proxyip 和真实代理检测，媒体和AI解锁检测，支持cmin2等网段扫描，提供桌面端和Android、iOS手机客户端。小测怡情，大测伤机。",
+      "localizedDescription": "Cloudflare Best IP（sinspired/CloudflareBestIP）：CF 优选、proxyip 和真实代理检测，媒体和AI解锁检测，支持cmin2等网段扫描，提供桌面端和Android、iOS手机客户端。小测怡情，大测伤机。",
+      "iconURL": "https://github.com/sinspired.png?size=256",
+      "tintColor": "#3580F0",
+      "versions": [
+        {
+          "version": "2.5.2",
+          "date": "2026-12-25T10:56:50Z",
+          "downloadURL": "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-ios-device-unsigned.ipa",
+          "size": 18685403,
+          "localizedDescription": "CloudflareBestIP 是 Cloudflare IP 优选与网络测速工具。本次发布包含桌面 GUI、Android、iOS 和 CLI 构建包。\n\n## Changelog\n### 新功能\n* feat: 增加对 uri 中的 ech 参数的识别和转换\n* feat: 检测结果添加历史记录\n* feat: 自定义地址支持 CIDR 和 网段占位符\n* feat: 计算输入的自定义 IP 数量\n### 问题修复\n* fix: 修复IP库下载，非GitHub资源代理回退逻辑优化\n* fix: 修复二次启动时的结果加载，优化滚动，取消400条限制\n### 性能优化\n* perf: 优化桌面端进度条样式\n* perf: 优化检测失败提示，优化指标状态更新\n* perf: 优化检测结果列表加载和滑动性能\n### 重构与维护\n* chore: Android apk 构建流畅和 Linux 构建合并优化\n* chore: 优化 CI，减少runner使用量\n* chore: 优化文案和i18n\n* chore: 优化文案，清理多余显示\n* chore: 优化检测参数卡片，移除不必要的说明\n* chore: 修改不同分类IP库推荐参数\n* chore: 合并 iOS 构建 runner 到 Mac desktop arm\n* chore: 移除多余元素\n* refactor: 重构 proxyip 检测逻辑，优化性能和准确度\n\n## iOS 安装说明\n\n默认 IPA 不能直接安装。请使用自己的 Apple ID/证书进行侧载，或根据设备系统版本选择 TrollStore 等兼容方案。安装方式和注意事项见 [iOS 安装指南](https://github.com/sinspired/CloudflareBestIP/blob/main/docs/ios-signing.md)。\n\n## 快捷下载\n\n![GitHub Downloads](https://img.shields.io/github/downloads/sinspired/CloudflareBestIP/v2.5.2/total?logo=github&label=当前版本下载次数&labelColor=black&color=green)\n\n<div align=\"left\">\n<table>\n<thead align=\"left\">\n<tr>\n<th>OS</th>\n<th>Download</th>\n</tr>\n</thead>\n<tbody align=\"left\">\n<tr>\n<td rowspan=\"2\">Windows</td>\n<td>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-windows-amd64-setup.exe\"><img src=\"https://img.shields.io/badge/Setup-x64-2d7d9a.svg?logo=windows11\"></a>\n<br>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-windows-amd64.exe\"><img src=\"https://img.shields.io/badge/Portable-x64-2d7d9a.svg?logo=windows11\"></a>\n</td>\n</tr>\n<tr>\n<td>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-windows-arm64-setup.exe\"><img src=\"https://img.shields.io/badge/Setup-ARM64-2d7d9a.svg?logo=windows11\"></a>\n<br>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-windows-arm64.exe\"><img src=\"https://img.shields.io/badge/Portable-ARM64-2d7d9a.svg?logo=windows11\"></a>\n</td>\n</tr>\n<tr>\n<td rowspan=\"",
+          "minOSVersion": "15.0"
+        }
+      ],
+      "version": "2.5.2",
+      "versionDate": "2026-12-25T10:56:50Z",
+      "size": 18685403,
+      "downloadURL": "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-ios-device-unsigned.ipa",
+      "versionDescription": "CloudflareBestIP 是 Cloudflare IP 优选与网络测速工具。本次发布包含桌面 GUI、Android、iOS 和 CLI 构建包。\n\n## Changelog\n### 新功能\n* feat: 增加对 uri 中的 ech 参数的识别和转换\n* feat: 检测结果添加历史记录\n* feat: 自定义地址支持 CIDR 和 网段占位符\n* feat: 计算输入的自定义 IP 数量\n### 问题修复\n* fix: 修复IP库下载，非GitHub资源代理回退逻辑优化\n* fix: 修复二次启动时的结果加载，优化滚动，取消400条限制\n### 性能优化\n* perf: 优化桌面端进度条样式\n* perf: 优化检测失败提示，优化指标状态更新\n* perf: 优化检测结果列表加载和滑动性能\n### 重构与维护\n* chore: Android apk 构建流畅和 Linux 构建合并优化\n* chore: 优化 CI，减少runner使用量\n* chore: 优化文案和i18n\n* chore: 优化文案，清理多余显示\n* chore: 优化检测参数卡片，移除不必要的说明\n* chore: 修改不同分类IP库推荐参数\n* chore: 合并 iOS 构建 runner 到 Mac desktop arm\n* chore: 移除多余元素\n* refactor: 重构 proxyip 检测逻辑，优化性能和准确度\n\n## iOS 安装说明\n\n默认 IPA 不能直接安装。请使用自己的 Apple ID/证书进行侧载，或根据设备系统版本选择 TrollStore 等兼容方案。安装方式和注意事项见 [iOS 安装指南](https://github.com/sinspired/CloudflareBestIP/blob/main/docs/ios-signing.md)。\n\n## 快捷下载\n\n![GitHub Downloads](https://img.shields.io/github/downloads/sinspired/CloudflareBestIP/v2.5.2/total?logo=github&label=当前版本下载次数&labelColor=black&color=green)\n\n<div align=\"left\">\n<table>\n<thead align=\"left\">\n<tr>\n<th>OS</th>\n<th>Download</th>\n</tr>\n</thead>\n<tbody align=\"left\">\n<tr>\n<td rowspan=\"2\">Windows</td>\n<td>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-windows-amd64-setup.exe\"><img src=\"https://img.shields.io/badge/Setup-x64-2d7d9a.svg?logo=windows11\"></a>\n<br>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-windows-amd64.exe\"><img src=\"https://img.shields.io/badge/Portable-x64-2d7d9a.svg?logo=windows11\"></a>\n</td>\n</tr>\n<tr>\n<td>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-windows-arm64-setup.exe\"><img src=\"https://img.shields.io/badge/Setup-ARM64-2d7d9a.svg?logo=windows11\"></a>\n<br>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-windows-arm64.exe\"><img src=\"https://img.shields.io/badge/Portable-ARM64-2d7d9a.svg?logo=windows11\"></a>\n</td>\n</tr>\n<tr>\n<td rowspan=\"",
+      "beta": false
+    },
+    {
       "name": "DSH Go",
       "bundleIdentifier": "io.github.ccch1mneyyy.dshgo",
       "developerName": "ccch1mneyyy",
