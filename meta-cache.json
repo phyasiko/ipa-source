@@ -214,48 +214,6 @@
       ],
       "version": "0.2.6"
     },
-    "https://github.com/itzzace/ytkace/releases/download/v1.3.1/YTKACE_1.3.1_YouTube_21.51.1.ipa": {
-      "build": "21.51.1",
-      "bundle_id": "com.google.ios.youtube",
-      "icon": "com.google.ios.youtube.png",
-      "min_os": "17.0",
-      "name": "YouTube",
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "This lets you create videos using the app."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "This lets you include audio with your videos and search using your voice."
-        },
-        {
-          "type": "location",
-          "usageDescription": "This enables local content discovery, improved recommendations, and enhanced search results."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Your contacts will be sent to YouTube servers to help you find friends to share videos with."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "This lets you upload media you've already created."
-        },
-        {
-          "type": "music",
-          "usageDescription": "This lets you add your own audio files to your videos."
-        },
-        {
-          "type": "bluetooth",
-          "usageDescription": "YouTube needs bluetooth access to scan for nearby Cast devices."
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
-        }
-      ],
-      "version": "21.51.1"
-    },
     "https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.18/mydouyin-ios-0.4.18-unsigned.ipa": {
       "bundle_id": "dev.margbug.mydouyin.ios",
       "icon": "dev.margbug.mydouyin.ios.png",

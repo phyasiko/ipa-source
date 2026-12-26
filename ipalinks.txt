@@ -73,3 +73,6 @@ https://github.com/crazyquark/shellmoor
 
 # WQManager
 https://github.com/hseons/WQManager  WQManager
+
+# wxread
+https://github.com/phyasiko/wxread

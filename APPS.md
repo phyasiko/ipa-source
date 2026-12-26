@@ -1,16 +1,15 @@
 # 放纸源 · 运行结果
 
-**2026-12-26 01:33 UTC** · 成功 **12** 个 · 跳过 **1** 条 · 新增 **0** · 更新 **1** · 移除 **1**
+**2026-12-26 01:40 UTC** · 成功 **12** 个 · 跳过 **2** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
 ## ⚠️ 需要处理（本轮未进源）
 
 - 第 42 行 `https://github.com/Rone89/cilicil`
   - 读取 Release 失败：https://api.github.com/repos/Rone89/cilicil/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
+- 第 78 行 `https://github.com/phyasiko/wxread`
+  - 没有正式版 Release（想跟预发布版请在该行行尾加 # beta）
 
-## 本次变化
-
-- 🔁 **MyDouyin** `dev.margbug.mydouyin.ios` 0.4.17 → 0.4.18
-- 🗑 **YouTube** `com.google.ios.youtube`（已从 ipalinks.txt 移除）
+本次没有新增、更新或移除。
 
 ## 本轮收录（12）
 
@@ -50,4 +49,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 12 个，与上一版相同的有 11 个
+- 本轮共 12 个，与上一版相同的有 12 个
