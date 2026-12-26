@@ -1,11 +1,6 @@
 # 放纸源 · 运行结果
 
-**2026-12-26 01:59 UTC** · 成功 **11** 个 · 跳过 **1** 条 · 新增 **0** · 更新 **0** · 移除 **0**
-
-## ⚠️ 需要处理（本轮未进源）
-
-- 第 42 行 `https://github.com/Rone89/cilicil`
-  - 读取 Release 失败：https://api.github.com/repos/Rone89/cilicil/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
+**2026-12-26 02:02 UTC** · 成功 **11** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
 本次没有新增、更新或移除。
 
