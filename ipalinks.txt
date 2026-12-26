@@ -38,8 +38,6 @@
 # 3uFPSync-iOS
 https://github.com/soci-art/3uFPSync-iOS
 
-# cilicil
-https://github.com/Rone89/cilicil
 
 # CloudflareBestIP
 https://github.com/sinspired/CloudflareBestIP
