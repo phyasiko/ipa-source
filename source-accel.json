@@ -207,88 +207,6 @@
       ]
     },
     {
-      "name": "紫序 Aurora",
-      "bundleIdentifier": "com.fafa.lilashift.aurora",
-      "developerName": "fafa888uk",
-      "subtitle": "紫序 LilaShift · iPhone 和 iPad 的开源工具箱。制作壁纸和启动图、检查 IPA 签名、诊断网络、备份与恢复配置。",
-      "localizedDescription": "紫序 Aurora（fafa888uk/LilaShift-3.0）：紫序 LilaShift · iPhone 和 iPad 的开源工具箱。制作壁纸和启动图、检查 IPA 签名、诊断网络、备份与恢复配置。",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.fafa.lilashift.aurora.png?v=4a1b97a0",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "6.0.0",
-          "date": "2026-12-24T19:39:52Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/fafa888uk/LilaShift-3.0/releases/download/v6.0.0-60000014/LilaShift_Full_6.0.0_60000014_resign.ipa",
-          "size": 34937763,
-          "localizedDescription": "紫序 LilaShift 6.0.0（Build 60000014）正式版\n\n本版主修系统 VPN、钱包点卡与 Siri 规则三组真机反馈问题：\n- 修复系统设置里 VPN 开关打不开：连接时把配置一并存进系统档案，系统设置里拨开关可用上次配置直接重连\n- 修复 App 与系统显示状态不一致，并清理换签安装攒出的重复档案\n- 连接时不再出现「配置未能写入共享容器」的误报提示\n- 修复钱包点开卡片闪退（用户已确认修好）\n- 补回 Siri 与 Apple Intelligence 共存规则 14 条，内置默认规则共 1,665 条\n- 全量自动化测试通过（单元 1900 项、界面 16 项，0 失败）\n\n系统 VPN 三项已经过用户设备确认；Siri 共存规则的实际效果待更多机型反馈确认。上一正式版 6.0.0（60000011）保留可回滚。",
-          "minOSVersion": "26.0"
-        }
-      ],
-      "version": "6.0.0",
-      "versionDate": "2026-12-24T19:39:52Z",
-      "size": 34937763,
-      "downloadURL": "https://gh-proxy.com/https://github.com/fafa888uk/LilaShift-3.0/releases/download/v6.0.0-60000014/LilaShift_Full_6.0.0_60000014_resign.ipa",
-      "versionDescription": "紫序 LilaShift 6.0.0（Build 60000014）正式版\n\n本版主修系统 VPN、钱包点卡与 Siri 规则三组真机反馈问题：\n- 修复系统设置里 VPN 开关打不开：连接时把配置一并存进系统档案，系统设置里拨开关可用上次配置直接重连\n- 修复 App 与系统显示状态不一致，并清理换签安装攒出的重复档案\n- 连接时不再出现「配置未能写入共享容器」的误报提示\n- 修复钱包点开卡片闪退（用户已确认修好）\n- 补回 Siri 与 Apple Intelligence 共存规则 14 条，内置默认规则共 1,665 条\n- 全量自动化测试通过（单元 1900 项、界面 16 项，0 失败）\n\n系统 VPN 三项已经过用户设备确认；Siri 共存规则的实际效果待更多机型反馈确认。上一正式版 6.0.0（60000011）保留可回滚。",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "扫描节点及订阅二维码。 Scan node and subscription QR codes."
-        },
-        {
-          "type": "location",
-          "usageDescription": "虚拟定位需要使用定位权限来读取真实位置、校准模拟位置并在后台保活；不开启则无法启动虚拟定位。"
-        },
-        {
-          "type": "photos",
-          "usageDescription": "Save launch images to your photo library."
-        },
-        {
-          "type": "faceid",
-          "usageDescription": "解锁紫序网络中心。 Unlock the LilaShift Network Hub."
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
-        }
-      ]
-    },
-    {
-      "name": "MyDouyin",
-      "bundleIdentifier": "dev.margbug.mydouyin.ios",
-      "developerName": "margbug01",
-      "subtitle": "开源原生抖音桌面客户端 & 红果短剧电脑版（macOS / Windows）｜Go + MyGo 非 Electron、免安卓模拟器，支持引力场、原生硬解不写盘",
-      "localizedDescription": "MyDouyin（margbug01/MyDouyin）：开源原生抖音桌面客户端 & 红果短剧电脑版（macOS / Windows）｜Go + MyGo 非 Electron、免安卓模拟器，支持引力场、原生硬解不写盘、流式解密与弹幕评论 · Native Douyin & Hongguo Short Drama desktop client",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/dev.margbug.mydouyin.ios.png?v=62dae057",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "0.4.18",
-          "date": "2026-12-25T16:29:46Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.18/mydouyin-ios-0.4.18-unsigned.ipa",
-          "size": 18365630,
-          "localizedDescription": "> [!TIP]\n> **选包速查**：Android 手机 / 平板 / TV 不确定位数请直接下载 `mydouyin-tv-0.4.18-universal.apk`（Android 6.0+）；确认架构可选更小的 `arm64-v8a`（64 位）或 `armeabi-v7a`（32 位）；Android 5.1 老电视选 `api22`；iOS 侧载选 `mydouyin-ios-0.4.18-unsigned.ipa`。\n> 找 **macOS / Windows / Linux 桌面端**？**[点此前往桌面端最新版](https://github.com/margbug01/MyDouyin/releases/latest)** · [官网全平台加速下载](https://mydouyin.pages.dev/#install)\n\n- **Android 与电视播放修复** 修复旧版 WebView 的电视刷抖音约一分钟后闪退（#1565），以及 MStar 老电视（Android 6 及更早）播放各类视频都像幻灯片的问题（#1559）。4K 卡顿时先降到 2K，不再直接掉到 1080P，也不再因为偶尔一次解码出错就放弃 1080P（#1546）。修复部分设备自动播放下一条时停住不动的问题（#1558）。\n- **知乎与 YouTube** 手机上看知乎回答，可以左右滑动切换到同一问题的其他回答（#1571）；知乎新增「主页」，可查看自己的赞同、收藏和回答（#1569）。修复带 5.1 声道的 YouTube 视频无法播放。\n\n---\niOS 未签名 `.ipa` 适用于 TrollStore / SideStore / AltStore / Sideloadly 侧载安装。\n国内非 CF 备用直连（无代理可用）：`https://wget.la/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.18-universal.apk`（官网 [多线路下载](https://mydouyin.pages.dev/#install) 支持一键切换）\n",
-          "minOSVersion": "15.0"
-        }
-      ],
-      "version": "0.4.18",
-      "versionDate": "2026-12-25T16:29:46Z",
-      "size": 18365630,
-      "downloadURL": "https://gh-proxy.com/https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.18/mydouyin-ios-0.4.18-unsigned.ipa",
-      "versionDescription": "> [!TIP]\n> **选包速查**：Android 手机 / 平板 / TV 不确定位数请直接下载 `mydouyin-tv-0.4.18-universal.apk`（Android 6.0+）；确认架构可选更小的 `arm64-v8a`（64 位）或 `armeabi-v7a`（32 位）；Android 5.1 老电视选 `api22`；iOS 侧载选 `mydouyin-ios-0.4.18-unsigned.ipa`。\n> 找 **macOS / Windows / Linux 桌面端**？**[点此前往桌面端最新版](https://github.com/margbug01/MyDouyin/releases/latest)** · [官网全平台加速下载](https://mydouyin.pages.dev/#install)\n\n- **Android 与电视播放修复** 修复旧版 WebView 的电视刷抖音约一分钟后闪退（#1565），以及 MStar 老电视（Android 6 及更早）播放各类视频都像幻灯片的问题（#1559）。4K 卡顿时先降到 2K，不再直接掉到 1080P，也不再因为偶尔一次解码出错就放弃 1080P（#1546）。修复部分设备自动播放下一条时停住不动的问题（#1558）。\n- **知乎与 YouTube** 手机上看知乎回答，可以左右滑动切换到同一问题的其他回答（#1571）；知乎新增「主页」，可查看自己的赞同、收藏和回答（#1569）。修复带 5.1 声道的 YouTube 视频无法播放。\n\n---\niOS 未签名 `.ipa` 适用于 TrollStore / SideStore / AltStore / Sideloadly 侧载安装。\n国内非 CF 备用直连（无代理可用）：`https://wget.la/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.18-universal.apk`（官网 [多线路下载](https://mydouyin.pages.dev/#install) 支持一键切换）\n",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "MyDouyin 需要使用相机扫描电脑上「客厅伴侣」的配对二维码。"
-        },
-        {
-          "type": "photos",
-          "usageDescription": "MyDouyin 需要写入相册，用来保存你在评论里查看的图片。"
-        }
-      ]
-    },
-    {
       "name": "PiliPlus",
       "bundleIdentifier": "com.example.piliplus",
       "developerName": "bggRGjQaUbCoE",
@@ -393,31 +311,6 @@
           "usageDescription": "后台获取内容"
         }
       ]
-    },
-    {
-      "name": "Shellmoor",
-      "bundleIdentifier": "io.github.crazyquark.shellmoor",
-      "developerName": "crazyquark",
-      "subtitle": "SSH terminal for iPhone and iPad, built with SwiftUI, SwiftNIO SSH and xtool",
-      "localizedDescription": "Shellmoor（crazyquark/shellmoor）：SSH terminal for iPhone and iPad, built with SwiftUI, SwiftNIO SSH and xtool",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/io.github.crazyquark.shellmoor.png?v=c0e07892",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "1.2.0",
-          "date": "2026-11-18T22:20:00Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/crazyquark/shellmoor/releases/download/v1.2.0/Shellmoor.ipa",
-          "size": 15091179,
-          "localizedDescription": "Tether is now Shellmoor. It installs as a new app: pick the same sync folder and enter your passphrase, and your servers, keys and settings come back (the old Tether sync files are read automatically). Afterwards you can delete Tether.",
-          "minOSVersion": "17.0"
-        }
-      ],
-      "version": "1.2.0",
-      "versionDate": "2026-11-18T22:20:00Z",
-      "size": 15091179,
-      "downloadURL": "https://gh-proxy.com/https://github.com/crazyquark/shellmoor/releases/download/v1.2.0/Shellmoor.ipa",
-      "versionDescription": "Tether is now Shellmoor. It installs as a new app: pick the same sync folder and enter your passphrase, and your servers, keys and settings come back (the old Tether sync files are read automatically). Afterwards you can delete Tether.",
-      "beta": false
     },
     {
       "name": "WQManager",

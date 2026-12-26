@@ -1,17 +1,21 @@
 # 放纸源 · 运行结果
 
-**2026-12-26 01:40 UTC** · 成功 **12** 个 · 跳过 **2** 条 · 新增 **0** · 更新 **0** · 移除 **0**
+**2026-12-26 01:46 UTC** · 成功 **9** 个 · 跳过 **2** 条 · 新增 **0** · 更新 **0** · 移除 **3**
 
 ## ⚠️ 需要处理（本轮未进源）
 
 - 第 42 行 `https://github.com/Rone89/cilicil`
   - 读取 Release 失败：https://api.github.com/repos/Rone89/cilicil/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
-- 第 78 行 `https://github.com/phyasiko/wxread`
+- 第 69 行 `https://github.com/phyasiko/wxread`
   - 没有正式版 Release（想跟预发布版请在该行行尾加 # beta）
 
-本次没有新增、更新或移除。
+## 本次变化
 
-## 本轮收录（12）
+- 🗑 **MyDouyin** `dev.margbug.mydouyin.ios`（已从 ipalinks.txt 移除）
+- 🗑 **Shellmoor** `io.github.crazyquark.shellmoor`（已从 ipalinks.txt 移除）
+- 🗑 **紫序 Aurora** `com.fafa.lilashift.aurora`（已从 ipalinks.txt 移除）
+
+## 本轮收录（9）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
@@ -21,12 +25,9 @@
 | **Facet** | `com.huami.facet` | 0.2.6 | 16.0 | 2.50 MB | 正式 | `Facet_0.2.6.ipa` |
 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.25 | 14.0 | 8.61 MB | 正式 | `FanqieNovelDownloader-2026.12.25-1407-Fanqie.Novel.Downloader.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
-| **MyDouyin** | `dev.margbug.mydouyin.ios` | 0.4.18 | 15.0 | 17.51 MB | 正式 | `mydouyin-ios-0.4.18-unsigned.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.1 | 15.0 | 23.89 MB | 正式 | `PiliPlus_ios_2.2.1+5655.ipa` |
 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 | `Reza-13.5-b34673.ipa` |
-| **Shellmoor** | `io.github.crazyquark.shellmoor` | 1.2.0 | 17.0 | 14.39 MB | 正式 | `Shellmoor.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
-| **紫序 Aurora** | `com.fafa.lilashift.aurora` | 6.0.0 | 26.0 | 33.32 MB | 正式 | `LilaShift_Full_6.0.0_60000014_resign.ipa` |
 
 ### 备注
 
@@ -49,4 +50,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 12 个，与上一版相同的有 12 个
+- 本轮共 9 个，与上一版相同的有 9 个

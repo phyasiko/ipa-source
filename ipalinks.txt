@@ -56,20 +56,11 @@ https://github.com/POf-L/Fanqie-novel-Downloader
 # HotCards
 https://github.com/NaiveTomcat/HotCards
 
-# LilaShift-3.0
-https://github.com/fafa888uk/LilaShift-3.0
-
-# MyDouyin
-https://github.com/margbug01/MyDouyin
-
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
 # Regram-ios
 https://github.com/RegramDev/Regram-ios  Reza.ipa
-
-# shellmoor
-https://github.com/crazyquark/shellmoor
 
 # WQManager
 https://github.com/hseons/WQManager  WQManager
