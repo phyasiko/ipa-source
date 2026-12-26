@@ -53,6 +53,9 @@ https://github.com/huami1314/Facet
 # Fanqie-novel-Downloader
 https://github.com/POf-L/Fanqie-novel-Downloader
 
+# GestaltX
+https://github.com/huami1314/GestaltX
+
 # HotCards
 https://github.com/NaiveTomcat/HotCards
 

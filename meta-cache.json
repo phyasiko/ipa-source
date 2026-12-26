@@ -31,7 +31,7 @@
       ],
       "version": "1.4.0"
     },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.26-524-r976/FanqieNovelDownloader-2026.12.26-524-Fanqie.Novel.Downloader.ipa": {
+    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.26-615-r978/FanqieNovelDownloader-2026.12.26-615-Fanqie.Novel.Downloader.ipa": {
       "bundle_id": "com.pofl.fanqienoveldownloader",
       "icon": "com.pofl.fanqienoveldownloader.png",
       "min_os": "14.0",
@@ -185,6 +185,19 @@
       ],
       "version": "0.2.6"
     },
+    "https://github.com/huami1314/GestaltX/releases/download/v1.2.4/GestaltX_1.2.4.ipa": {
+      "bundle_id": "com.huami.gestultx",
+      "icon": "com.huami.gestultx.png",
+      "min_os": "26.0",
+      "name": "GestaltX",
+      "permissions": [
+        {
+          "type": "photos",
+          "usageDescription": "Save launch images to your photo library."
+        }
+      ],
+      "version": "1.2.4"
+    },
     "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa": {
       "bundle_id": "com.phyasiko.wxreadbashext",
       "icon": "com.phyasiko.wxreadbashext.png",
@@ -215,6 +228,7 @@
     "cn.naivetomcat.hotcards.png",
     "com.example.piliplus.png",
     "com.huami.facet.png",
+    "com.huami.gestultx.png",
     "com.jbdotparty.Erosion.png",
     "com.phyasiko.wxreadbashext.png",
     "com.pofl.fanqienoveldownloader.png",
