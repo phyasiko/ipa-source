@@ -4,10 +4,6 @@
 
 > ⚠️ 没找到要删除的「cilicili」：ipalinks.txt 里没有这个应用名
 
-## ⚠️ 需要处理（本轮未进源）
-
-- 第 42 行 `https://github.com/Rone89/cilicil`
-  - 读取 Release 失败：https://api.github.com/repos/Rone89/cilicil/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
 
 本次没有新增、更新或移除。
 
