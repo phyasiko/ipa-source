@@ -93,6 +93,7 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
   - `main()` 改为「先验证、后写回 `ipalinks.txt`」：删除从 ipalinks.txt 真删（近似名字编辑距离 ≤1，≥4 字符时，如 `cilicili` → `cilicil`，并在 APPS.md 说明删了谁）；新增链接先 `build` 验证能取到 IPA，失败只在 APPS.md 写「➕ 未加入 ipalinks.txt `<行>`：<原因>」，不再把无效行留在清单里反复报错；同一 repo 换写法会替换旧行。
   - `_repo_icon()`：IPA 内无散图图标（如 CloudflareBestIP 把图标编进 `Assets.car`）时，查 GitHub 仓库文件树找 `appicon.png` 等正方形位图存进 `icons/`，仍拿不到才回退作者头像；结果记入 `meta-cache.json`。
   - 自测新增：无效新增不落 ipalinks、近似删除、仓库图标兜底；`GITHUB_RAW_BASE` 环境变量供本地假服务测试。
+  - 线上实测（`727d94b`，run 65）：Cloudflare Best IP 拿到 512×512 仓库图标 `icons/com.sinspired.cloudflarebestip.png`；run 66 一条混写 dispatch（`https://github.com/phyasiko/__no_such_repo_xyz__` + `删除 3uFPSync-iO`）→ 404 链接未落 ipalinks、`3uFPSync-iO` 近似删掉真链接并在 APPS.md 写明；run 67/68 复原并清理测试痕迹，最终 11 个 app / 跳过 0 / 图标 11 个。
 - **2026-12-25 下午 收尾（最终版）**：
   - dsh-Go：最新版没有 .ipa 不再整条跳过 —— `release_candidates()` 列候选、`choose_asset()` 往回找最近一个带 .ipa 的版本（dsh-Go → v2.3.0），APPS.md 备注写明「最新版 v2.3.3 没有 .ipa，已回退到 v2.3.0」；关键字不匹配 / 多个 .ipa 没指定仍就地报错，不往回翻。
   - 去冗余：删 `usage_descriptions` / `build` 字段与 `Info.tag` / `Info.date`；`_get_range` / `_get_head` 的重复重试合并进 `_http()`；`parse_apps` 关键词解析、`_looks_like_app_icon` 简化；`latest_release()` 并入 `release_candidates()`。
