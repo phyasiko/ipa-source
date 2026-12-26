@@ -1,19 +1,16 @@
 # 放纸源 · 运行结果
 
-**2026-12-26 02:19 UTC** · 成功 **10** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **1**
-
-> 🗑 「3uFPSync-iO」按近似名字匹配到「3uFPSync-iOS」
->
-> ➕ 未加入 ipalinks.txt `https://github.com/phyasiko/__no_such_repo_xyz__`：读取 Release 失败：https://api.github.com/repos/phyasiko/__no_such_repo_xyz__/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
+**2026-12-26 02:20 UTC** · 成功 **11** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **0** · 移除 **0**
 
 ## 本次变化
 
-- 🗑 **3uFPSync-iOS** `com.sociart.fpsync`（已从 ipalinks.txt 移除）
+- 🆕 **3uFPSync-iOS** `com.sociart.fpsync` 1.0.6
 
-## 本轮收录（10）
+## 本轮收录（11）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
+| **3uFPSync-iOS** | `com.sociart.fpsync` | 1.0.6 | 17.0 | 5.75 MB | 正式 | `3uFPSync-iOS-1.0.6-unsigned.ipa` |
 | **Build Bash** | `com.phyasiko.wxreadbashext` | 1.3 | 17.0 | 0.11 MB | 正式 | `WxreadBashExt-unsigned.ipa` |
 | **Cloudflare Best IP** | `com.sinspired.cloudflarebestip` | 2.5.2 | 15.0 | 17.82 MB | 正式 | `CloudflareBestIP-ios-device-unsigned.ipa` |
 | **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
@@ -27,6 +24,7 @@
 
 ### 备注
 
+- **3uFPSync-iOS**：最新版 v1.0.7 没有 .ipa，已回退到 v1.0.6
 - **DSH Go**：最新版 v2.3.3 没有 .ipa，已回退到 v2.3.0
 
 ## 添加地址
@@ -45,4 +43,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 10 个，与上一版相同的有 10 个
+- 本轮共 11 个，与上一版相同的有 10 个

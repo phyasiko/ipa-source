@@ -35,6 +35,9 @@
 # 下面示例均为占位，可按需删除或修改
 # ─────────────────────────────────────────────────────────────
 
+# 3uFPSync-iOS
+https://github.com/soci-art/3uFPSync-iOS
+
 # CloudflareBestIP
 https://github.com/sinspired/CloudflareBestIP
 
