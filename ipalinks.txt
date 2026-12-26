@@ -59,6 +59,9 @@ https://github.com/NaiveTomcat/HotCards
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
+# Proxly
+https://github.com/CanMoqiu/Proxly
+
 # Regram-ios
 https://github.com/RegramDev/Regram-ios  Reza.ipa
 

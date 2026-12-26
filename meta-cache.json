@@ -1,5 +1,13 @@
 {
   "assets": {
+    "https://github.com/CanMoqiu/Proxly/releases/download/v26.14.0/Proxly-iOS-26.14.ipa": {
+      "bundle_id": "top.canmoqiu.proxly",
+      "icon": "top.canmoqiu.proxly.png",
+      "min_os": "18.0",
+      "name": "Proxly",
+      "permissions": [],
+      "version": "26.14.0"
+    },
     "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa": {
       "build": "44",
       "bundle_id": "com.jbdotparty.Erosion",
@@ -23,13 +31,13 @@
       ],
       "version": "1.4.0"
     },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-1407-r971/FanqieNovelDownloader-2026.12.25-1407-Fanqie.Novel.Downloader.ipa": {
+    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.26-524-r976/FanqieNovelDownloader-2026.12.26-524-Fanqie.Novel.Downloader.ipa": {
       "bundle_id": "com.pofl.fanqienoveldownloader",
       "icon": "com.pofl.fanqienoveldownloader.png",
       "min_os": "14.0",
       "name": "Fanqie Novel Downloader",
       "permissions": [],
-      "version": "2026.12.25"
+      "version": "2026.12.26"
     },
     "https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34673/Reza-13.5-b34673.ipa": {
       "build": "34673",
@@ -213,6 +221,7 @@
     "com.sinspired.cloudflarebestip.png",
     "com.sociart.fpsync.png",
     "io.github.ccch1mneyyy.dshgo.png",
-    "mumu.pduola.WQManager.png"
+    "mumu.pduola.WQManager.png",
+    "top.canmoqiu.proxly.png"
   ]
 }
