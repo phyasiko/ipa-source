@@ -49,8 +49,9 @@
 ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → workflow `inbox_queue.py push` / 人工网页编辑）
        \                 /          inbox.queue/*.txt（排队；同上写入）
         └─ main() 开头：inbox_queue.take()（inbox.txt，空则队首）；按行分两类：
-                        · 链接行 → 追加到 ipalinks.txt 末尾
-                        · `删除 名字` → 先 build（缓存）拿软件名，按 名字 匹配要删的 Entry，从 ipalinks.txt 去掉
+                        · 链接行 → 先 build 验证能取到 IPA；只有 ok 的才并入 ipalinks.txt，
+                                   失败的只写 APPS.md 提示「➕ 未加入 ipalinks.txt」，不落清单
+                        · `删除 名字` → 先 build（缓存）拿软件名，按 名字 匹配要删的 Entry，从 ipalinks.txt 真删
            然后 inbox_queue.clear()；inbox_queue.promote() 把队首搬进 inbox.txt（提交变化触发下一轮）
   └─ normalize_links_text()   重排：按 repo 名 A→Z，每条前加 `# 项目名`，去重（幂等）
   └─ parse_apps()             解析成 Entry 列表（owner/repo、行尾关键词、tag、beta、行级错误）
@@ -62,6 +63,7 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
               └─ RemoteZip     HTTP Range 只读 zip：HEAD 取长度 → 尾 128KB 找 EOCD → 解析中央目录
                                → 主 .app/Info.plist（排除 PlugIns/Watch/Extensions）→ zlib 解压 → plistlib
                                → app_icon() 从主 .app 根目录取一张小 PNG
+              └─ _repo_icon()     IPA 内无散图（如图标编进 Assets.car）→ 仓库文件树找 appicon.png 正方形图兜底
               └─ extract_permissions()  NS*UsageDescription → PermissionType
         └─ 拼成 app 卡片（name/bundleIdentifier/developerName/iconURL/versions…）
   └─ render()                 返回 (直连源 dict, APPS.md 文本)
@@ -86,7 +88,11 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
 
 ## 3. 当前状态（截至 2026-12-25 下午，最终版）
 
-- 线上 `source.json` 收录 **10 个 app**：DSH Go（2.3.0 —— 最新版 v2.3.3 没有 .ipa，回退到 v2.3.0）、Erosion-CN、Facet、Fanqie-novel-Downloader、HotCards、iPadn、PiliPlus、Reza（`app.swiftgram.ios`）、WQManager、YouTube（`YTKACE_1.3.1_YouTube_21.51.1.ipa`，`YouTube -iOS16` 排除语法）；`icons/` 10 个 PNG。
+- 线上 `source.json` 收录 **11 个 app**：3uFPSync-iOS（1.0.6 —— 最新版 v1.0.7 没有 .ipa，回退）、Build Bash、Cloudflare Best IP、DSH Go（2.3.0 —— 最新版 v2.3.3 没有 .ipa，回退到 v2.3.0）、Erosion-CN、Facet、Fanqie-novel-Downloader、HotCards、PiliPlus、Reza（`app.swiftgram.ios`）、WQManager；`icons/` 随收录数自动增减。
+- **2026-12-26 bugfix（ipalinks 增删落盘 + 无效新增拦截 + 仓库图标兜底）**：
+  - `main()` 改为「先验证、后写回 `ipalinks.txt`」：删除从 ipalinks.txt 真删（近似名字编辑距离 ≤1，≥4 字符时，如 `cilicili` → `cilicil`，并在 APPS.md 说明删了谁）；新增链接先 `build` 验证能取到 IPA，失败只在 APPS.md 写「➕ 未加入 ipalinks.txt `<行>`：<原因>」，不再把无效行留在清单里反复报错；同一 repo 换写法会替换旧行。
+  - `_repo_icon()`：IPA 内无散图图标（如 CloudflareBestIP 把图标编进 `Assets.car`）时，查 GitHub 仓库文件树找 `appicon.png` 等正方形位图存进 `icons/`，仍拿不到才回退作者头像；结果记入 `meta-cache.json`。
+  - 自测新增：无效新增不落 ipalinks、近似删除、仓库图标兜底；`GITHUB_RAW_BASE` 环境变量供本地假服务测试。
 - **2026-12-25 下午 收尾（最终版）**：
   - dsh-Go：最新版没有 .ipa 不再整条跳过 —— `release_candidates()` 列候选、`choose_asset()` 往回找最近一个带 .ipa 的版本（dsh-Go → v2.3.0），APPS.md 备注写明「最新版 v2.3.3 没有 .ipa，已回退到 v2.3.0」；关键字不匹配 / 多个 .ipa 没指定仍就地报错，不往回翻。
   - 去冗余：删 `usage_descriptions` / `build` 字段与 `Info.tag` / `Info.date`；`_get_range` / `_get_head` 的重复重试合并进 `_http()`；`parse_apps` 关键词解析、`_looks_like_app_icon` 简化；`latest_release()` 并入 `release_candidates()`。
@@ -143,7 +149,7 @@ GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
 | `.shortcut` 里嵌套 JSON 字典（`client_payload`）导入后是空的 | 嵌套字典 `WFValue` 要套**两层** `WFDictionaryFieldValue`（`WFItemType=1`） | 用 cherri 编译对照过结构（`WFValue.Value = {Value:{WFDictionaryFieldValueItems}, WFSerializationType}`） |
 | 未签名的 `.shortcut` iOS 15+ 导不进去 | 系统只认 AEA1 签名容器 | 用 `https://sign.shortcuty.app/api/v1/sign` 签，回读文件头为 `AEA1` |
 | 导入问题填的 PAT 没写进对的动作 | `WFWorkflowImportQuestions.ActionIndex` 是 `WFWorkflowActions` 的下标（注释动作占了 0） | 脚本里 `PAT_ACTION_INDEX = 1`；签名后回读校验过指向 `gettext` |
-| 删除按「应用名」怎么才能删掉 | 用户嘴里的是软件名（YouTube/Reza），链接里是 repo 名（ytkace/Regram-ios） | 先精确匹配 name/repo/bundleId/owner-repo，再子串（≥3 字符）|
+| 删除按「应用名」怎么才能删掉 | 用户嘴里的是软件名（YouTube/Reza），链接里是 repo 名（ytkace/Regram-ios）；也可能拼错一两个字符 | 先精确匹配 name/repo/bundleId/owner-repo，再近似（编辑距离 ≤1，≥4 字符），最后子串（≥3 字符）|
 
 ---
 
@@ -206,7 +212,7 @@ curl -s https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json |
 
 ## 9. 已知限制（不是 bug，别费劲修）
 
-- 图标只能读 `Assets.car` 里解不出的编译资源时，会回退到作者头像（`https://github.com/<owner>.png?size=256`）。
+- 图标编进 `Assets.car` 且仓库里也找不到 `appicon.png` 这类位图时，才回退到作者头像（`https://github.com/<owner>.png?size=256`）。
 - 私有仓库、需要登录的源读不到（脚本不做鉴权下载）。
 - zip 解析只支持 store（0）和 deflate（8）两种压缩方式，加密包不支持。
 - Action 用 `GITHUB_TOKEN`，同仓库 API 限额 1000 次/小时；项目多了要关注限额。

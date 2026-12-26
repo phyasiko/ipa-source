@@ -9,6 +9,8 @@ import threading
 import zipfile
 import io
 import re
+import struct
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -214,6 +216,15 @@ REPOS = {
              "assets": [{"name": "app-2.0-ios-unsigned.ipa", "browser_download_url": None}]},
         ],
     },
+    "demo/repo-icon": {
+        "description": "IPA 内无散图图标（编译进 Assets.car），图标在仓库 build/appicon.png",
+        "default_branch": "main",
+        "releases": [
+            {"tag_name": "v1.0", "name": "v1.0", "draft": False, "prerelease": False,
+             "published_at": "2026-12-20T00:00:00Z", "body": "",
+             "assets": [{"name": "app.ipa", "browser_download_url": None}]},
+        ],
+    },
     "demo/kw-nofallback": {
         "description": "最新版有 .ipa 但关键字不匹配 → 应报错，不能往回翻到旧版",
         "releases": [
@@ -230,6 +241,7 @@ REPOS = {
 # 真 IPA 字节 & 大小
 IPA_DATA = {
     ("demo/single", "v2.0", "single.ipa"): make_ipa("com.demo.single", "Single应用", "2.0.0"),
+    ("demo/repo-icon", "v1.0", "app.ipa"): make_ipa("com.demo.repoicon", "仓库图标应用", "1.0", with_icon=False),
     ("demo/single", "v1.0", "single.ipa"): make_ipa("com.demo.single", "Single应用", "1.0.0"),
     ("demo/multi", "v3.1", "App-官方版.ipa"): make_ipa("com.demo.multi.official", "多包-官方", "3.1.0", extra={"NSPhotoLibraryUsageDescription": "选照片"}),
     ("demo/multi", "v3.1", "App-测试版.ipa"): make_ipa("com.demo.multi.beta", "多包-测试", "3.1.0"),
@@ -270,6 +282,21 @@ BLOB_INDEX = {}  # path -> (payload, repo_key)
 for (repo, tag, name), data in IPA_DATA.items():
     key = f"{repo}/{tag}/{name}"
     BLOB_INDEX[key] = (data, repo)
+
+
+def make_png(size=256):
+    """造一张合法正方形 PNG（供仓库图标兜底测试）。"""
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    raw = b"\x00" * (1 + size * 4) * size
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(raw))
+            + chunk(b"tEXt", b"pad\x00" + os.urandom(5000))
+            + chunk(b"IEND", b""))
+
+
+REPO_ICONS = {"demo/repo-icon/main/build/appicon.png": make_png()}
 
 
 # ---------- HTTP Handler ----------
@@ -321,7 +348,8 @@ class Handler(BaseHTTPRequestHandler):
         if m:
             repo = f"{m.group(1)}/{m.group(2)}"
             if repo in REPOS:
-                return self._json({"description": REPOS[repo]["description"]})
+                return self._json({"description": REPOS[repo]["description"],
+                                   "default_branch": REPOS[repo].get("default_branch", "main")})
             return self._json({"message": "Not Found"}, 404)
         # 4) files: HEAD range + GET
         m = re.match(r"^/files/(.+?)/([^/]+)/([^/]+)$", p)
@@ -337,6 +365,19 @@ class Handler(BaseHTTPRequestHandler):
             Handler.file_hits += 1
             data, _ = BLOB_INDEX[key_path]
             return self._serve_range(data)
+        # 5) 仓库文件树（IPA 无散图图标时的兜底）
+        m = re.match(r"^/repos/([^/]+)/([^/]+)/git/trees/([^/]+)$", p)
+        if m:
+            repo = f"{m.group(1)}/{m.group(2)}"
+            tree = [{"type": "blob", "path": k.split("/", 2)[2], "size": len(v)}
+                    for k, v in REPO_ICONS.items() if k.startswith(repo + "/")]
+            return self._json({"tree": tree})
+        # 6) raw 图标兜底
+        m = re.match(r"^/([^/]+)/([^/]+)/([^/]+)/(.+)$", p)
+        if m:
+            key = f"{m.group(1)}/{m.group(2)}/{m.group(4)}"
+            if key in REPO_ICONS:
+                return self._serve_range(REPO_ICONS[key])
         return self._json({"message": "Not Found"}, 404)
 
     def do_HEAD(self):
@@ -441,7 +482,7 @@ demo/diff-ok  diff-ok.ipa
         f.write(apps_txt)
 
     env = dict(os.environ, GITHUB_API_BASE=base, GITHUB_WEB_BASE=base,
-               DRY_RUN="1", APPS_FILE="/tmp/test_ipalinks.txt",
+               GITHUB_RAW_BASE=base, DRY_RUN="1", APPS_FILE="/tmp/test_ipalinks.txt",
                INBOX_FILE="/tmp/test_inbox.txt")
     env.pop("GH_TOKEN", None); env.pop("GITHUB_TOKEN", None)
     r = subprocess.run([sys.executable, SCRIPT], env=env, capture_output=True, text=True)
@@ -744,11 +785,11 @@ demo/diff-ok  diff-ok.ipa
     env4q = dict(env4, INBOX_QUEUE_DIR=qdir)
     open(inbox_file, "w", encoding="utf-8").close()
     inbox_script = os.path.join(os.path.dirname(SCRIPT), "inbox_queue.py")
-    for t in (f"{base}/demo/ytkace", "删除 single", f"{base}/demo/beta"):
+    for t in (f"{base}/demo/ytkace  YouTube -iOS16", "删除 single", f"{base}/demo/beta"):
         p = subprocess.run([sys.executable, inbox_script, "push"], env=dict(env4q, TEXT=t),
                            capture_output=True, text=True)
         assert p.returncode == 0, p.stderr
-    assert open(inbox_file, encoding="utf-8").read().strip() == f"{base}/demo/ytkace"
+    assert open(inbox_file, encoding="utf-8").read().strip() == f"{base}/demo/ytkace  YouTube -iOS16"
     assert open(os.path.join(qdir, "000001.txt"), encoding="utf-8").read().strip() == "删除 single"
     assert open(os.path.join(qdir, "000002.txt"), encoding="utf-8").read().strip() == f"{base}/demo/beta"
     pend = subprocess.run([sys.executable, inbox_script, "pending"], env=env4q,
@@ -763,7 +804,7 @@ demo/diff-ok  diff-ok.ipa
     assert r9.returncode == 0, r9.stderr[-1500:]
     assert "从队列" not in r9.stdout, "第 1 条在 inbox.txt 里，不该先去动队列"
     # 第 1 条生效，队首（第 2 条）被补进 inbox.txt
-    assert "demo/ytkace" in open(inbox_links, encoding="utf-8").read()
+    assert "demo/ytkace  YouTube -iOS16" in open(inbox_links, encoding="utf-8").read()
     assert open(inbox_file, encoding="utf-8").read().strip() == "删除 single", repr(open(inbox_file, encoding="utf-8").read())
     assert not os.path.exists(os.path.join(qdir, "000001.txt")), "队首应已取走"
     assert os.path.exists(os.path.join(qdir, "000002.txt")), "队列后面的条目不该动"
@@ -782,7 +823,54 @@ demo/diff-ok  diff-ok.ipa
     bids11 = {a["bundleIdentifier"] for a in src11["apps"]}
     assert "com.demo.beta" in bids11 and "com.demo.single" not in bids11, bids11
 
-    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示）、APPS.md 运行结果均符合预期")
+    # ---------- 无效新增绝不落进 ipalinks.txt（只在 APPS.md 写明原因）----------
+    with open(inbox_file, "w", encoding="utf-8") as f:
+        f.write(f"{base}/demo/noipa\n")        # 没有正式版 Release
+        f.write(f"{base}/demo/ytkace\n")       # 多个 .ipa 没写关键词
+    r12 = subprocess.run([sys.executable, SCRIPT], env=env4, capture_output=True, text=True)
+    assert r12.returncode == 0, r12.stderr[-1500:]
+    merged12 = open(inbox_links, encoding="utf-8").read()
+    assert "demo/noipa" not in merged12, "无 IPA 的项目不该写进 ipalinks.txt：\n" + merged12
+    assert f"{base}/demo/ytkace\n" not in merged12, "无效写法不该替换已有行：\n" + merged12
+    assert "demo/ytkace  YouTube -iOS16" in merged12, "原本有效的行不该被动到：\n" + merged12
+    md12 = open(md_path, encoding="utf-8").read()
+    assert md12.count("➕ 未加入 ipalinks.txt") == 2, md12[:800]
+    assert "跳过 **0** 条" in md12, md12[:300]
+
+    # ---------- 删除名字拼错一个字符：近似匹配也能从 ipalinks.txt 真删掉，并说明删了谁 ----------
+    with open(inbox_file, "w", encoding="utf-8") as f:
+        f.write("删除 betta\n")
+    r13 = subprocess.run([sys.executable, SCRIPT], env=env4, capture_output=True, text=True)
+    assert r13.returncode == 0, r13.stderr[-1500:]
+    merged13 = open(inbox_links, encoding="utf-8").read()
+    assert "demo/beta" not in merged13, "近似名字删除失败：\n" + merged13
+    md13 = open(md_path, encoding="utf-8").read()
+    assert "按近似名字匹配到" in md13, md13[:800]
+
+    # ---------- IPA 内无散图图标（如编译进 Assets.car）→ 从仓库 appicon.png 兜底 ----------
+    icon_dir = os.path.join(inbox_dir, "repo-icon")
+    os.makedirs(icon_dir, exist_ok=True)
+    icon_links = os.path.join(icon_dir, "ipalinks.txt")
+    with open(icon_links, "w", encoding="utf-8") as f:
+        f.write(f"{base}/demo/repo-icon\n")
+    env5 = dict(env)
+    env5.pop("DRY_RUN", None)
+    env5.update(APPS_FILE=icon_links, INBOX_FILE=os.path.join(icon_dir, "inbox.txt"),
+                SOURCE_FILE=os.path.join(icon_dir, "source.json"),
+                ACCEL_FILE=os.path.join(icon_dir, "source-accel.json"),
+                INDEX_FILE=os.path.join(icon_dir, "APPS.md"),
+                ICON_DIR=os.path.join(icon_dir, "icons"),
+                META_CACHE=os.path.join(icon_dir, "meta-cache.json"))
+    r14 = subprocess.run([sys.executable, SCRIPT], env=env5, capture_output=True, text=True)
+    assert r14.returncode == 0, r14.stderr[-1500:]
+    src14 = json.load(open(env5["SOURCE_FILE"], encoding="utf-8"))
+    a14 = src14["apps"][0]
+    assert a14["bundleIdentifier"] == "com.demo.repoicon"
+    assert "/icons/com.demo.repoicon.png?v=" in a14["iconURL"], a14["iconURL"]
+    assert open(os.path.join(env5["ICON_DIR"], "com.demo.repoicon.png"), "rb").read() == \
+        REPO_ICONS["demo/repo-icon/main/build/appicon.png"]
+
+    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、APPS.md 运行结果均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

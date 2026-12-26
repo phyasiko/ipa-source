@@ -27,6 +27,7 @@ ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生
   APPS_FILE / SOURCE_FILE / ACCEL_FILE / INDEX_FILE  文件路径（测试用）
   INBOX_FILE / INBOX_QUEUE_DIR  收件箱 / 队列目录（默认 inbox.txt / inbox.queue，见 inbox_queue.py）
   ICON_DIR / META_CACHE     图标目录 / 解析缓存路径（默认 icons / meta-cache.json）
+  GITHUB_RAW_BASE           仓库图标兜底的 raw 基址（默认 https://raw.githubusercontent.com，测试用）
   DRY_RUN=1                 不写文件，只打印
 """
 from __future__ import annotations
@@ -57,6 +58,7 @@ import inbox_queue  # noqa: E402
 GITHUB_API = os.environ.get("GITHUB_API_BASE", "https://api.github.com")
 # 网页基址：仅本地模拟测试时改为 http://127.0.0.1:PORT，生产环境保持 https://github.com
 GITHUB_WEB = os.environ.get("GITHUB_WEB_BASE", "https://github.com").rstrip("/")
+GITHUB_RAW = os.environ.get("GITHUB_RAW_BASE", "https://raw.githubusercontent.com").rstrip("/")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
 SOURCE_NAME = os.environ.get("SOURCE_NAME", "放纸源")
 SOURCE_ID = os.environ.get("SOURCE_ID", "com.phyasiko.ipa-source")
@@ -849,16 +851,84 @@ def _iso(rel: dict) -> str:
 
 
 @lru_cache(maxsize=None)
-def _repo_desc(owner: str, repo: str) -> str:
+def _repo_info(owner: str, repo: str) -> tuple[str, str]:
+    """返回 (仓库简介, 默认分支)。"""
     try:
-        return str(_jget(f"{GITHUB_API}/repos/{owner}/{repo}").get("description") or "")
+        d = _jget(f"{GITHUB_API}/repos/{owner}/{repo}")
+        return str(d.get("description") or ""), str(d.get("default_branch") or "")
     except Exception:
-        return ""
+        return "", ""
 
 
 def _icon_filename(bundle_id: str) -> str:
     safe = re.sub(r"[^A-Za-z0-9._-]", "_", bundle_id or "app")
     return f"{safe or 'app'}.png"
+
+
+@lru_cache(maxsize=None)
+def _repo_icon_url(owner: str, repo: str) -> str:
+    """IPA 内没有散图图标时，从 GitHub 仓库找一张应用图标（appicon.png 等）。
+
+    现代 iOS 应用常把图标编译进 Assets.car（BOMStore + LZFSE），包里没有独立 PNG；
+    这时用仓库里的图标源文件兜底，仍拿不到才回退作者头像。
+    """
+    _desc, branch = _repo_info(owner, repo)
+    branch = branch or "main"
+    try:
+        tree = _jget(f"{GITHUB_API}/repos/{owner}/{repo}/git/trees/"
+                     + urllib.parse.quote(branch, safe="") + "?recursive=1")
+    except Exception:
+        return ""
+    cands = []
+    for it in tree.get("tree") or []:
+        if it.get("type") != "blob":
+            continue
+        path = it.get("path") or ""
+        low = path.lower()
+        if not low.endswith(ICON_EXTS):
+            continue
+        size = int(it.get("size") or 0)
+        if size < 4000 or size > 3_000_000:
+            continue
+        base = low.rsplit("/", 1)[-1]
+        if any(w in low for w in ("banner", "background", "screenshot",
+                                  "dmg", "preview", "avatar", "logo")):
+            continue
+        if "appicon" in base or "app_icon" in base or "app-icon" in base:
+            score = 1000
+        elif "icon" in base:
+            score = 500
+        else:
+            continue
+        if "ios" in low:
+            score += 100
+        if 65536 <= size <= 1_048_576:
+            score += 50
+        cands.append((score, path))
+    if not cands:
+        return ""
+    cands.sort(key=lambda t: (-t[0], len(t[1])))
+    return (GITHUB_RAW + "/" + owner + "/" + repo + "/"
+            + urllib.parse.quote(branch, safe="") + "/"
+            + urllib.parse.quote(cands[0][1], safe="/"))
+
+
+def _repo_icon(owner: str, repo: str) -> Optional[bytes]:
+    url = _repo_icon_url(owner, repo)
+    if not url:
+        return None
+    try:
+        _st, _hdrs, data = _http(_quote_url(url), {"User-Agent": UA, "Accept": "*/*"},
+                                 retries=2, timeout=30)
+    except Exception:
+        return None
+    if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+        w, h = struct.unpack_from(">II", data, 16)
+        if w == h and 64 <= w <= 4096:
+            return data
+    if data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"):
+        return data
+    return None
 
 
 def _load_cache() -> None:
@@ -874,11 +944,12 @@ def _load_cache() -> None:
         PREV_CACHE = {}
 
 
-def _meta_for_asset(url: str) -> tuple:
+def _meta_for_asset(url: str, owner: str = "", repo: str = "") -> tuple:
     """返回 (meta, icon_bytes, error)。
 
     meta-cache 命中且图标文件还在 → 直接复用，不碰 IPA（Range 请求为 0）；
     只有该项目发了新 Release（资产 URL 变了）才会真的去读 IPA。
+    IPA 里没散图图标时，用仓库里的 appicon.png 兜底并把图标文件记进缓存。
     """
     ent = META_CACHE.get(url)
     if isinstance(ent, dict) and ent.get("bundle_id") and ent.get("version"):
@@ -892,6 +963,10 @@ def _meta_for_asset(url: str) -> tuple:
             except Exception:
                 ok = False   # 图标文件丢了 → 重新解析
         if ok:
+            if not icon_bytes and owner and repo:
+                icon_bytes = _repo_icon(owner, repo)
+                if icon_bytes:
+                    ent["icon"] = _icon_filename(ent["bundle_id"])
             meta = {k: ent.get(k) for k in ("bundle_id", "version", "name", "min_os")}
             meta["permissions"] = ent.get("permissions") or []
             SEEN_URLS.add(url)
@@ -901,6 +976,8 @@ def _meta_for_asset(url: str) -> tuple:
     except Exception as e:
         return None, None, str(e)
     icon_bytes = meta.pop("icon_png", None)
+    if not icon_bytes and owner and repo:
+        icon_bytes = _repo_icon(owner, repo)
     saved = {k: meta.get(k) for k in ("bundle_id", "version", "name", "min_os")}
     saved["permissions"] = meta.get("permissions") or []
     if icon_bytes:
@@ -964,7 +1041,7 @@ def resolve(entry: Entry) -> Info:
     if not url:
         inf.reason = "资产没有下载链接"
         return inf
-    meta, icon_bytes, merr = _meta_for_asset(url)
+    meta, icon_bytes, merr = _meta_for_asset(url, entry.owner, entry.repo)
     if meta is None:
         inf.reason = f"解析 IPA 识别信息失败：{merr}"
         return inf
@@ -974,7 +1051,7 @@ def resolve(entry: Entry) -> Info:
 
     # 软件名只取 IPA 里的 CFBundleDisplayName（行尾的词只是过滤关键词，不当名字）
     name = meta["name"] or entry.repo
-    desc_repo = _repo_desc(entry.owner, entry.repo)
+    desc_repo = _repo_info(entry.owner, entry.repo)[0]
     blurb = f"{name}（{entry.owner}/{entry.repo}）"
     if desc_repo:
         blurb += f"：{desc_repo}"
@@ -1222,8 +1299,33 @@ _DELETE_LINE_RE = re.compile(
 _NAME_SPLIT_RE = re.compile(r"[\s,，、;；]+")
 
 
+def _near_key(a: str, b: str) -> bool:
+    """编辑距离 ≤ 1（拼错一个字符、多/少一个字符）。"""
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if a == b:
+        return True
+    if len(a) > len(b):
+        a, b = b, a
+    i = j = diff = 0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            i += 1
+            j += 1
+        else:
+            diff += 1
+            if diff > 1:
+                return False
+            j += 1
+    return True
+
+
 def _delete_hits(name: str, infos: list[Info]) -> tuple[list[Info], str]:
-    """返回 (要删的条目, 额外说明)。空列表 = 没找到。"""
+    """返回 (要删的条目, 额外说明)。空列表 = 没找到。
+
+    精确 → 近似（编辑距离 ≤1，仅 ≥4 字符时）→ 子串（≥3 字符）；
+    近似命中会在说明里写出真正删掉的是谁，避免静默误删。
+    """
     key = (name or "").strip().lower()
     if not key:
         return [], ""
@@ -1233,11 +1335,18 @@ def _delete_hits(name: str, infos: list[Info]) -> tuple[list[Info], str]:
         return [v.lower() for v in vals if v]
 
     hits = [i for i in infos if key in fields(i)]
+    approx = False
+    if not hits and len(key) >= 4:
+        hits = [i for i in infos if any(_near_key(key, f) for f in fields(i))]
+        approx = bool(hits)
     if not hits and len(key) >= 3:
         hits = [i for i in infos if any(key in f for f in fields(i))]
     if len(hits) > 1:
         shown = "、".join(sorted({i.name or i.repo or i.raw for i in hits}))
-        return hits, f"「{name}」匹配到 {len(hits)} 个（{shown}），全部删除"
+        tail = "（近似名字）" if approx else ""
+        return hits, f"「{name}」匹配到 {len(hits)} 个（{shown}），全部删除{tail}"
+    if approx and hits:
+        return hits, f"「{name}」按近似名字匹配到「{hits[0].name or hits[0].repo or hits[0].raw}」"
     return hits, ""
 
 
@@ -1252,7 +1361,7 @@ def main() -> int:
     with open(APPS_FILE, encoding="utf-8") as f:
         raw_text = f.read()
     # 收件箱 inbox.txt（一条 dispatch 的整段文本 = 一条，多行），两种行：
-    #   - 链接行（语法同 ipalinks.txt，可带 关键字 / -排除词 / # beta）→ 并入 ipalinks.txt
+    #   - 链接行（语法同 ipalinks.txt，可带 关键字 / -排除词 / # beta）→ 验证能取到 IPA 后才并入
     #   - `删除 名字` 行 → 从 ipalinks.txt 删掉对应应用（可写多个名字）
     # 一次运行只处理一条；处理完才清空 inbox.txt，再从队列补上队首（见 inbox_queue.py）。
     num, inbox_text = inbox_queue.take()
@@ -1271,11 +1380,6 @@ def main() -> int:
             inbox_lines.append(ln)
     if inbox_text.strip():
         inbox_queue.clear()        # 这一条已解析出来 → 清掉（保留空文件）
-        if inbox_lines:
-            if raw_text and not raw_text.endswith("\n"):
-                raw_text += "\n"
-            raw_text += "\n".join(inbox_lines) + "\n"
-            print(f"inbox.txt 并入 {len(inbox_lines)} 行到 ipalinks.txt")
         if del_names:
             print(f"inbox.txt 删除 {len(del_names)} 个：{'、'.join(del_names)}")
         if not (inbox_lines or del_names):
@@ -1285,16 +1389,18 @@ def main() -> int:
         nxt = inbox_queue.promote()
         if nxt > 0:
             print(f"队列还有 {inbox_queue.pending()} 条：第 {nxt} 条已放进 inbox.txt，下一轮接着处理")
-    # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
-    norm_text = normalize_links_text(raw_text)
-    entries = parse_apps(norm_text)
+
+    # ipalinks.txt 是订阅源的唯一真实来源：先规范化，再应用「删除」和「已验证的新增」，
+    # 最后统一写回。无效的链接绝不落进 ipalinks.txt（只在 APPS.md 里说明原因）。
+    base_text = normalize_links_text(raw_text)
+    entries = parse_apps(base_text)
     print(f"ipalinks.txt 解析出 {len(entries)} 条")
     notices: list[str] = []
     hit: list[tuple[str, Info]] = []
+    drops: set[str] = set()
     if del_names:
         # 删除要先知道「软件名」，先 build 一遍（命中缓存，不额外拉 IPA）
         probe = build(entries)
-        drops: set[str] = set()
         for nm in del_names:
             hits, note = _delete_hits(nm, probe)
             if not hits:
@@ -1305,22 +1411,53 @@ def main() -> int:
             for h in hits:
                 drops.add(h.raw)
                 hit.append((nm, h))
-        if drops:
-            kept = [ln for ln in norm_text.splitlines() if ln.strip() not in drops]
-            norm_text = normalize_links_text("\n".join(kept))
-            entries = parse_apps(norm_text)
-            infos = build(entries)
-        else:
-            infos = probe
-    else:
-        infos = build(entries)
+    if drops:
+        base_text = "\n".join(ln for ln in base_text.splitlines()
+                             if ln.strip() not in drops)
+
+    # 新增行：先验证确实能解析出 IPA；只有 ok 的才写进 ipalinks.txt
+    base_entries = parse_apps(base_text)
+    existing = {(e.owner.lower(), e.repo.lower()): e.raw.strip()
+                for e in base_entries if e.owner and e.repo and not e.error}
+    new_entries = [e for ln in inbox_lines for e in parse_apps(ln)]
+    if new_entries:
+        checked = build(new_entries)
+        accepted: list[str] = []
+        for e, inf in zip(new_entries, checked):
+            if e.error or not (e.owner and e.repo):
+                notices.append(f"➕ 未加入 ipalinks.txt `{e.raw}`：{e.error or '无法解析为 GitHub 项目'}")
+                continue
+            if inf.status != "ok":
+                notices.append(f"➕ 未加入 ipalinks.txt `{e.raw}`：{inf.reason}")
+                continue
+            key = (e.owner.lower(), e.repo.lower())
+            old = existing.get(key)
+            if old and old == e.raw.strip():
+                notices.append(f"➕ `{e.raw.strip()}` 已在 ipalinks.txt 里")
+                continue
+            if old:
+                # 同一项目换写法（如加排除词 / 换具体路径）→ 用新行替换旧行
+                base_text = "\n".join(ln for ln in base_text.splitlines()
+                                      if ln.strip() != old)
+                notices.append(f"🔁 已用 `{e.raw.strip()}` 替换旧写法 `{old}`")
+            existing[key] = e.raw.strip()
+            accepted.append(e.raw.strip())
+        if accepted:
+            if base_text and not base_text.endswith("\n"):
+                base_text += "\n"
+            base_text += "\n".join(accepted) + "\n"
+            print(f"inbox.txt 并入 {len(accepted)} 行到 ipalinks.txt")
+
+    # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
+    norm_text = normalize_links_text(base_text)
+    infos = build(parse_apps(norm_text))
     if norm_text != raw_text:
         if DRY_RUN:
-            print("ipalinks.txt 需要重排（项目名 A→Z + # 项目名 备注）；DRY_RUN 不写盘")
+            print("ipalinks.txt 需要更新（增删或按项目名 A→Z 重排）；DRY_RUN 不写盘")
         else:
             with open(APPS_FILE, "w", encoding="utf-8") as f:
                 f.write(norm_text)
-            print("ipalinks.txt 已重排：按项目名 A→Z，每条链接前加「# 项目名」备注")
+            print("ipalinks.txt 已写回：增删生效，按项目名 A→Z，每条链接前加「# 项目名」备注")
     prev = _load_prev_versions()
     for nm, h in hit:
         # 上次就不在 source.json 里的（比如一直跳过/失败），🗑 变化里不会出现，这里补一句

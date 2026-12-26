@@ -42,7 +42,8 @@ https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/
 
 > **不想手动编辑 GitHub？** 用 [快捷指令](#用快捷指令更新添加--删除可选) 一步搞定（添加、删除写在同一段输入里）。
 > 也可以直接编辑仓库根目录的 `inbox.txt` 收件箱（一行一个链接，可以带关键字 / `-排除词` / `# beta`；
-> 或者一行 `删除 应用名`）——Action 一跑就把里面的行**并入 `ipalinks.txt` 并把 `inbox.txt` 清空**。
+> 或者一行 `删除 应用名`）——Action 一跑就把**确实能解析出 IPA 的链接并入 `ipalinks.txt`、把要删的行从 `ipalinks.txt` 移除**，然后清空 `inbox.txt`。
+> 解析不到 IPA 的链接**不会**写进 `ipalinks.txt`，原因写在 `APPS.md` 顶部。
 > 同一条输入里可以既有链接又有 `删除 …` 行，混在一起一次生效。
 
 **每次 Action 运行时会自动把 `ipalinks.txt` 整理成「按项目名（链接里的 repo 名）A→Z、每条前加一行 `# 项目名` 备注」的样子并写回仓库**——所以你随手往下追加就行，不用自己排序：
@@ -148,7 +149,10 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=1a2b3c4d
    界面素材（`ic_` 开头、带 `banner/tab/btn/arrow/...` 等）。
 3. **挑哪个**：按「尺寸 × 缩放」取分数最高的（1024 > 180 > 60@2x > 60@1x）；`~ipad` 专用变体降权一半，
    保证优先用 iPhone 主图标而不是 iPad 变体。
-4. 都没有 → 回退到作者头像（极少见，一般是图标只编进 `Assets.car` 这种 Python 解不了的编译资源）。
+4. **仓库图标兜底**：IPA 里没有散图图标（比如图标全编进 `Assets.car` 的 LZFSE 资源、CloudflareBestIP 就是这种），
+   就从该 GitHub 仓库的文件树里找一张正方形应用图标（优先 `appicon.png` / `AppIcon.png`，排除启动图、截图、dmg 图标等），
+   下载存进 `icons/<bundleId>.png`，`iconURL` 同样指向它。
+5. 连仓库里也没有 → 才回退到作者头像（`https://github.com/owner.png?size=256`）。
 
 解析结果和图标都缓存在 `meta-cache.json` + `icons/`：**只有该项目发了新 Release（资产链接变了）
 才会再去读一次 IPA**；`icons/` 和 `meta-cache.json` 由 Action 自动提交，不用手动管。
@@ -193,7 +197,12 @@ https://github.com/owner/repo  关键字 -排除词   # beta
 （队列的写入 / 取出规则都在 `scripts/inbox_queue.py`，workflow 和生成器共用这一份。）
 
 **删除怎么认名字**：先按 软件名 / 项目名（repo）/ bundle id / `owner/repo` 精确匹配（忽略大小写），
-匹配不到再按子串（至少 3 个字符）；一个名字对上多个就全删，并在 `APPS.md` 顶部（引用块）说明。
+再按近似名字（编辑距离 ≤ 1，≥4 字符时，例如 `cilicili` → `cilicil`），最后按子串（至少 3 个字符）；
+一个名字对上多个就全删，近似匹配和找不到都会在 `APPS.md` 顶部（引用块）写明真正删了谁 / 没找到谁。
+
+**添加失败的不会污染清单**：链接行先验证能否真的解析出 IPA；项目不存在、没有正式版 Release、
+多个 `.ipa` 没写关键词等情况，只在 `APPS.md` 里写「➕ 未加入 ipalinks.txt `<行>`：<原因>」，
+不会留在 `ipalinks.txt` 里反复报错。同一项目重新发一条不同的写法会替换旧行。
 
 **手工改也行**（不用快捷指令）：在 GitHub 网页上编辑仓库根目录的 `inbox.txt`，
 一行一条链接、或者一行 `删除 应用名`（多个名字用空格/逗号/顿号隔开），保存后 Action 自动跑，跑完 `inbox.txt` 清空。
@@ -249,4 +258,4 @@ python3 scripts/test_local.py
 
 启动一个本地假 GitHub API + 假 IPA 文件（支持 Range），把 `build_source.py` 全流程跑一遍，
 覆盖单 IPA、多 IPA 关键字（含 `-排除词`）、`# beta`、无 IPA、最新版没 ipa 回退旧版、贴旧链接取新版、
-重复条目、简写、tag 回退、bundle 去重、inbox 收件箱（并入/删除/混写/队列）等场景。
+重复条目、简写、tag 回退、bundle 去重、inbox 收件箱（并入/删除/混写/队列/无效新增不落清单/近似删除）、仓库图标兜底等场景。
