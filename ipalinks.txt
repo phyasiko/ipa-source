@@ -73,6 +73,3 @@ https://github.com/crazyquark/shellmoor
 
 # WQManager
 https://github.com/hseons/WQManager  WQManager
-
-# ytkace
-https://github.com/itzzace/ytkace  YouTube -iOS16

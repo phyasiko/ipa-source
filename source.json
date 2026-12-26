@@ -161,18 +161,18 @@
       "versions": [
         {
           "version": "2026.12.25",
-          "date": "2026-12-25T09:28:17Z",
-          "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-2026.12.25-902-Fanqie.Novel.Downloader.ipa",
-          "size": 9024931,
-          "localizedDescription": "## 2026.12.25-902（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `417fd75146c5` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/rel",
+          "date": "2026-12-25T14:36:20Z",
+          "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-1407-r971/FanqieNovelDownloader-2026.12.25-1407-Fanqie.Novel.Downloader.ipa",
+          "size": 9026361,
+          "localizedDescription": "## 2026.12.25-1407（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `57700664356d` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-1407-r971/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/r",
           "minOSVersion": "14.0"
         }
       ],
       "version": "2026.12.25",
-      "versionDate": "2026-12-25T09:28:17Z",
-      "size": 9024931,
-      "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-2026.12.25-902-Fanqie.Novel.Downloader.ipa",
-      "versionDescription": "## 2026.12.25-902（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `417fd75146c5` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/rel",
+      "versionDate": "2026-12-25T14:36:20Z",
+      "size": 9026361,
+      "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-1407-r971/FanqieNovelDownloader-2026.12.25-1407-Fanqie.Novel.Downloader.ipa",
+      "versionDescription": "## 2026.12.25-1407（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `57700664356d` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | 选择的附件 | 更新行为 |\n| --- | --- | --- |\n| 安装版 | `windows-*-setup.exe` | 运行 NSIS 安装器，保留安装目录和卸载信息 |\n| 便携版 | `windows-*-portable.exe` | 原位覆盖当前 exe 并重启，不创建安装项 |\n\n#### 安装包（推荐）\n\n- [64位（常用）](https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-1407-r971/FanqieNovelDownloader-tauri-windows-x64-setup.exe)\n- [ARM64（Surface / 骁龙本）](https://github.com/POf-L/Fanqie-novel-Downloader/r",
       "beta": false
     },
     {
@@ -263,19 +263,19 @@
       "tintColor": "#3580F0",
       "versions": [
         {
-          "version": "0.4.17",
-          "date": "2026-12-25T09:44:09Z",
-          "downloadURL": "https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.17/mydouyin-ios-0.4.17-unsigned.ipa",
-          "size": 18383348,
-          "localizedDescription": "> [!TIP]\n> **选包速查**：Android 手机 / 平板 / TV 不确定位数请直接下载 `mydouyin-tv-0.4.17-universal.apk`（Android 6.0+）；确认架构可选更小的 `arm64-v8a`（64 位）或 `armeabi-v7a`（32 位）；Android 5.1 老电视选 `api22`；iOS 侧载选 `mydouyin-ios-0.4.17-unsigned.ipa`。\n> 找 **macOS / Windows / Linux 桌面端**？**[点此前往桌面端最新版](https://github.com/margbug01/MyDouyin/releases/latest)** · [官网全平台加速下载](https://mydouyin.pages.dev/#install)\n\n- **Android 独立本机解析真实 T3 JAR 全面修复与离线观影升级** 大幅改进「本机 T3 DEX 引擎」：改为插件自带库子优先加载、内置 `Gson` 并在正式包保留 `catvod`/`okhttp3`/`okio`/`gson`/`zxing` 符号，支持图片/文本伪装头剥离、宽松 `;md5;` 解析、`okhttp/3.15` UA、MyTV 代理与后台续载，新增仅回环 `/proxy` 服务支持 `proxy://` 与 `proxyLocal`，伴侣断开 5 秒内自动切本机并展示真实失败原因（实测肥猫、PG 等非加壳主流源可独立跑通播放链路，#1542）。同步补齐手机端影视跳过片头片尾、离线剧集续播/看完标记/剧名补齐，以及横屏切集保持横屏（#1542）。\n- **MP2 电视直播软解、红果离线弹幕与抖音/YouTube/插件市场修复** 新增纯 Kotlin MPEG Layer II（`mp2`）音频软解器，修复缺少系统 MP2 解码器的设备直播无声（#1535）。红果短剧离线下载同步保存弹幕，本地播放照常显示（#1536）。修复 Android 手机断开客厅伴侣后抖音评论回复验证窗显示已登录却不自动关闭的问题，支持附带同步签名头并提供「本机重新登录」自动重载（#1520）。修复 TV 端单视频解码降画质泄漏到后续视频（#1546）与 YouTube 评论总数带单位解析偏小的问题（#758）。Android / iOS 同步支持桌面端配置的自定义插件市场源（`pluginMarketURLs`，#1552）。\n\n---\niOS 未签名 `.ipa` 适用于 TrollStore / SideStore / AltStore / Sideloadly 侧载安装。\n国内非 CF 备用直连（无代理可用）：`https://wget.la/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.17-universal.apk`（官网 [多线路下载](https://mydouyin.pages.dev/#install) 支持一键切换）\n",
+          "version": "0.4.18",
+          "date": "2026-12-25T16:29:46Z",
+          "downloadURL": "https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.18/mydouyin-ios-0.4.18-unsigned.ipa",
+          "size": 18365630,
+          "localizedDescription": "> [!TIP]\n> **选包速查**：Android 手机 / 平板 / TV 不确定位数请直接下载 `mydouyin-tv-0.4.18-universal.apk`（Android 6.0+）；确认架构可选更小的 `arm64-v8a`（64 位）或 `armeabi-v7a`（32 位）；Android 5.1 老电视选 `api22`；iOS 侧载选 `mydouyin-ios-0.4.18-unsigned.ipa`。\n> 找 **macOS / Windows / Linux 桌面端**？**[点此前往桌面端最新版](https://github.com/margbug01/MyDouyin/releases/latest)** · [官网全平台加速下载](https://mydouyin.pages.dev/#install)\n\n- **Android 与电视播放修复** 修复旧版 WebView 的电视刷抖音约一分钟后闪退（#1565），以及 MStar 老电视（Android 6 及更早）播放各类视频都像幻灯片的问题（#1559）。4K 卡顿时先降到 2K，不再直接掉到 1080P，也不再因为偶尔一次解码出错就放弃 1080P（#1546）。修复部分设备自动播放下一条时停住不动的问题（#1558）。\n- **知乎与 YouTube** 手机上看知乎回答，可以左右滑动切换到同一问题的其他回答（#1571）；知乎新增「主页」，可查看自己的赞同、收藏和回答（#1569）。修复带 5.1 声道的 YouTube 视频无法播放。\n\n---\niOS 未签名 `.ipa` 适用于 TrollStore / SideStore / AltStore / Sideloadly 侧载安装。\n国内非 CF 备用直连（无代理可用）：`https://wget.la/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.18-universal.apk`（官网 [多线路下载](https://mydouyin.pages.dev/#install) 支持一键切换）\n",
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.4.17",
-      "versionDate": "2026-12-25T09:44:09Z",
-      "size": 18383348,
-      "downloadURL": "https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.17/mydouyin-ios-0.4.17-unsigned.ipa",
-      "versionDescription": "> [!TIP]\n> **选包速查**：Android 手机 / 平板 / TV 不确定位数请直接下载 `mydouyin-tv-0.4.17-universal.apk`（Android 6.0+）；确认架构可选更小的 `arm64-v8a`（64 位）或 `armeabi-v7a`（32 位）；Android 5.1 老电视选 `api22`；iOS 侧载选 `mydouyin-ios-0.4.17-unsigned.ipa`。\n> 找 **macOS / Windows / Linux 桌面端**？**[点此前往桌面端最新版](https://github.com/margbug01/MyDouyin/releases/latest)** · [官网全平台加速下载](https://mydouyin.pages.dev/#install)\n\n- **Android 独立本机解析真实 T3 JAR 全面修复与离线观影升级** 大幅改进「本机 T3 DEX 引擎」：改为插件自带库子优先加载、内置 `Gson` 并在正式包保留 `catvod`/`okhttp3`/`okio`/`gson`/`zxing` 符号，支持图片/文本伪装头剥离、宽松 `;md5;` 解析、`okhttp/3.15` UA、MyTV 代理与后台续载，新增仅回环 `/proxy` 服务支持 `proxy://` 与 `proxyLocal`，伴侣断开 5 秒内自动切本机并展示真实失败原因（实测肥猫、PG 等非加壳主流源可独立跑通播放链路，#1542）。同步补齐手机端影视跳过片头片尾、离线剧集续播/看完标记/剧名补齐，以及横屏切集保持横屏（#1542）。\n- **MP2 电视直播软解、红果离线弹幕与抖音/YouTube/插件市场修复** 新增纯 Kotlin MPEG Layer II（`mp2`）音频软解器，修复缺少系统 MP2 解码器的设备直播无声（#1535）。红果短剧离线下载同步保存弹幕，本地播放照常显示（#1536）。修复 Android 手机断开客厅伴侣后抖音评论回复验证窗显示已登录却不自动关闭的问题，支持附带同步签名头并提供「本机重新登录」自动重载（#1520）。修复 TV 端单视频解码降画质泄漏到后续视频（#1546）与 YouTube 评论总数带单位解析偏小的问题（#758）。Android / iOS 同步支持桌面端配置的自定义插件市场源（`pluginMarketURLs`，#1552）。\n\n---\niOS 未签名 `.ipa` 适用于 TrollStore / SideStore / AltStore / Sideloadly 侧载安装。\n国内非 CF 备用直连（无代理可用）：`https://wget.la/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.17-universal.apk`（官网 [多线路下载](https://mydouyin.pages.dev/#install) 支持一键切换）\n",
+      "version": "0.4.18",
+      "versionDate": "2026-12-25T16:29:46Z",
+      "size": 18365630,
+      "downloadURL": "https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.18/mydouyin-ios-0.4.18-unsigned.ipa",
+      "versionDescription": "> [!TIP]\n> **选包速查**：Android 手机 / 平板 / TV 不确定位数请直接下载 `mydouyin-tv-0.4.18-universal.apk`（Android 6.0+）；确认架构可选更小的 `arm64-v8a`（64 位）或 `armeabi-v7a`（32 位）；Android 5.1 老电视选 `api22`；iOS 侧载选 `mydouyin-ios-0.4.18-unsigned.ipa`。\n> 找 **macOS / Windows / Linux 桌面端**？**[点此前往桌面端最新版](https://github.com/margbug01/MyDouyin/releases/latest)** · [官网全平台加速下载](https://mydouyin.pages.dev/#install)\n\n- **Android 与电视播放修复** 修复旧版 WebView 的电视刷抖音约一分钟后闪退（#1565），以及 MStar 老电视（Android 6 及更早）播放各类视频都像幻灯片的问题（#1559）。4K 卡顿时先降到 2K，不再直接掉到 1080P，也不再因为偶尔一次解码出错就放弃 1080P（#1546）。修复部分设备自动播放下一条时停住不动的问题（#1558）。\n- **知乎与 YouTube** 手机上看知乎回答，可以左右滑动切换到同一问题的其他回答（#1571）；知乎新增「主页」，可查看自己的赞同、收藏和回答（#1569）。修复带 5.1 声道的 YouTube 视频无法播放。\n\n---\niOS 未签名 `.ipa` 适用于 TrollStore / SideStore / AltStore / Sideloadly 侧载安装。\n国内非 CF 备用直连（无代理可用）：`https://wget.la/https://github.com/margbug01/MyDouyin/releases/download/mobile-latest/mydouyin-tv-0.4.18-universal.apk`（官网 [多线路下载](https://mydouyin.pages.dev/#install) 支持一键切换）\n",
       "beta": false,
       "permissions": [
         {
@@ -451,65 +451,6 @@
         {
           "type": "faceid",
           "usageDescription": "Confirm it is you before an encrypted backup is opened."
-        }
-      ]
-    },
-    {
-      "name": "YouTube",
-      "bundleIdentifier": "com.google.ios.youtube",
-      "developerName": "itzzace",
-      "subtitle": "YTKACE is a free, open-source YouTube enhancer and downloader for iOS with Spons",
-      "localizedDescription": "YouTube（itzzace/ytkace）：YTKACE is a free, open-source YouTube enhancer and downloader for iOS with SponsorBlock, background playback, player controls, and interface customization including liquid glass.",
-      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.google.ios.youtube.png?v=c3eae9ec",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "21.51.1",
-          "date": "2026-12-22T18:51:28Z",
-          "downloadURL": "https://github.com/itzzace/ytkace/releases/download/v1.3.1/YTKACE_1.3.1_YouTube_21.51.1.ipa",
-          "size": 146940564,
-          "localizedDescription": "What's new:\n• PiP captions now use your caption style from iOS Settings > Accessibility > Subtitles & Captioning (color, font, size, background, drop shadow)\n\nFixed:\n• Crash opening menus with Glass Menus\n• Tab bar staying on screen in fullscreen and on the watch page\n• Tab bar sinking lower or jumping up the screen\n• Highlighted tab jumping to another tab on launch\n• Glass tab bar too wide on iPad\n• Added tabs showing white icons in light mode with Hide Tab Labels\n• Tab bar settings missing from settings search\n• Loop not turning off from YouTube's own Loop switch, and the ⋯ menu showing Loop as On after turning it off\n• Glass Menus: white box flashing before the menu, the Quality and More menus opening slowly, value text colors in light mode, Captions not grayed out when a video has none, and the Lock screen row's font\n• Glass Menus in Hebrew and Arabic: values cut off, text on the wrong side, chevrons pointing the wrong way, the fullscreen menu on iPhone laid out left to right, and icons on the wrong side when YouTube shows the app left to right\n• Channel page ⋯ menu hiding the search and ⋯ buttons when it closes\n• iPhone Duo: the overflow tabs menu, YouTube's side column, and the system Duo tab bar\n\nYouTube 21.51.1 requires iOS 17, so there are two IPAs:\n• `YTKACE_1.3.1_YouTube_21.51.1.ipa` for iOS 17 and newer\n• `YTKACE_1.3.1_YouTube_iOS16_21.33.6.ipa` for iOS 16\n",
-          "minOSVersion": "17.0"
-        }
-      ],
-      "version": "21.51.1",
-      "versionDate": "2026-12-22T18:51:28Z",
-      "size": 146940564,
-      "downloadURL": "https://github.com/itzzace/ytkace/releases/download/v1.3.1/YTKACE_1.3.1_YouTube_21.51.1.ipa",
-      "versionDescription": "What's new:\n• PiP captions now use your caption style from iOS Settings > Accessibility > Subtitles & Captioning (color, font, size, background, drop shadow)\n\nFixed:\n• Crash opening menus with Glass Menus\n• Tab bar staying on screen in fullscreen and on the watch page\n• Tab bar sinking lower or jumping up the screen\n• Highlighted tab jumping to another tab on launch\n• Glass tab bar too wide on iPad\n• Added tabs showing white icons in light mode with Hide Tab Labels\n• Tab bar settings missing from settings search\n• Loop not turning off from YouTube's own Loop switch, and the ⋯ menu showing Loop as On after turning it off\n• Glass Menus: white box flashing before the menu, the Quality and More menus opening slowly, value text colors in light mode, Captions not grayed out when a video has none, and the Lock screen row's font\n• Glass Menus in Hebrew and Arabic: values cut off, text on the wrong side, chevrons pointing the wrong way, the fullscreen menu on iPhone laid out left to right, and icons on the wrong side when YouTube shows the app left to right\n• Channel page ⋯ menu hiding the search and ⋯ buttons when it closes\n• iPhone Duo: the overflow tabs menu, YouTube's side column, and the system Duo tab bar\n\nYouTube 21.51.1 requires iOS 17, so there are two IPAs:\n• `YTKACE_1.3.1_YouTube_21.51.1.ipa` for iOS 17 and newer\n• `YTKACE_1.3.1_YouTube_iOS16_21.33.6.ipa` for iOS 16\n",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "This lets you create videos using the app."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "This lets you include audio with your videos and search using your voice."
-        },
-        {
-          "type": "location",
-          "usageDescription": "This enables local content discovery, improved recommendations, and enhanced search results."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Your contacts will be sent to YouTube servers to help you find friends to share videos with."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "This lets you upload media you've already created."
-        },
-        {
-          "type": "music",
-          "usageDescription": "This lets you add your own audio files to your videos."
-        },
-        {
-          "type": "bluetooth",
-          "usageDescription": "YouTube needs bluetooth access to scan for nearby Cast devices."
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
         }
       ]
     }

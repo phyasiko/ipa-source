@@ -23,7 +23,7 @@
       ],
       "version": "1.4.0"
     },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-902-r970/FanqieNovelDownloader-2026.12.25-902-Fanqie.Novel.Downloader.ipa": {
+    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.25-1407-r971/FanqieNovelDownloader-2026.12.25-1407-Fanqie.Novel.Downloader.ipa": {
       "bundle_id": "com.pofl.fanqienoveldownloader",
       "icon": "com.pofl.fanqienoveldownloader.png",
       "min_os": "14.0",
@@ -80,14 +80,6 @@
         }
       ],
       "version": "13.5"
-    },
-    "https://github.com/ResistanceTo/MiniWatts/releases/download/v1.8.0/MiniWatts-unsigned.ipa": {
-      "bundle_id": "org.zhaohe.MiniWatts",
-      "icon": "org.zhaohe.MiniWatts.png",
-      "min_os": "17.0",
-      "name": "MiniWatts",
-      "permissions": [],
-      "version": "1.8.0"
     },
     "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa": {
       "build": "5655",
@@ -264,7 +256,7 @@
       ],
       "version": "21.51.1"
     },
-    "https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.17/mydouyin-ios-0.4.17-unsigned.ipa": {
+    "https://github.com/margbug01/MyDouyin/releases/download/mobile-v0.4.18/mydouyin-ios-0.4.18-unsigned.ipa": {
       "bundle_id": "dev.margbug.mydouyin.ios",
       "icon": "dev.margbug.mydouyin.ios.png",
       "min_os": "15.0",
@@ -279,7 +271,7 @@
           "usageDescription": "MyDouyin 需要写入相册，用来保存你在评论里查看的图片。"
         }
       ],
-      "version": "0.4.17"
+      "version": "0.4.18"
     },
     "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.6/3uFPSync-iOS-1.0.6-unsigned.ipa": {
       "bundle_id": "com.sociart.fpsync",
@@ -295,7 +287,6 @@
     "cn.naivetomcat.hotcards.png",
     "com.example.piliplus.png",
     "com.fafa.lilashift.aurora.png",
-    "com.google.ios.youtube.png",
     "com.huami.facet.png",
     "com.jbdotparty.Erosion.png",
     "com.pofl.fanqienoveldownloader.png",
