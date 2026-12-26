@@ -187,6 +187,7 @@
     },
     "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-ios-device-unsigned.ipa": {
       "bundle_id": "com.sinspired.cloudflarebestip",
+      "icon": "com.sinspired.cloudflarebestip.png",
       "min_os": "15.0",
       "name": "Cloudflare Best IP",
       "permissions": [],
@@ -209,6 +210,7 @@
     "com.jbdotparty.Erosion.png",
     "com.phyasiko.wxreadbashext.png",
     "com.pofl.fanqienoveldownloader.png",
+    "com.sinspired.cloudflarebestip.png",
     "com.sociart.fpsync.png",
     "io.github.ccch1mneyyy.dshgo.png",
     "mumu.pduola.WQManager.png"

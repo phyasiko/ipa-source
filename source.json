@@ -41,7 +41,7 @@
       "developerName": "sinspired",
       "subtitle": "CF 优选、proxyip 和真实代理检测，媒体和AI解锁检测，支持cmin2等网段扫描，提供桌面端和Android、iOS手机客户端。小测怡情，大测伤机。",
       "localizedDescription": "Cloudflare Best IP（sinspired/CloudflareBestIP）：CF 优选、proxyip 和真实代理检测，媒体和AI解锁检测，支持cmin2等网段扫描，提供桌面端和Android、iOS手机客户端。小测怡情，大测伤机。",
-      "iconURL": "https://github.com/sinspired.png?size=256",
+      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.sinspired.cloudflarebestip.png?v=aaced841",
       "tintColor": "#3580F0",
       "versions": [
         {
