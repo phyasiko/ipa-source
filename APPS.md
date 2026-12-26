@@ -1,15 +1,15 @@
 # 放纸源 · 运行结果
 
-**2026-12-26 01:54 UTC** · 成功 **11** 个 · 跳过 **1** 条 · 新增 **1** · 更新 **0** · 移除 **0**
+**2026-12-26 01:56 UTC** · 成功 **11** 个 · 跳过 **1** 条 · 新增 **0** · 更新 **0** · 移除 **0**
+
+> ⚠️ 没找到要删除的「cilicili」：ipalinks.txt 里没有这个应用名
 
 ## ⚠️ 需要处理（本轮未进源）
 
 - 第 42 行 `https://github.com/Rone89/cilicil`
   - 读取 Release 失败：https://api.github.com/repos/Rone89/cilicil/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
 
-## 本次变化
-
-- 🆕 **Build Bash** `com.phyasiko.wxreadbashext` 1.3
+本次没有新增、更新或移除。
 
 ## 本轮收录（11）
 
@@ -48,4 +48,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 11 个，与上一版相同的有 10 个
+- 本轮共 11 个，与上一版相同的有 11 个
