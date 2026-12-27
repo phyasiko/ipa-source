@@ -74,9 +74,6 @@ https://github.com/bggRGjQaUbCoE/PiliPlus
 # Proxly
 https://github.com/CanMoqiu/Proxly
 
-# pure_live
-https://github.com/liuchuancong/pure_live
-
 # Regram-ios
 https://github.com/RegramDev/Regram-ios  Reza.ipa
 

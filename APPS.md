@@ -1,26 +1,12 @@
 # 放纸源 · 运行结果
 
-**2026-12-27 13:16 UTC** · 成功 **17** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **1** · 移除 **0**
-
-> ⚠️ 没找到要删除的「https://github.com/004124/DSWatermark」：ipalinks.txt 里没有这个应用名
->
-> ⚠️ 没找到要删除的「https://github.com/xiaofeifei996/LiveGrab」：ipalinks.txt 里没有这个应用名
->
-> ⚠️ 没找到要删除的「https://github.com/xuyuanzhang1122/bililive-ios」：ipalinks.txt 里没有这个应用名
->
-> ⚠️ 没找到要删除的「https://github.com/liuchuancong/pure_live」：ipalinks.txt 里没有这个应用名
->
-> ⚠️ 没找到要删除的「https://github.com/888hcf-spec/LiteDouyin」：ipalinks.txt 里没有这个应用名
->
-> ⚠️ 没找到要删除的「https://github.com/lazymicezhu/Douyin-download」：ipalinks.txt 里没有这个应用名
->
-> ⚠️ 没找到要删除的「https://github.com/fjc3864/douyin-lite-ios」：ipalinks.txt 里没有这个应用名
+**2026-12-27 13:31 UTC** · 成功 **16** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **1**
 
 ## 本次变化
 
-- 🔁 **Cloudflare Best IP** `com.sinspired.cloudflarebestip` 2.5.3 → 2.5.4
+- 🗑 **Pure Live** `com.mystyle.purelive.liu`（已从 ipalinks.txt 移除）
 
-## 本轮收录（17）
+## 本轮收录（16）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
@@ -36,7 +22,6 @@
 | **Live OS** | `bililiveos.Live-OS` | 3.0.0 | 17.0 | 8.30 MB | 正式 | `LiveOS.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.2 | 15.0 | 23.99 MB | 正式 | `PiliPlus_ios_2.2.2+5717.ipa` |
 | **Proxly** | `top.canmoqiu.proxly` | 26.14.0 | 18.0 | 21.90 MB | 正式 | `Proxly-iOS-26.14.ipa` |
-| **Pure Live** | `com.mystyle.purelive.liu` | 3.1.19 | 15.6 | 63.76 MB | 正式 | `PureLive-3.1.19-4108-ios-arm64-trollstore.ipa` |
 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 | `Reza-13.5-b34673.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
 | **抖取** | `io.lazymice.douyinlite` | 2.1 | 17.0 | 0.65 MB | 正式 | `DouyinLite-2.1-unsigned.ipa` |
@@ -46,6 +31,7 @@
 
 - **3uFPSync-iOS**：最新版 v1.0.7 没有 .ipa，已回退到 v1.0.6
 - **DSH Go**：最新版 v2.3.3 没有 .ipa，已回退到 v2.3.0
+- **PiliPlus**：最新版 2.2.2-pre2 没有 .ipa，已回退到 2.2.2-pre
 
 ## 添加地址
 
@@ -63,4 +49,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 17 个，与上一版相同的有 16 个
+- 本轮共 16 个，与上一版相同的有 16 个
