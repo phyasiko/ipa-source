@@ -36,31 +36,6 @@
       "beta": false
     },
     {
-      "name": "Live OS",
-      "bundleIdentifier": "bililiveos.Live-OS",
-      "developerName": "xuyuanzhang1122",
-      "subtitle": "这是 bililive-go-UI 的专属 iOS 客户端，用于管理录播服务、查看录播视频、并通过内嵌播放器播放录制好的视频。",
-      "localizedDescription": "Live OS（xuyuanzhang1122/bililive-ios）：这是 bililive-go-UI 的专属 iOS 客户端，用于管理录播服务、查看录播视频、并通过内嵌播放器播放录制好的视频。",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/bililiveos.Live-OS.png?v=a5345709",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "3.0.0",
-          "date": "2026-10-05T11:05:12Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/xuyuanzhang1122/bililive-ios/releases/download/sun/LiveOS.ipa",
-          "size": 8699764,
-          "localizedDescription": "## sun 正式大版本（2026-10-05）\n\n应用内版本显示 sun（3.0.0），系统包版本 3.0.0、构建号 6；正式标签为 sun。\n\n- 统一 v2 录播目录、来源身份与播放会话，依据设备真实解码能力选择播放资产。\n- 自动轮询准备进度、刷新短期播放授权；暂停保持位置，退出取消会话，防止晚到回调串到其他录像。\n- 修复首播队列、会话资产变化、来源续播及跨端历史同步，保留存储统计、逐项删除和备份恢复。\n- 配合 sun 服务端，录制结束自动准备可播放文件；排队和转换需要时间，完成后自动继续播放。\n- 更新设置和内置版本迭代详情，保留旧版本记录。\n\n建议搭配服务端 sun。已有服务端需启用 on_record_finished.prepare_playback；旧库先预览确认再准备，失败保留源文件。\n\n公开产物为未签名 LiveOS.ipa，使用 AltStore / Sideloadly 等个人签名安装；不是 App Store 或 TestFlight 包。\n\n## v2.0.3-rc.5 测试版\n\n- 将播放器内容与退出回调拆分，修复GitHub Xcode26.4.1的SwiftUI表达式类型检查超时；保留原播放/取消行为。\n- 接入统一v2录播目录、稳定来源身份、服务端统计文本、结构化错误与逐项批删。\n- 能力来自实际VideoToolbox / AudioConverter查询；会话刷新、410重建、退出取消和服务器/认证变化隔离均有回归。\n- 修复空播放器队列首播、暂停刷新时位置/倍速恢复、跨会话资产变更及错误续播。\n- 指定5.63GB录播的SHA256一致副本，iPhone16Pro实际首帧约0.75秒；50%/95%跳转、240秒暂停刷新、超过旧令牌期限播放、取消通过。播放的是原准备策略生成的608x1080p30资产。\n- 旧FLV需要服务端准备播放资产；搭配服务端v2.1.2-rc.2测试，未准备时明确提示原因，不自动批量转换。\n\n> Actions产物为未签名IPA，需自行重签安装；不是App Store或TestFlight分发。本机已签名正式入口包另经真机覆盖安装和启动验证。\n\n## V2.0.2 更新内容\n\n- 📶 修复：局域网智能切换此前 100% 误判为公网——补上 iOS 本地网络权限声明，升级后首次使用请允许\"本地网络\"访问\n- 🎯 修复：局域网探测改用 GET，且收到任何 HTTP 响应即视为可达，不再因鉴权失败或服务器不支持 HEAD 而误判\n- ⚡ 优化：蜂窝网络下直接走公网地址，跳过注定失败的局域网探测；回到前台时自动重测网络环境\n\n> Unsigned IPA，需通过 AltStore / Sideloadly / 企业证书安装\n\n## V2.0.1 更新内容\n\n- 🔄 新增：关闭播放页后视频列表与观看历史自动刷新，进度徽章即时同步\n- 🔕 优化：观看进度改为静默上报，仅暂停等可感知时机提示同步结果，不再打断播放\n- ⏯️ 修复：历史时长异常的条目不再卡住进度上报；进度超过 95% 视为已看完，下次从头播放\n\n> Unsigned IPA，需通过 AltStore / Sideloadly / 企业证书安装\n\n## V2.0 更新内容\n\n- ☁️ 新增：备份服务器（源站）支持，远端备份独立存储，服务器重装后凭 ID 一键找回\n- 🔁 新增：恢复备份自动写入服务端配置并重启，重启后双端自动同步\n- 📤 新增：直播间页一键导出/备份，本地文件 + 远端 ID 双重保障\n- ⏯️ 修复：观看历史续播失效，现在精确从上次位置继续播放\n- 🖼️ 修复：观看历史缩略图变形（服务端像素比修复）\n- ⚡ 优化：倍速菜单可点击调速，长按两侧下拉锁定 2x 防误触\n- 🔴 优化：直播中标识自动刷新，直播结束即时转变\n- 🧊 优化：iOS 26 Liquid Glass 视觉适配与 UIScreen 兼容修复",
-          "minOSVersion": "17.0"
-        }
-      ],
-      "version": "3.0.0",
-      "versionDate": "2026-10-05T11:05:12Z",
-      "size": 8699764,
-      "downloadURL": "https://gh-proxy.com/https://github.com/xuyuanzhang1122/bililive-ios/releases/download/sun/LiveOS.ipa",
-      "versionDescription": "## sun 正式大版本（2026-10-05）\n\n应用内版本显示 sun（3.0.0），系统包版本 3.0.0、构建号 6；正式标签为 sun。\n\n- 统一 v2 录播目录、来源身份与播放会话，依据设备真实解码能力选择播放资产。\n- 自动轮询准备进度、刷新短期播放授权；暂停保持位置，退出取消会话，防止晚到回调串到其他录像。\n- 修复首播队列、会话资产变化、来源续播及跨端历史同步，保留存储统计、逐项删除和备份恢复。\n- 配合 sun 服务端，录制结束自动准备可播放文件；排队和转换需要时间，完成后自动继续播放。\n- 更新设置和内置版本迭代详情，保留旧版本记录。\n\n建议搭配服务端 sun。已有服务端需启用 on_record_finished.prepare_playback；旧库先预览确认再准备，失败保留源文件。\n\n公开产物为未签名 LiveOS.ipa，使用 AltStore / Sideloadly 等个人签名安装；不是 App Store 或 TestFlight 包。\n\n## v2.0.3-rc.5 测试版\n\n- 将播放器内容与退出回调拆分，修复GitHub Xcode26.4.1的SwiftUI表达式类型检查超时；保留原播放/取消行为。\n- 接入统一v2录播目录、稳定来源身份、服务端统计文本、结构化错误与逐项批删。\n- 能力来自实际VideoToolbox / AudioConverter查询；会话刷新、410重建、退出取消和服务器/认证变化隔离均有回归。\n- 修复空播放器队列首播、暂停刷新时位置/倍速恢复、跨会话资产变更及错误续播。\n- 指定5.63GB录播的SHA256一致副本，iPhone16Pro实际首帧约0.75秒；50%/95%跳转、240秒暂停刷新、超过旧令牌期限播放、取消通过。播放的是原准备策略生成的608x1080p30资产。\n- 旧FLV需要服务端准备播放资产；搭配服务端v2.1.2-rc.2测试，未准备时明确提示原因，不自动批量转换。\n\n> Actions产物为未签名IPA，需自行重签安装；不是App Store或TestFlight分发。本机已签名正式入口包另经真机覆盖安装和启动验证。\n\n## V2.0.2 更新内容\n\n- 📶 修复：局域网智能切换此前 100% 误判为公网——补上 iOS 本地网络权限声明，升级后首次使用请允许\"本地网络\"访问\n- 🎯 修复：局域网探测改用 GET，且收到任何 HTTP 响应即视为可达，不再因鉴权失败或服务器不支持 HEAD 而误判\n- ⚡ 优化：蜂窝网络下直接走公网地址，跳过注定失败的局域网探测；回到前台时自动重测网络环境\n\n> Unsigned IPA，需通过 AltStore / Sideloadly / 企业证书安装\n\n## V2.0.1 更新内容\n\n- 🔄 新增：关闭播放页后视频列表与观看历史自动刷新，进度徽章即时同步\n- 🔕 优化：观看进度改为静默上报，仅暂停等可感知时机提示同步结果，不再打断播放\n- ⏯️ 修复：历史时长异常的条目不再卡住进度上报；进度超过 95% 视为已看完，下次从头播放\n\n> Unsigned IPA，需通过 AltStore / Sideloadly / 企业证书安装\n\n## V2.0 更新内容\n\n- ☁️ 新增：备份服务器（源站）支持，远端备份独立存储，服务器重装后凭 ID 一键找回\n- 🔁 新增：恢复备份自动写入服务端配置并重启，重启后双端自动同步\n- 📤 新增：直播间页一键导出/备份，本地文件 + 远端 ID 双重保障\n- ⏯️ 修复：观看历史续播失效，现在精确从上次位置继续播放\n- 🖼️ 修复：观看历史缩略图变形（服务端像素比修复）\n- ⚡ 优化：倍速菜单可点击调速，长按两侧下拉锁定 2x 防误触\n- 🔴 优化：直播中标识自动刷新，直播结束即时转变\n- 🧊 优化：iOS 26 Liquid Glass 视觉适配与 UIScreen 兼容修复",
-      "beta": false
-    },
-    {
       "name": "Cloudflare Best IP",
       "bundleIdentifier": "com.sinspired.cloudflarebestip",
       "developerName": "sinspired",
@@ -84,37 +59,6 @@
       "downloadURL": "https://gh-proxy.com/https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-ios-device-unsigned.ipa",
       "versionDescription": "CloudflareBestIP 是 Cloudflare IP 优选与网络测速工具。本次发布包含桌面 GUI、Android、iOS 和 CLI 构建包。\n\n## Changelog\n### 问题修复\n* fix: 修复历史记录切换快照和检测逻辑\n### 性能优化\n* perf: 优化应用界面\n### 重构与维护\n* chore: 修改滚动条颜色\n* chore: 更新 README，移除未实际使用的仓库参考链接\n* chore: 更新依赖\n* refactor: 重构前端代码\n\n## iOS 安装说明\n\n默认 IPA 不能直接安装。请使用自己的 Apple ID/证书进行侧载，或根据设备系统版本选择 TrollStore 等兼容方案。安装方式和注意事项见 [iOS 安装指南](https://github.com/sinspired/CloudflareBestIP/blob/main/docs/ios-signing.md)。\n\n## 快捷下载\n\n![GitHub Downloads](https://img.shields.io/github/downloads/sinspired/CloudflareBestIP/v2.5.4/total?logo=github&label=当前版本下载次数&labelColor=black&color=green)\n\n<div align=\"left\">\n<table>\n<thead align=\"left\">\n<tr>\n<th>OS</th>\n<th>Download</th>\n</tr>\n</thead>\n<tbody align=\"left\">\n<tr>\n<td rowspan=\"2\">Windows</td>\n<td>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-windows-amd64-setup.exe\"><img src=\"https://img.shields.io/badge/Setup-x64-2d7d9a.svg?logo=windows11\"></a>\n<br>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-windows-amd64.exe\"><img src=\"https://img.shields.io/badge/Portable-x64-2d7d9a.svg?logo=windows11\"></a>\n</td>\n</tr>\n<tr>\n<td>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-windows-arm64-setup.exe\"><img src=\"https://img.shields.io/badge/Setup-ARM64-2d7d9a.svg?logo=windows11\"></a>\n<br>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-windows-arm64.exe\"><img src=\"https://img.shields.io/badge/Portable-ARM64-2d7d9a.svg?logo=windows11\"></a>\n</td>\n</tr>\n<tr>\n<td rowspan=\"2\">macOS</td>\n<td>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-macos-arm64.app.zip\"><img src=\"https://img.shields.io/badge/App-Apple%20Silicon-000000.svg?logo=apple\"></a>\n</td>\n</tr>\n<tr>\n<td>\n<a href=\"https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-macos-amd64.app.zip\"><img src=\"https",
       "beta": false
-    },
-    {
-      "name": "抖取",
-      "bundleIdentifier": "io.lazymice.douyinlite",
-      "developerName": "lazymicezhu",
-      "subtitle": "基于 SwiftUI 的轻量原生 iOS 抖音下载工具，支持视频、图文、Live Photo、原画获取及 TikHub 数据查询。",
-      "localizedDescription": "抖取（lazymicezhu/Douyin-download）：基于 SwiftUI 的轻量原生 iOS 抖音下载工具，支持视频、图文、Live Photo、原画获取及 TikHub 数据查询。",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/io.lazymice.douyinlite.png?v=41116656",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "2.1",
-          "date": "2026-10-10T07:10:08Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/lazymicezhu/Douyin-download/releases/download/v2.1/DouyinLite-2.1-unsigned.ipa",
-          "size": 679229,
-          "localizedDescription": "抖取 DouyinLite **2.1（Build 3）**，首次发布现有未签名 IPA。\r\n\r\n- 改进配置导入，支持 `.env` / `.txt` 文件及粘贴整段配置，API Key 保存至本机钥匙串。\r\n- 新增本机请求与费用历史、平台当日用量；本机费用根据余额变化推算，以 TikHub 账单为准。\r\n- 原画保存到相册时添加全帧率播放标记，保留源分辨率、帧率及音视频样本；该标记需要 **iOS 18+** 支持。\r\n\r\n**安装与使用：** 需要 iPhone **iOS 17+** 。下载 `DouyinLite-2.1-unsigned.ipa` 后，使用自己的证书及描述文件签名安装，并自行配置 TikHub API Key。安装包不含 API Key。\r\n\r\n\r\n---\r\n\r\nFirst release of the existing unsigned IPA for **DouyinLite 2.1 (Build 3)**.\r\n\r\n- Improved configuration import: import `.env` / `.txt` files or paste configuration text. API keys are stored in the local Keychain.\r\n- Added local request and cost history, plus platform daily usage. Local costs are estimated from balance changes; TikHub billing remains authoritative.\r\n- Added a full-frame-rate playback marker when saving original-quality videos to Photos, preserving source resolution, frame rate, and audio/video samples. Marker support requires **iOS 18+**.\r\n\r\n**Installation and setup:** Requires an iPhone running **iOS 17+**. Sign `DouyinLite-2.1-unsigned.ipa` with your own certificate and provisioning profile before installation, then configure your own TikHub API key. No API key is included.\r\n\r\n\r\n**SHA-256 — DouyinLite-2.1-unsigned.ipa**\r\n```text\r\n12d6a1f03a1bb7f570cefa12da5006435ec7be8a5e6551e0844564817f1a29e2\r\n```",
-          "minOSVersion": "17.0"
-        }
-      ],
-      "version": "2.1",
-      "versionDate": "2026-10-10T07:10:08Z",
-      "size": 679229,
-      "downloadURL": "https://gh-proxy.com/https://github.com/lazymicezhu/Douyin-download/releases/download/v2.1/DouyinLite-2.1-unsigned.ipa",
-      "versionDescription": "抖取 DouyinLite **2.1（Build 3）**，首次发布现有未签名 IPA。\r\n\r\n- 改进配置导入，支持 `.env` / `.txt` 文件及粘贴整段配置，API Key 保存至本机钥匙串。\r\n- 新增本机请求与费用历史、平台当日用量；本机费用根据余额变化推算，以 TikHub 账单为准。\r\n- 原画保存到相册时添加全帧率播放标记，保留源分辨率、帧率及音视频样本；该标记需要 **iOS 18+** 支持。\r\n\r\n**安装与使用：** 需要 iPhone **iOS 17+** 。下载 `DouyinLite-2.1-unsigned.ipa` 后，使用自己的证书及描述文件签名安装，并自行配置 TikHub API Key。安装包不含 API Key。\r\n\r\n\r\n---\r\n\r\nFirst release of the existing unsigned IPA for **DouyinLite 2.1 (Build 3)**.\r\n\r\n- Improved configuration import: import `.env` / `.txt` files or paste configuration text. API keys are stored in the local Keychain.\r\n- Added local request and cost history, plus platform daily usage. Local costs are estimated from balance changes; TikHub billing remains authoritative.\r\n- Added a full-frame-rate playback marker when saving original-quality videos to Photos, preserving source resolution, frame rate, and audio/video samples. Marker support requires **iOS 18+**.\r\n\r\n**Installation and setup:** Requires an iPhone running **iOS 17+**. Sign `DouyinLite-2.1-unsigned.ipa` with your own certificate and provisioning profile before installation, then configure your own TikHub API key. No API key is included.\r\n\r\n\r\n**SHA-256 — DouyinLite-2.1-unsigned.ipa**\r\n```text\r\n12d6a1f03a1bb7f570cefa12da5006435ec7be8a5e6551e0844564817f1a29e2\r\n```",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "photos",
-          "usageDescription": "将你选择的视频、图片和实况照片保存到相册。"
-        }
-      ]
     },
     {
       "name": "DSH Go",
@@ -329,18 +273,18 @@
       "versions": [
         {
           "version": "2.2.2",
-          "date": "2026-12-26T10:43:06Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre/PiliPlus_ios_2.2.2%2B5717.ipa",
-          "size": 25152372,
-          "localizedDescription": "支持离线听音频\r\n支持只缓存视频音频\r\n支持自动刷新账号 Token\r\n合集列表支持缓存所有分 P\r\n媒体通知添加切换上/下一个按钮\r\n支持极验v4登录验证 #3766 by @a2722 \r\n支持复制直播弹幕/SC 文本 #3729 by @SummerRay160\r\n其他\r\n\r\n修复 bug\r\n修复 #3611 #3675\r\n修复视频 CDN 链接\r\n修复 #3608 by @milk2715093695\r\n修复 HTTP/2 #3712 by @wulian-blink\r\nLinux 去掉最小窗口限制 #3579 by @AoiAihana\r\n修复 macOS 窗口问题 #3672 by @milk2715093695",
+          "date": "2026-12-27T13:25:45Z",
+          "downloadURL": "https://gh-proxy.com/https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre2/PiliPlus_ios_2.2.2%2B5726.ipa",
+          "size": 25155285,
+          "localizedDescription": "修复 #3796 #3824\r\n修复 #3801 by @prolet1966\r\n修复 #3792 by @ShionjiArt\r\n修复 #3773 by @xiaquwan1001\r\n\r\n直播支持长按点赞点亮灯牌 #3776 co-by @Rim-World",
           "minOSVersion": "15.0"
         }
       ],
       "version": "2.2.2",
-      "versionDate": "2026-12-26T10:43:06Z",
-      "size": 25152372,
-      "downloadURL": "https://gh-proxy.com/https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre/PiliPlus_ios_2.2.2%2B5717.ipa",
-      "versionDescription": "支持离线听音频\r\n支持只缓存视频音频\r\n支持自动刷新账号 Token\r\n合集列表支持缓存所有分 P\r\n媒体通知添加切换上/下一个按钮\r\n支持极验v4登录验证 #3766 by @a2722 \r\n支持复制直播弹幕/SC 文本 #3729 by @SummerRay160\r\n其他\r\n\r\n修复 bug\r\n修复 #3611 #3675\r\n修复视频 CDN 链接\r\n修复 #3608 by @milk2715093695\r\n修复 HTTP/2 #3712 by @wulian-blink\r\nLinux 去掉最小窗口限制 #3579 by @AoiAihana\r\n修复 macOS 窗口问题 #3672 by @milk2715093695",
+      "versionDate": "2026-12-27T13:25:45Z",
+      "size": 25155285,
+      "downloadURL": "https://gh-proxy.com/https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre2/PiliPlus_ios_2.2.2%2B5726.ipa",
+      "versionDescription": "修复 #3796 #3824\r\n修复 #3801 by @prolet1966\r\n修复 #3792 by @ShionjiArt\r\n修复 #3773 by @xiaquwan1001\r\n\r\n直播支持长按点赞点亮灯牌 #3776 co-by @Rim-World",
       "beta": false,
       "permissions": [
         {

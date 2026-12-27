@@ -1,26 +1,5 @@
 {
   "assets": {
-    "https://github.com/888hcf-spec/LiteDouyin/releases/download/v1.4.1/LiteDouyin-v1.4.1-unsigned.ipa": {
-      "bundle_id": "com.litedouyin.app",
-      "icon": "com.litedouyin.app.png",
-      "min_os": "17.0",
-      "name": "轻抖",
-      "permissions": [
-        {
-          "type": "microphone",
-          "usageDescription": "轻抖需要使用麦克风，以便你对 Agent 使用语音输入。"
-        },
-        {
-          "type": "photos",
-          "usageDescription": "轻抖需要访问相册，以便你选择要导入、发布或处理的视频。"
-        },
-        {
-          "type": "speech-recognition",
-          "usageDescription": "轻抖需要语音识别权限，以便把你的语音转成 Agent 指令。"
-        }
-      ],
-      "version": "1.4.1"
-    },
     "https://github.com/CanMoqiu/Proxly/releases/download/v26.14.0/Proxly-iOS-26.14.ipa": {
       "bundle_id": "top.canmoqiu.proxly",
       "icon": "top.canmoqiu.proxly.png",
@@ -110,7 +89,7 @@
       ],
       "version": "13.5"
     },
-    "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre/PiliPlus_ios_2.2.2%2B5717.ipa": {
+    "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre2/PiliPlus_ios_2.2.2%2B5726.ipa": {
       "bundle_id": "com.example.piliplus",
       "icon": "com.example.piliplus.png",
       "min_os": "15.0",
@@ -266,7 +245,6 @@
   },
   "icons": [
     "app.swiftgram.ios.png",
-    "bililiveos.Live-OS.png",
     "cn.naivetomcat.hotcards.png",
     "com.example.piliplus.png",
     "com.huami.facet.png",
@@ -277,7 +255,6 @@
     "com.sinspired.cloudflarebestip.png",
     "com.sociart.fpsync.png",
     "io.github.ccch1mneyyy.dshgo.png",
-    "io.lazymice.douyinlite.png",
     "mumu.pduola.WQManager.png",
     "top.canmoqiu.proxly.png"
   ]
