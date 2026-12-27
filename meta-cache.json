@@ -1,5 +1,26 @@
 {
   "assets": {
+    "https://github.com/888hcf-spec/LiteDouyin/releases/download/v1.4.1/LiteDouyin-v1.4.1-unsigned.ipa": {
+      "bundle_id": "com.litedouyin.app",
+      "icon": "com.litedouyin.app.png",
+      "min_os": "17.0",
+      "name": "轻抖",
+      "permissions": [
+        {
+          "type": "microphone",
+          "usageDescription": "轻抖需要使用麦克风，以便你对 Agent 使用语音输入。"
+        },
+        {
+          "type": "photos",
+          "usageDescription": "轻抖需要访问相册，以便你选择要导入、发布或处理的视频。"
+        },
+        {
+          "type": "speech-recognition",
+          "usageDescription": "轻抖需要语音识别权限，以便把你的语音转成 Agent 指令。"
+        }
+      ],
+      "version": "1.4.1"
+    },
     "https://github.com/CanMoqiu/Proxly/releases/download/v26.14.0/Proxly-iOS-26.14.ipa": {
       "bundle_id": "top.canmoqiu.proxly",
       "icon": "top.canmoqiu.proxly.png",
@@ -152,14 +173,6 @@
       ],
       "version": "2.3.0"
     },
-    "https://github.com/frs0n/GestaltEdit/releases/download/v3.0.4/GestaltEdit-v3.0.4-adhoc.ipa": {
-      "bundle_id": "me.ssus.gestaltedit1",
-      "icon": "me.ssus.gestaltedit1.png",
-      "min_os": "26.0",
-      "name": "GestaltEdit",
-      "permissions": [],
-      "version": "3.0.4"
-    },
     "https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa": {
       "build": "13",
       "bundle_id": "mumu.pduola.WQManager",
@@ -205,6 +218,32 @@
       ],
       "version": "1.2.4"
     },
+    "https://github.com/lazymicezhu/Douyin-download/releases/download/v2.1/DouyinLite-2.1-unsigned.ipa": {
+      "bundle_id": "io.lazymice.douyinlite",
+      "icon": "io.lazymice.douyinlite.png",
+      "min_os": "17.0",
+      "name": "抖取",
+      "permissions": [
+        {
+          "type": "photos",
+          "usageDescription": "将你选择的视频、图片和实况照片保存到相册。"
+        }
+      ],
+      "version": "2.1"
+    },
+    "https://github.com/liuchuancong/pure_live/releases/download/v3.1.19/PureLive-3.1.19-4108-ios-arm64-trollstore.ipa": {
+      "bundle_id": "com.mystyle.purelive.liu",
+      "icon": "com.mystyle.purelive.liu.png",
+      "min_os": "15.6",
+      "name": "Pure Live",
+      "permissions": [
+        {
+          "type": "photos",
+          "usageDescription": "Photos can be shared to and used in this app"
+        }
+      ],
+      "version": "3.1.19"
+    },
     "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa": {
       "bundle_id": "com.phyasiko.wxreadbashext",
       "icon": "com.phyasiko.wxreadbashext.png",
@@ -228,20 +267,32 @@
       "name": "3uFPSync-iOS",
       "permissions": [],
       "version": "1.0.6"
+    },
+    "https://github.com/xuyuanzhang1122/bililive-ios/releases/download/sun/LiveOS.ipa": {
+      "bundle_id": "bililiveos.Live-OS",
+      "icon": "bililiveos.Live-OS.png",
+      "min_os": "17.0",
+      "name": "Live OS",
+      "permissions": [],
+      "version": "3.0.0"
     }
   },
   "icons": [
     "app.swiftgram.ios.png",
+    "bililiveos.Live-OS.png",
     "cn.naivetomcat.hotcards.png",
     "com.example.piliplus.png",
     "com.huami.facet.png",
     "com.huami.gestultx.png",
     "com.jbdotparty.Erosion.png",
+    "com.litedouyin.app.png",
+    "com.mystyle.purelive.liu.png",
     "com.phyasiko.wxreadbashext.png",
     "com.pofl.fanqienoveldownloader.png",
     "com.sinspired.cloudflarebestip.png",
     "com.sociart.fpsync.png",
     "io.github.ccch1mneyyy.dshgo.png",
+    "io.lazymice.douyinlite.png",
     "mumu.pduola.WQManager.png",
     "top.canmoqiu.proxly.png"
   ]

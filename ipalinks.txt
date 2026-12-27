@@ -38,8 +38,14 @@
 # 3uFPSync-iOS
 https://github.com/soci-art/3uFPSync-iOS
 
+# bililive-ios
+https://github.com/xuyuanzhang1122/bililive-ios
+
 # CloudflareBestIP
 https://github.com/sinspired/CloudflareBestIP
+
+# Douyin-download
+https://github.com/lazymicezhu/Douyin-download
 
 # dsh-Go
 https://github.com/ccch1mneyyy/dsh-Go
@@ -59,11 +65,17 @@ https://github.com/huami1314/GestaltX
 # HotCards
 https://github.com/NaiveTomcat/HotCards
 
+# LiteDouyin
+https://github.com/888hcf-spec/LiteDouyin
+
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
 # Proxly
 https://github.com/CanMoqiu/Proxly
+
+# pure_live
+https://github.com/liuchuancong/pure_live
 
 # Regram-ios
 https://github.com/RegramDev/Regram-ios  Reza.ipa
