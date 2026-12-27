@@ -1,19 +1,24 @@
 # 放纸源 · 运行结果
 
-**2026-12-27 12:46 UTC** · 成功 **17** 个 · 跳过 **0** 条 · 新增 **4** · 更新 **0** · 移除 **0**
+**2026-12-27 13:16 UTC** · 成功 **17** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **1** · 移除 **0**
 
-> ➕ 未加入 ipalinks.txt `https://github.com/004124/DSWatermark`：读取 Release 失败：https://api.github.com/repos/004124/DSWatermark/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
+> ⚠️ 没找到要删除的「https://github.com/004124/DSWatermark」：ipalinks.txt 里没有这个应用名
 >
-> ➕ 未加入 ipalinks.txt `https://github.com/xiaofeifei996/LiveGrab`：项目没有 GitHub Release
+> ⚠️ 没找到要删除的「https://github.com/xiaofeifei996/LiveGrab」：ipalinks.txt 里没有这个应用名
 >
-> ➕ 未加入 ipalinks.txt `https://github.com/fjc3864/douyin-lite-ios`：读取 Release 失败：https://api.github.com/repos/fjc3864/douyin-lite-ios/releases?per_page=30 → HTTP 404 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#list-releases","status":"404"}
+> ⚠️ 没找到要删除的「https://github.com/xuyuanzhang1122/bililive-ios」：ipalinks.txt 里没有这个应用名
+>
+> ⚠️ 没找到要删除的「https://github.com/liuchuancong/pure_live」：ipalinks.txt 里没有这个应用名
+>
+> ⚠️ 没找到要删除的「https://github.com/888hcf-spec/LiteDouyin」：ipalinks.txt 里没有这个应用名
+>
+> ⚠️ 没找到要删除的「https://github.com/lazymicezhu/Douyin-download」：ipalinks.txt 里没有这个应用名
+>
+> ⚠️ 没找到要删除的「https://github.com/fjc3864/douyin-lite-ios」：ipalinks.txt 里没有这个应用名
 
 ## 本次变化
 
-- 🆕 **Live OS** `bililiveos.Live-OS` 3.0.0
-- 🆕 **Pure Live** `com.mystyle.purelive.liu` 3.1.19
-- 🆕 **抖取** `io.lazymice.douyinlite` 2.1
-- 🆕 **轻抖** `com.litedouyin.app` 1.4.1
+- 🔁 **Cloudflare Best IP** `com.sinspired.cloudflarebestip` 2.5.3 → 2.5.4
 
 ## 本轮收录（17）
 
@@ -21,7 +26,7 @@
 |------|-----------|------|---------|------|------|------|
 | **3uFPSync-iOS** | `com.sociart.fpsync` | 1.0.6 | 17.0 | 5.75 MB | 正式 | `3uFPSync-iOS-1.0.6-unsigned.ipa` |
 | **Build Bash** | `com.phyasiko.wxreadbashext` | 1.3 | 17.0 | 0.11 MB | 正式 | `WxreadBashExt-unsigned.ipa` |
-| **Cloudflare Best IP** | `com.sinspired.cloudflarebestip` | 2.5.3 | 15.0 | 17.83 MB | 正式 | `CloudflareBestIP-ios-device-unsigned.ipa` |
+| **Cloudflare Best IP** | `com.sinspired.cloudflarebestip` | 2.5.4 | 15.0 | 20.58 MB | 正式 | `CloudflareBestIP-ios-device-unsigned.ipa` |
 | **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
 | **Facet** | `com.huami.facet` | 0.2.6 | 16.0 | 2.50 MB | 正式 | `Facet_0.2.6.ipa` |
@@ -58,4 +63,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 17 个，与上一版相同的有 13 个
+- 本轮共 17 个，与上一版相同的有 16 个

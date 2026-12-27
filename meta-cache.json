@@ -252,13 +252,13 @@
       "permissions": [],
       "version": "1.3"
     },
-    "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.3/CloudflareBestIP-ios-device-unsigned.ipa": {
+    "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-ios-device-unsigned.ipa": {
       "bundle_id": "com.sinspired.cloudflarebestip",
       "icon": "com.sinspired.cloudflarebestip.png",
       "min_os": "15.0",
       "name": "Cloudflare Best IP",
       "permissions": [],
-      "version": "2.5.3"
+      "version": "2.5.4"
     },
     "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.6/3uFPSync-iOS-1.0.6-unsigned.ipa": {
       "bundle_id": "com.sociart.fpsync",
