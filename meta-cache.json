@@ -231,19 +231,6 @@
       ],
       "version": "2.1"
     },
-    "https://github.com/liuchuancong/pure_live/releases/download/v3.1.19/PureLive-3.1.19-4108-ios-arm64-trollstore.ipa": {
-      "bundle_id": "com.mystyle.purelive.liu",
-      "icon": "com.mystyle.purelive.liu.png",
-      "min_os": "15.6",
-      "name": "Pure Live",
-      "permissions": [
-        {
-          "type": "photos",
-          "usageDescription": "Photos can be shared to and used in this app"
-        }
-      ],
-      "version": "3.1.19"
-    },
     "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa": {
       "bundle_id": "com.phyasiko.wxreadbashext",
       "icon": "com.phyasiko.wxreadbashext.png",
@@ -285,7 +272,6 @@
     "com.huami.facet.png",
     "com.huami.gestultx.png",
     "com.jbdotparty.Erosion.png",
-    "com.litedouyin.app.png",
     "com.phyasiko.wxreadbashext.png",
     "com.pofl.fanqienoveldownloader.png",
     "com.sinspired.cloudflarebestip.png",

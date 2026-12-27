@@ -1,12 +1,12 @@
 # 放纸源 · 运行结果
 
-**2026-12-27 13:31 UTC** · 成功 **16** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **1**
+**2026-12-27 13:31 UTC** · 成功 **15** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **1**
 
 ## 本次变化
 
-- 🗑 **Pure Live** `com.mystyle.purelive.liu`（已从 ipalinks.txt 移除）
+- 🗑 **轻抖** `com.litedouyin.app`（已从 ipalinks.txt 移除）
 
-## 本轮收录（16）
+## 本轮收录（15）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
@@ -25,7 +25,6 @@
 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 | `Reza-13.5-b34673.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
 | **抖取** | `io.lazymice.douyinlite` | 2.1 | 17.0 | 0.65 MB | 正式 | `DouyinLite-2.1-unsigned.ipa` |
-| **轻抖** | `com.litedouyin.app` | 1.4.1 | 17.0 | 1.73 MB | 正式 | `LiteDouyin-v1.4.1-unsigned.ipa` |
 
 ### 备注
 
@@ -49,4 +48,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 16 个，与上一版相同的有 16 个
+- 本轮共 15 个，与上一版相同的有 15 个

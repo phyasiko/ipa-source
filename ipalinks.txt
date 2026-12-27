@@ -65,9 +65,6 @@ https://github.com/huami1314/GestaltX
 # HotCards
 https://github.com/NaiveTomcat/HotCards
 
-# LiteDouyin
-https://github.com/888hcf-spec/LiteDouyin
-
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 

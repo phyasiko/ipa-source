@@ -319,45 +319,6 @@
       ]
     },
     {
-      "name": "轻抖",
-      "bundleIdentifier": "com.litedouyin.app",
-      "developerName": "888hcf-spec",
-      "subtitle": "轻抖 LiteDouyin — native SwiftUI short-video client + AI Agent, Liquid Glass, no a",
-      "localizedDescription": "轻抖（888hcf-spec/LiteDouyin）：轻抖 LiteDouyin — native SwiftUI short-video client + AI Agent, Liquid Glass, no ads. Unsigned IPA via GitHub Actions.",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.litedouyin.app.png?v=c1d6fe71",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "1.4.1",
-          "date": "2026-12-26T06:03:52Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/888hcf-spec/LiteDouyin/releases/download/v1.4.1/LiteDouyin-v1.4.1-unsigned.ipa",
-          "size": 1812382,
-          "localizedDescription": "真实抖音账号登录与视频浏览：官方 OAuth 登录完善、多账号隔离、授权作品真实内容流、互动三类标注、Agent 真实数据工具；三份可行性报告见 docs/。推荐 Feed 官方未开放，如实标注。v1.4.0 构建失败无 IPA，由本版取代。源码导入 commit 88f4cdcfd70681d88dbe5ae3e989b2678ced6e49。",
-          "minOSVersion": "17.0"
-        }
-      ],
-      "version": "1.4.1",
-      "versionDate": "2026-12-26T06:03:52Z",
-      "size": 1812382,
-      "downloadURL": "https://gh-proxy.com/https://github.com/888hcf-spec/LiteDouyin/releases/download/v1.4.1/LiteDouyin-v1.4.1-unsigned.ipa",
-      "versionDescription": "真实抖音账号登录与视频浏览：官方 OAuth 登录完善、多账号隔离、授权作品真实内容流、互动三类标注、Agent 真实数据工具；三份可行性报告见 docs/。推荐 Feed 官方未开放，如实标注。v1.4.0 构建失败无 IPA，由本版取代。源码导入 commit 88f4cdcfd70681d88dbe5ae3e989b2678ced6e49。",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "microphone",
-          "usageDescription": "轻抖需要使用麦克风，以便你对 Agent 使用语音输入。"
-        },
-        {
-          "type": "photos",
-          "usageDescription": "轻抖需要访问相册，以便你选择要导入、发布或处理的视频。"
-        },
-        {
-          "type": "speech-recognition",
-          "usageDescription": "轻抖需要语音识别权限，以便把你的语音转成 Agent 指令。"
-        }
-      ]
-    },
-    {
       "name": "PiliPlus",
       "bundleIdentifier": "com.example.piliplus",
       "developerName": "bggRGjQaUbCoE",
