@@ -31,7 +31,7 @@
       ],
       "version": "1.4.0"
     },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.26-615-r978/FanqieNovelDownloader-2026.12.26-615-Fanqie.Novel.Downloader.ipa": {
+    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.26-1307-r979/FanqieNovelDownloader-2026.12.26-1307-Fanqie.Novel.Downloader.ipa": {
       "bundle_id": "com.pofl.fanqienoveldownloader",
       "icon": "com.pofl.fanqienoveldownloader.png",
       "min_os": "14.0",
@@ -89,8 +89,7 @@
       ],
       "version": "13.5"
     },
-    "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.1/PiliPlus_ios_2.2.1%2B5655.ipa": {
-      "build": "5655",
+    "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre/PiliPlus_ios_2.2.2%2B5717.ipa": {
       "bundle_id": "com.example.piliplus",
       "icon": "com.example.piliplus.png",
       "min_os": "15.0",
@@ -109,7 +108,7 @@
           "usageDescription": "App需要您的同意,才能访问媒体资料库"
         }
       ],
-      "version": "2.2.1"
+      "version": "2.2.2"
     },
     "https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa": {
       "build": "1",
@@ -206,13 +205,13 @@
       "permissions": [],
       "version": "1.3"
     },
-    "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.2/CloudflareBestIP-ios-device-unsigned.ipa": {
+    "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.3/CloudflareBestIP-ios-device-unsigned.ipa": {
       "bundle_id": "com.sinspired.cloudflarebestip",
       "icon": "com.sinspired.cloudflarebestip.png",
       "min_os": "15.0",
       "name": "Cloudflare Best IP",
       "permissions": [],
-      "version": "2.5.2"
+      "version": "2.5.3"
     },
     "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.6/3uFPSync-iOS-1.0.6-unsigned.ipa": {
       "bundle_id": "com.sociart.fpsync",
