@@ -201,31 +201,6 @@
       "beta": false
     },
     {
-      "name": "GestaltEdit",
-      "bundleIdentifier": "me.ssus.gestaltedit1",
-      "developerName": "frs0n",
-      "subtitle": "iOS 27 MobileGestalt editor",
-      "localizedDescription": "GestaltEdit（frs0n/GestaltEdit）：iOS 27 MobileGestalt editor",
-      "iconURL": "https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/me.ssus.gestaltedit1.png?v=3459705a",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "3.0.4",
-          "date": "2026-12-24T14:35:12Z",
-          "downloadURL": "https://gh-proxy.com/https://github.com/frs0n/GestaltEdit/releases/download/v3.0.4/GestaltEdit-v3.0.4-adhoc.ipa",
-          "size": 6031105,
-          "localizedDescription": "**Full Changelog**: https://github.com/frs0n/GestaltEdit/compare/v3.0.3...v3.0.4",
-          "minOSVersion": "26.0"
-        }
-      ],
-      "version": "3.0.4",
-      "versionDate": "2026-12-24T14:35:12Z",
-      "size": 6031105,
-      "downloadURL": "https://gh-proxy.com/https://github.com/frs0n/GestaltEdit/releases/download/v3.0.4/GestaltEdit-v3.0.4-adhoc.ipa",
-      "versionDescription": "**Full Changelog**: https://github.com/frs0n/GestaltEdit/compare/v3.0.3...v3.0.4",
-      "beta": false
-    },
-    {
       "name": "GestaltX",
       "bundleIdentifier": "com.huami.gestultx",
       "developerName": "huami1314",

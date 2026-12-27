@@ -53,9 +53,6 @@ https://github.com/huami1314/Facet
 # Fanqie-novel-Downloader
 https://github.com/POf-L/Fanqie-novel-Downloader
 
-# GestaltEdit
-https://github.com/frs0n/GestaltEdit
-
 # GestaltX
 https://github.com/huami1314/GestaltX
 

@@ -1,13 +1,12 @@
 # 放纸源 · 运行结果
 
-**2026-12-27 10:00 UTC** · 成功 **14** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **1** · 移除 **0**
+**2026-12-27 10:02 UTC** · 成功 **13** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **1**
 
 ## 本次变化
 
-- 🆕 **GestaltEdit** `me.ssus.gestaltedit1` 3.0.4
-- 🔁 **Fanqie Novel Downloader** `com.pofl.fanqienoveldownloader` 2026.12.26 → 2026.12.27
+- 🗑 **GestaltEdit** `me.ssus.gestaltedit1`（已从 ipalinks.txt 移除）
 
-## 本轮收录（14）
+## 本轮收录（13）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
@@ -18,7 +17,6 @@
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
 | **Facet** | `com.huami.facet` | 0.2.6 | 16.0 | 2.50 MB | 正式 | `Facet_0.2.6.ipa` |
 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.27 | 14.0 | 8.23 MB | 正式 | `FanqieNovelDownloader-2026.12.27-908-Fanqie.Novel.Downloader.ipa` |
-| **GestaltEdit** | `me.ssus.gestaltedit1` | 3.0.4 | 26.0 | 5.75 MB | 正式 | `GestaltEdit-v3.0.4-adhoc.ipa` |
 | **GestaltX** | `com.huami.gestultx` | 1.2.4 | 26.0 | 6.81 MB | 正式 | `GestaltX_1.2.4.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.2 | 15.0 | 23.99 MB | 正式 | `PiliPlus_ios_2.2.2+5717.ipa` |
@@ -47,4 +45,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 14 个，与上一版相同的有 12 个
+- 本轮共 13 个，与上一版相同的有 13 个
