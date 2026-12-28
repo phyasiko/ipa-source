@@ -1,12 +1,10 @@
 # 放纸源 · 运行结果
 
-**2026-12-28 14:06 UTC** · 成功 **14** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **2** · 移除 **0**
+**2026-12-28 14:07 UTC** · 成功 **14** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
-## 本次变化
+> ➕ 未加入 ipalinks.txt `https://github.com/AsrielXuwu/swift-c001apk`：有 2 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：Swift-C001APK-unsigned.ipa, Swift-C001APK-v3.0.0-unsigned.ipa）
 
-- 🆕 **TiebaPure** `dev.infinityf4p.tiebapure` 1.4.15
-- 🔁 **3uFPSync-iOS** `com.sociart.fpsync` 1.0.6 → 1.0.8
-- 🔁 **Cloudflare Best IP** `com.sinspired.cloudflarebestip` 2.5.4 → 2.5.5
+本次没有新增、更新或移除。
 
 ## 本轮收录（14）
 
@@ -47,4 +45,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 14 个，与上一版相同的有 11 个
+- 本轮共 14 个，与上一版相同的有 14 个
