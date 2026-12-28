@@ -68,6 +68,9 @@ https://github.com/CanMoqiu/Proxly
 # Regram-ios
 https://github.com/RegramDev/Regram-ios  Reza.ipa
 
+# TiebaPure-iOS
+https://github.com/infinityf4p/TiebaPure-iOS
+
 # WQManager
 https://github.com/hseons/WQManager  WQManager
 

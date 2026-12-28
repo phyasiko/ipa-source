@@ -196,6 +196,19 @@
       ],
       "version": "1.2.4"
     },
+    "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.4.15/TiebaPure-v1.4.15-unsigned.ipa": {
+      "bundle_id": "dev.infinityf4p.tiebapure",
+      "icon": "dev.infinityf4p.tiebapure.png",
+      "min_os": "16.4",
+      "name": "TiebaPure",
+      "permissions": [
+        {
+          "type": "photos",
+          "usageDescription": "用于将您选择的贴吧原图保存到系统照片。"
+        }
+      ],
+      "version": "1.4.15"
+    },
     "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa": {
       "bundle_id": "com.phyasiko.wxreadbashext",
       "icon": "com.phyasiko.wxreadbashext.png",
@@ -204,21 +217,21 @@
       "permissions": [],
       "version": "1.3"
     },
-    "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.4/CloudflareBestIP-ios-device-unsigned.ipa": {
+    "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.5/CloudflareBestIP-ios-device-unsigned.ipa": {
       "bundle_id": "com.sinspired.cloudflarebestip",
       "icon": "com.sinspired.cloudflarebestip.png",
       "min_os": "15.0",
       "name": "Cloudflare Best IP",
       "permissions": [],
-      "version": "2.5.4"
+      "version": "2.5.5"
     },
-    "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.6/3uFPSync-iOS-1.0.6-unsigned.ipa": {
+    "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.0.8/3uFPSync-iOS-1.0.8-unsigned.ipa": {
       "bundle_id": "com.sociart.fpsync",
       "icon": "com.sociart.fpsync.png",
-      "min_os": "17.0",
+      "min_os": "15.0",
       "name": "3uFPSync-iOS",
       "permissions": [],
-      "version": "1.0.6"
+      "version": "1.0.8"
     }
   },
   "icons": [
@@ -232,6 +245,7 @@
     "com.pofl.fanqienoveldownloader.png",
     "com.sinspired.cloudflarebestip.png",
     "com.sociart.fpsync.png",
+    "dev.infinityf4p.tiebapure.png",
     "io.github.ccch1mneyyy.dshgo.png",
     "mumu.pduola.WQManager.png",
     "top.canmoqiu.proxly.png"
