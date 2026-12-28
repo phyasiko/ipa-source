@@ -1,11 +1,8 @@
 # 放纸源 · 运行结果
 
-**2026-12-27 13:32 UTC** · 成功 **13** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **2**
+**2026-12-28 01:59 UTC** · 成功 **13** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
-## 本次变化
-
-- 🗑 **Live OS** `bililiveos.Live-OS`（已从 ipalinks.txt 移除）
-- 🗑 **抖取** `io.lazymice.douyinlite`（已从 ipalinks.txt 移除）
+本次没有新增、更新或移除。
 
 ## 本轮收录（13）
 
@@ -17,12 +14,12 @@
 | **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
 | **Facet** | `com.huami.facet` | 0.2.6 | 16.0 | 2.50 MB | 正式 | `Facet_0.2.6.ipa` |
-| **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.27 | 14.0 | 8.23 MB | 正式 | `FanqieNovelDownloader-2026.12.27-908-Fanqie.Novel.Downloader.ipa` |
+| **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.27 | 14.0 | 8.23 MB | 正式 | `FanqieNovelDownloader-2026.12.27-1413-Fanqie.Novel.Downloader.ipa` |
 | **GestaltX** | `com.huami.gestultx` | 1.2.4 | 26.0 | 6.81 MB | 正式 | `GestaltX_1.2.4.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.2 | 15.0 | 23.99 MB | 正式 | `PiliPlus_ios_2.2.2+5726.ipa` |
 | **Proxly** | `top.canmoqiu.proxly` | 26.14.0 | 18.0 | 21.90 MB | 正式 | `Proxly-iOS-26.14.ipa` |
-| **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.26 MB | 正式 | `Reza-13.5-b34673.ipa` |
+| **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.30 MB | 正式 | `Reza-13.5-b34674.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
 
 ### 备注

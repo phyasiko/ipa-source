@@ -31,7 +31,7 @@
       ],
       "version": "1.4.0"
     },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.27-908-r982/FanqieNovelDownloader-2026.12.27-908-Fanqie.Novel.Downloader.ipa": {
+    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.27-1413-r983/FanqieNovelDownloader-2026.12.27-1413-Fanqie.Novel.Downloader.ipa": {
       "bundle_id": "com.pofl.fanqienoveldownloader",
       "icon": "com.pofl.fanqienoveldownloader.png",
       "min_os": "14.0",
@@ -39,8 +39,7 @@
       "permissions": [],
       "version": "2026.12.27"
     },
-    "https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34673/Reza-13.5-b34673.ipa": {
-      "build": "34673",
+    "https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34674/Reza-13.5-b34674.ipa": {
       "bundle_id": "app.swiftgram.ios",
       "icon": "app.swiftgram.ios.png",
       "min_os": "15.0",
@@ -197,19 +196,6 @@
       ],
       "version": "1.2.4"
     },
-    "https://github.com/lazymicezhu/Douyin-download/releases/download/v2.1/DouyinLite-2.1-unsigned.ipa": {
-      "bundle_id": "io.lazymice.douyinlite",
-      "icon": "io.lazymice.douyinlite.png",
-      "min_os": "17.0",
-      "name": "抖取",
-      "permissions": [
-        {
-          "type": "photos",
-          "usageDescription": "将你选择的视频、图片和实况照片保存到相册。"
-        }
-      ],
-      "version": "2.1"
-    },
     "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa": {
       "bundle_id": "com.phyasiko.wxreadbashext",
       "icon": "com.phyasiko.wxreadbashext.png",
@@ -233,14 +219,6 @@
       "name": "3uFPSync-iOS",
       "permissions": [],
       "version": "1.0.6"
-    },
-    "https://github.com/xuyuanzhang1122/bililive-ios/releases/download/sun/LiveOS.ipa": {
-      "bundle_id": "bililiveos.Live-OS",
-      "icon": "bililiveos.Live-OS.png",
-      "min_os": "17.0",
-      "name": "Live OS",
-      "permissions": [],
-      "version": "3.0.0"
     }
   },
   "icons": [
