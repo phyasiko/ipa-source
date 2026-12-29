@@ -88,7 +88,8 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
 
 ## 3. 当前状态（截至 2026-12-25 下午，最终版）
 
-- **2026-12-29 报告更名与精简**：`APPS.md` 更名为 `Report.md`；`build_source.py` 默认 `INDEX_FILE=Report.md`，workflow 提交 `Report.md` 并用 `git add -A` 带上旧 `APPS.md` 的删除；报告结构精简为「标题 + 一行统计（收录 / 新增 / 更新 / 移除 / 跳过）→ ⚠️ 未进源 → 本次变化 → 收录清单（软件、版本、最低 iOS、大小、通道）→ 备注 → 一行源地址」，移除 Bundle ID / 资产列、重复的添加说明与「与上一版相同」计数；`make_shortcut.py` 的完成文案同步改为 Report.md（已签名快捷指令需重新生成并签名才会更新提示）。
+- **2026-12-29 报告更名与精简**：`APPS.md` 更名为 `Report.md`；`build_source.py` 默认 `INDEX_FILE=Report.md`，workflow 提交 `Report.md`（`git rm --ignore-unmatch --cached APPS.md` 兜底删除旧名），报告结构为「标题 + 一行统计（收录 / 新增 / 更新 / 移除 / 跳过）→ ⚠️ 未进源 → 本次变化 → 收录清单（软件 / Bundle ID / 版本 / 最低 iOS / 大小 / 通道 / 资产）→ 备注」，移除重复的添加说明与「与上一版相同」计数，不再输出直连/加速源链接；备注只在条目新增或更新那一轮出现一次（此前每轮重复打印回退提示）；`make_shortcut.py` 的完成文案同步改为 Report.md（已签名快捷指令需重新生成并签名才会更新提示）。
+- **2026-12-29 修复 run 96 提交步骤失败**：workflow 仍 `git add ... APPS.md` 导致 `fatal: pathspec 'APPS.md' did not match any files`（APPS.md 已删除），改为只 add `Report.md` 并用 `git rm --ignore-unmatch --cached APPS.md` 兜底。
 
 - 线上 `source.json` 收录 **11 个 app**：3uFPSync-iOS（1.0.6 —— 最新版 v1.0.7 没有 .ipa，回退）、Build Bash、Cloudflare Best IP、DSH Go（2.3.0 —— 最新版 v2.3.3 没有 .ipa，回退到 v2.3.0）、Erosion-CN、Facet、Fanqie-novel-Downloader、HotCards、PiliPlus、Reza（`app.swiftgram.ios`）、WQManager；`icons/` 随收录数自动增减。
 - **2026-12-26 bugfix（ipalinks 增删落盘 + 无效新增拦截 + 仓库图标兜底）**：

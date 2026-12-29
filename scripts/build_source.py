@@ -1161,7 +1161,7 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
     反序列化」绕一圈——少一次解析、也少一处可能出错的格式假设。
 
     Report.md 是「一次运行的结果报告」：顶部统计行给出收录 / 新增 / 更新 / 移除 / 跳过；
-    有问题先写未进源条目，随后是本次变化、收录清单与备注，末尾一行源地址。
+    有问题先写未进源条目，随后是本次变化、收录清单；备注只在条目新增/更新那一轮出现。
     notices 是收件箱删除指令的反馈（没找到 / 匹配到多个），写在统计行下面。
     """
     apps = [i.app for i in infos if i.status == "ok" and i.app]
@@ -1193,9 +1193,6 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
     updated = [i for i in ok_list
                if i.bundle_id in prev and prev[i.bundle_id][0] != i.version]
     removed = [b for b in prev if b not in cur]
-
-    direct_url = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_JSON}"
-    accel_url_direct = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_ACCEL}"
 
     L: list[str] = [f"# {SOURCE_NAME} · 运行报告", ""]
     L += [f"**{now}** · 收录 **{len(ok_list)}** · 新增 **{len(added)}**"
@@ -1231,26 +1228,23 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
     # ── 3) 本轮成功的条目 ──────────────────────────────────────
     if ok_list:
         L += [f"## 收录清单（{len(ok_list)}）", "",
-              "| 软件 | 版本 | 最低 iOS | 大小 | 通道 |",
-              "|------|------|---------|------|------|"]
+              "| 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |",
+              "|------|-----------|------|---------|------|------|------|"]
         for i in sorted(ok_list, key=lambda x: x.name.lower()):
             mb = f"{i.size / 1048576:.2f} MB" if i.size else "—"
-            L.append(f"| **{i.name}** | {i.version} | {i.min_os or '—'} | {mb} "
-                     f"| {'beta' if i.beta else '正式'} |")
+            asset = i.asset.replace("|", "\\|") if i.asset else "—"
+            L.append(f"| **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} "
+                     f"| {'beta' if i.beta else '正式'} | `{asset}` |")
         L.append("")
-        # 有备注的条目（如「关键字匹配到多个」「beta 但用了正式版」「链接 tag 回退」）单列
-        noted = [i for i in ok_list if i.note]
+        # 备注只在「新增 / 更新」那一轮出现一次：回退、tag 指定等是一次性提示，
+        # 不应每轮都重复打印；软件从 ipalinks.txt 删除后其条目自然也不再出现。
+        changed_ids = {i.bundle_id for i in added} | {i.bundle_id for i in updated}
+        noted = [i for i in ok_list if i.note and i.bundle_id in changed_ids]
         if noted:
             L += ["### 备注", ""]
             for i in sorted(noted, key=lambda x: x.name.lower()):
                 L.append(f"- **{i.name}**：{i.note}")
             L.append("")
-
-    # ── 4) 源地址（一行）───────────────────────────────────────
-    links = f"[直连源]({direct_url})"
-    if ACCEL_PREFIX:
-        links += f" · [加速源]({accel_url_direct})"
-    L += ["---", "", links, ""]
 
     return source, "\n".join(L)
 

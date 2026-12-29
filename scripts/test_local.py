@@ -510,10 +510,10 @@ demo/diff-ok  diff-ok.ipa
     # 首行是「运行报告」标题 + 一行统计
     assert _md.lstrip().startswith("# 放纸源 · 运行报告"), _md[:120]
     assert "收录 **11**" in _md and "跳过 **4**" in _md, _md[:300]
-    # 收录清单只保留关键列；末尾附一行源地址
-    assert "| 软件 | 版本 | 最低 iOS | 大小 | 通道 |" in _md, _md[:900]
-    assert "[直连源](" in _md and "[加速源](" in _md, _md[-400:]
-    # 最新版无 .ipa → 回退到旧版，且 Report.md 写明回退到哪个版本
+    # 收录清单保留详细列（软件 / Bundle ID / 版本 / 最低 iOS / 大小 / 通道 / 资产）；末尾不再附源地址
+    assert "| 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |" in _md, _md[:900]
+    assert "[直连源](" not in _md and "[加速源](" not in _md, _md[-400:]
+    # 最新版无 .ipa → 回退到旧版，且 Report.md 写明回退到哪个版本（新增那一轮出现一次）
     assert "最新版 v3.0 没有 .ipa，已回退到 v2.0" in _md, _md[:1500]
     apps = {a["bundleIdentifier"]: a for a in src["apps"]}
     expect = {
@@ -742,6 +742,8 @@ demo/diff-ok  diff-ok.ipa
     md6 = open(md_path, encoding="utf-8").read()
     assert "本次无变化。" in md6, md6[:400]
     assert "🆕" not in md6 and "🔁" not in md6 and "🗑" not in md6, md6[:800]
+    # 备注只在新增/更新那一轮出现一次，后续无变化运行不再重复打印
+    assert "### 备注" not in md6 and "最新版 v3.0 没有 .ipa" not in md6, md6[:1500]
     assert "| **Single应用**" in md6 and "2.0.0" in md6, md6[:800]
     assert md6.lstrip().startswith("# 放纸源 · 运行报告"), md6[:120]
 
