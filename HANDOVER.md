@@ -12,7 +12,7 @@
 
 - `source.json`（直连源）
 - `source-accel.json`（加速源，链接套 `https://gh-proxy.com/` 前缀）
-- `APPS.md`（人看的索引 + 本次抓取状态）
+- `Report.md`（人看的索引 + 本次抓取状态）
 - `icons/*.png` + `meta-cache.json`（App 图标和解析缓存）
 
 仓库 `main` 分支的 raw 地址就是源地址：
@@ -35,7 +35,7 @@
 | `.github/workflows/source.yml` | Action：定时 06:00（北京时间）/ push 触发 / 手动触发；跑脚本并提交生成物 | 维护者 |
 | `icon.png` | **源**图标（源列表里那个），`?v=` 自动带内容哈希 | 用户可换图 |
 | `README.md` | 面向用户的说明（添加地址、语法、图标规则、常见问题） | 写给人看 |
-| `source.json` / `source-accel.json` / `APPS.md` | 线上生成物，**不要手改**，由 Action 写 | 自动 |
+| `source.json` / `source-accel.json` / `Report.md` | 线上生成物，**不要手改**，由 Action 写 | 自动 |
 | `meta-cache.json` | 解析缓存：`assets[downloadURL] = {bundle_id, version, name, min_os, permissions, icon}`；`icons = [文件名]` | 自动 |
 | `icons/` | App 图标，`<bundleId>.png` | 自动 |
 
@@ -50,7 +50,7 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
        \                 /          inbox.queue/*.txt（排队；同上写入）
         └─ main() 开头：inbox_queue.take()（inbox.txt，空则队首）；按行分两类：
                         · 链接行 → 先 build 验证能取到 IPA；只有 ok 的才并入 ipalinks.txt，
-                                   失败的只写 APPS.md 提示「➕ 未加入 ipalinks.txt」，不落清单
+                                   失败的只写 Report.md 提示「➕ 未加入 ipalinks.txt」，不落清单
                         · `删除 名字` → 先 build（缓存）拿软件名，按 名字 匹配要删的 Entry，从 ipalinks.txt 真删
            然后 inbox_queue.clear()；inbox_queue.promote() 把队首搬进 inbox.txt（提交变化触发下一轮）
   └─ normalize_links_text()   重排：按 repo 名 A→Z，每条前加 `# 项目名`，去重（幂等）
@@ -66,7 +66,7 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
               └─ _repo_icon()     IPA 内无散图（如图标编进 Assets.car）→ 仓库文件树找 appicon.png 正方形图兜底
               └─ extract_permissions()  NS*UsageDescription → PermissionType
         └─ 拼成 app 卡片（name/bundleIdentifier/developerName/iconURL/versions…）
-  └─ render()                 返回 (直连源 dict, APPS.md 文本)
+  └─ render()                 返回 (直连源 dict, Report.md 文本)
   └─ accel_source()           深拷贝直连源，改 name/identifier，所有 URL 套 ACCEL_PREFIX
   └─ main()                   写 4 个文件 + 图标 + meta-cache；DRY_RUN=1 只打印不写盘
                                （inbox.txt 非空时先并入 ipalinks.txt 再清空 inbox.txt）
@@ -88,20 +88,22 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
 
 ## 3. 当前状态（截至 2026-12-25 下午，最终版）
 
+- **2026-12-29 报告更名与精简**：`APPS.md` 更名为 `Report.md`；`build_source.py` 默认 `INDEX_FILE=Report.md`，workflow 提交 `Report.md` 并用 `git add -A` 带上旧 `APPS.md` 的删除；报告结构精简为「标题 + 一行统计（收录 / 新增 / 更新 / 移除 / 跳过）→ ⚠️ 未进源 → 本次变化 → 收录清单（软件、版本、最低 iOS、大小、通道）→ 备注 → 一行源地址」，移除 Bundle ID / 资产列、重复的添加说明与「与上一版相同」计数；`make_shortcut.py` 的完成文案同步改为 Report.md（已签名快捷指令需重新生成并签名才会更新提示）。
+
 - 线上 `source.json` 收录 **11 个 app**：3uFPSync-iOS（1.0.6 —— 最新版 v1.0.7 没有 .ipa，回退）、Build Bash、Cloudflare Best IP、DSH Go（2.3.0 —— 最新版 v2.3.3 没有 .ipa，回退到 v2.3.0）、Erosion-CN、Facet、Fanqie-novel-Downloader、HotCards、PiliPlus、Reza（`app.swiftgram.ios`）、WQManager；`icons/` 随收录数自动增减。
 - **2026-12-26 bugfix（ipalinks 增删落盘 + 无效新增拦截 + 仓库图标兜底）**：
-  - `main()` 改为「先验证、后写回 `ipalinks.txt`」：删除从 ipalinks.txt 真删（近似名字编辑距离 ≤1，≥4 字符时，如 `cilicili` → `cilicil`，并在 APPS.md 说明删了谁）；新增链接先 `build` 验证能取到 IPA，失败只在 APPS.md 写「➕ 未加入 ipalinks.txt `<行>`：<原因>」，不再把无效行留在清单里反复报错；同一 repo 换写法会替换旧行。
+  - `main()` 改为「先验证、后写回 `ipalinks.txt`」：删除从 ipalinks.txt 真删（近似名字编辑距离 ≤1，≥4 字符时，如 `cilicili` → `cilicil`，并在 Report.md 说明删了谁）；新增链接先 `build` 验证能取到 IPA，失败只在 Report.md 写「➕ 未加入 ipalinks.txt `<行>`：<原因>」，不再把无效行留在清单里反复报错；同一 repo 换写法会替换旧行。
   - `_repo_icon()`：IPA 内无散图图标（如 CloudflareBestIP 把图标编进 `Assets.car`）时，查 GitHub 仓库文件树找 `appicon.png` 等正方形位图存进 `icons/`，仍拿不到才回退作者头像；结果记入 `meta-cache.json`。
   - 自测新增：无效新增不落 ipalinks、近似删除、仓库图标兜底；`GITHUB_RAW_BASE` 环境变量供本地假服务测试。
-  - 线上实测（`727d94b`，run 65）：Cloudflare Best IP 拿到 512×512 仓库图标 `icons/com.sinspired.cloudflarebestip.png`；run 66 一条混写 dispatch（`https://github.com/phyasiko/__no_such_repo_xyz__` + `删除 3uFPSync-iO`）→ 404 链接未落 ipalinks、`3uFPSync-iO` 近似删掉真链接并在 APPS.md 写明；run 67/68 复原并清理测试痕迹，最终 11 个 app / 跳过 0 / 图标 11 个。
+  - 线上实测（`727d94b`，run 65）：Cloudflare Best IP 拿到 512×512 仓库图标 `icons/com.sinspired.cloudflarebestip.png`；run 66 一条混写 dispatch（`https://github.com/phyasiko/__no_such_repo_xyz__` + `删除 3uFPSync-iO`）→ 404 链接未落 ipalinks、`3uFPSync-iO` 近似删掉真链接并在 Report.md 写明；run 67/68 复原并清理测试痕迹，最终 11 个 app / 跳过 0 / 图标 11 个。
 - **2026-12-25 下午 收尾（最终版）**：
-  - dsh-Go：最新版没有 .ipa 不再整条跳过 —— `release_candidates()` 列候选、`choose_asset()` 往回找最近一个带 .ipa 的版本（dsh-Go → v2.3.0），APPS.md 备注写明「最新版 v2.3.3 没有 .ipa，已回退到 v2.3.0」；关键字不匹配 / 多个 .ipa 没指定仍就地报错，不往回翻。
+  - dsh-Go：最新版没有 .ipa 不再整条跳过 —— `release_candidates()` 列候选、`choose_asset()` 往回找最近一个带 .ipa 的版本（dsh-Go → v2.3.0），Report.md 备注写明「最新版 v2.3.3 没有 .ipa，已回退到 v2.3.0」；关键字不匹配 / 多个 .ipa 没指定仍就地报错，不往回翻。
   - 去冗余：删 `usage_descriptions` / `build` 字段与 `Info.tag` / `Info.date`；`_get_range` / `_get_head` 的重复重试合并进 `_http()`；`parse_apps` 关键词解析、`_looks_like_app_icon` 简化；`latest_release()` 并入 `release_candidates()`。
   - 提取 `scripts/inbox_queue.py`：队列规则（push/take/promote/pending/clear）一处实现；workflow 的「写入收件箱」不再内嵌 Python（改 `python3 scripts/inbox_queue.py push`），提交步骤的积压计数也用 `pending`。
   - 加速：`build()` 并发 resolve（最多 8 路）；`RemoteZip.read_file()` 一次 Range 读完 local 头+数据（原 2 次）；`release_candidates` / `_repo_desc` 进程内 `lru_cache`（删除后二次 build 不再重复打 API）；workflow `push.paths` 改 `scripts/**`。
   - 验证：`test_local.py` 全绿（11 个 app 断言 + 回退 + 队列 `push`/`pending` CLI）；推送后 Action 成功，线上 10 个 app、跳过 0。
 - **2026-12-25 中午 的改动（留档）**：
-  - `APPS.md` 改成「运行结果报告」：统计行 → ⚠️ 需要处理（顶部）→ 本次变化（🆕/🔁/🗑）→ 本轮收录表格 → 备注 → 添加地址；`_load_prev_versions()` 返回 `{bundleId: (version, name)}`，🗑 行能写软件名。
+  - `Report.md` 改成「运行结果报告」：统计行 → ⚠️ 需要处理（顶部）→ 本次变化（🆕/🔁/🗑）→ 本轮收录表格 → 备注 → 添加地址；`_load_prev_versions()` 返回 `{bundleId: (version, name)}`，🗑 行能写软件名。
   - 收件箱 `删除 名字` 指令（`_DELETE_LINE_RE` / `_delete_hits`）：软件名 / repo / bundle id / owner/repo 精确匹配（忽略大小写），否则子串（≥3 字符）；多个命中全删并写提示；找不到写 `⚠️ 没找到要删除的「…」`。
   - 触发 `repository_dispatch`（`types: [shortcut]`）；快捷指令合并成一个 `放纸源·更新.shortcut`（5 个动作、一次 POST，输入里可混写链接行与 `删除 名字` 行）；旧的 添加/删除 两个已删。
   - `inbox.queue/` 先进先出（**要入 git**），队列有积压时提交不带 `[skip ci]`，清空后带。
@@ -115,7 +117,7 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
 ```bash
 # 1) 本地自测（不联网，起假 API + 假 IPA，约 1–2 秒）
 python3 scripts/test_local.py
-# 期望最后一行：✅ 全部断言通过：11 个 app、…、inbox 收件箱（加/删/混写/队列/找不到提示）、APPS.md 运行结果均符合预期
+# 期望最后一行：✅ 全部断言通过：11 个 app、…、inbox 收件箱（加/删/混写/队列/找不到提示）、Report.md 运行结果均符合预期
 
 # 2) 真实数据 dry run（不写仓库文件，只打印）
 GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py

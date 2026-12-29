@@ -39,7 +39,7 @@ SPEC = {
         "https://github.com/owner/repo  YouTube -iOS16\n"
         "删除 Reza, ytkace"
     ),
-    "done": "✅ 已推送\n约 1 分钟后看 APPS.md 的结果",
+    "done": "✅ 已推送\n约 1 分钟后看 Report.md 的结果",
 }
 
 

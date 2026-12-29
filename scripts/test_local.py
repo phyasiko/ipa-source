@@ -493,24 +493,27 @@ demo/diff-ok  diff-ok.ipa
 
     # ---- 自动断言（不用肉眼看输出） ----
     import json, re as _re
-    m = _re.search(r"──────── source\.json ────────\n(.*?)\n──────── APPS\.md", r.stdout, _re.S)
+    m = _re.search(r"──────── source\.json ────────\n(.*?)\n──────── Report\.md", r.stdout, _re.S)
     assert m, "没找到 source.json 输出段"
     src = json.loads(m.group(1))
-    # APPS.md 是运行结果报告：有问题的条目（跳过/报错）要写在最上面，其次是本次变化，最后才是成功清单
-    _md = _re.search(r"──────── APPS\.md ────────\n(.*?)\n──────── source-accel\.json", r.stdout, _re.S)
-    assert _md, "没找到 APPS.md 输出段"
+    # Report.md 是运行结果报告：有问题的条目（跳过/报错）要写在最上面，其次是本次变化，最后才是成功清单
+    _md = _re.search(r"──────── Report\.md ────────\n(.*?)\n──────── source-accel\.json", r.stdout, _re.S)
+    assert _md, "没找到 Report.md 输出段"
     _md = _md.group(1)
-    assert "## ⚠️ 需要处理（本轮未进源）" in _md, _md[:500]
-    _bad_pos = _md.index("## ⚠️ 需要处理（本轮未进源）")
-    _ok_pos = _md.index("## 本轮收录")
+    assert "## ⚠️ 未进源" in _md, _md[:500]
+    _bad_pos = _md.index("## ⚠️ 未进源")
+    _ok_pos = _md.index("## 收录清单")
     assert _bad_pos < _ok_pos, "错误/跳过条目应该排在成功清单前面"
     # 每条跳过原因都有落文案
     for _why in ("该 Release 没有 .ipa 资产", "有 2 个 .ipa", "bundleIdentifier 重复"):
         assert _why in _md, (_why, _md[:800])
-    # 首行是「运行结果」标题 + 一行统计
-    assert _md.lstrip().startswith("# 放纸源 · 运行结果"), _md[:120]
-    assert "成功 **11** 个" in _md and "跳过 **4** 条" in _md, _md[:300]
-    # 最新版无 .ipa → 回退到旧版，且 APPS.md 写明回退到哪个版本
+    # 首行是「运行报告」标题 + 一行统计
+    assert _md.lstrip().startswith("# 放纸源 · 运行报告"), _md[:120]
+    assert "收录 **11**" in _md and "跳过 **4**" in _md, _md[:300]
+    # 收录清单只保留关键列；末尾附一行源地址
+    assert "| 软件 | 版本 | 最低 iOS | 大小 | 通道 |" in _md, _md[:900]
+    assert "[直连源](" in _md and "[加速源](" in _md, _md[-400:]
+    # 最新版无 .ipa → 回退到旧版，且 Report.md 写明回退到哪个版本
     assert "最新版 v3.0 没有 .ipa，已回退到 v2.0" in _md, _md[:1500]
     apps = {a["bundleIdentifier"]: a for a in src["apps"]}
     expect = {
@@ -646,7 +649,7 @@ demo/diff-ok  diff-ok.ipa
     env2.pop("DRY_RUN", None)
     env2.update(SOURCE_FILE=os.path.join(outdir, "source.json"),
                 ACCEL_FILE=os.path.join(outdir, "source-accel.json"),
-                INDEX_FILE=os.path.join(outdir, "APPS.md"),
+                INDEX_FILE=os.path.join(outdir, "Report.md"),
                 ICON_DIR=os.path.join(outdir, "icons"),
                 META_CACHE=os.path.join(outdir, "meta-cache.json"))
     Handler.file_hits = 0
@@ -710,7 +713,7 @@ demo/diff-ok  diff-ok.ipa
     env4.update(APPS_FILE=inbox_links, INBOX_FILE=inbox_file,
                 SOURCE_FILE=os.path.join(inbox_dir, "source.json"),
                 ACCEL_FILE=os.path.join(inbox_dir, "source-accel.json"),
-                INDEX_FILE=os.path.join(inbox_dir, "APPS.md"),
+                INDEX_FILE=os.path.join(inbox_dir, "Report.md"),
                 ICON_DIR=os.path.join(inbox_dir, "icons"),
                 META_CACHE=os.path.join(inbox_dir, "meta-cache.json"))
     env4.pop("DRY_RUN", None)
@@ -732,20 +735,20 @@ demo/diff-ok  diff-ok.ipa
     assert r6.returncode == 0, r6.stderr[-1000:]
     assert "inbox.txt 并入" not in r6.stdout, "空收件箱不应再次合并"
 
-    # ---------- APPS.md 的「本次变化」：第二次跑同一份清单 → 不应把一切当新增 ----------
-    # 非 DRY_RUN 时 APPS.md 写进 INDEX_FILE（不打印），所以读文件
-    md_path = os.path.join(inbox_dir, "APPS.md")
+    # ---------- Report.md 的「本次变化」：第二次跑同一份清单 → 不应把一切当新增 ----------
+    # 非 DRY_RUN 时 Report.md 写进 INDEX_FILE（不打印），所以读文件
+    md_path = os.path.join(inbox_dir, "Report.md")
     # 先看第二次跑的结果（r6 之后文件已是第二次的内容）
     md6 = open(md_path, encoding="utf-8").read()
-    assert "本次没有新增、更新或移除。" in md6, md6[:400]
+    assert "本次无变化。" in md6, md6[:400]
     assert "🆕" not in md6 and "🔁" not in md6 and "🗑" not in md6, md6[:800]
     assert "| **Single应用**" in md6 and "2.0.0" in md6, md6[:800]
-    assert md6.lstrip().startswith("# 放纸源 · 运行结果"), md6[:120]
+    assert md6.lstrip().startswith("# 放纸源 · 运行报告"), md6[:120]
 
     # ---------- inbox 删除指令：写「删除 应用名」（可多个）→ 从 ipalinks.txt 删掉 ----------
     with open(inbox_file, "w", encoding="utf-8") as f:
         f.write("删除 single应用、ytkace\n")   # 软件名（忽略大小写）+ 项目名（repo），一行两个
-        f.write("删除 不存在XYZ\n")            # 找不到 → 要在 APPS.md 里提示
+        f.write("删除 不存在XYZ\n")            # 找不到 → 要在 Report.md 里提示
     r7 = subprocess.run([sys.executable, SCRIPT], env=env4, capture_output=True, text=True)
     assert r7.returncode == 0, r7.stderr[-1500:]
     merged7 = open(inbox_links, encoding="utf-8").read()
@@ -758,8 +761,8 @@ demo/diff-ok  diff-ok.ipa
     assert "com.demo.single" not in bids7 and "com.demo.ytk" not in bids7, bids7
     md7 = open(md_path, encoding="utf-8").read()
     assert "移除 **2**" in md7, md7[:300]
-    assert "🗑 **Single应用** `com.demo.single`" in md7, md7[:1500]
-    assert "🗑 **YTKACE** `com.demo.ytk`" in md7, md7[:1500]
+    assert "🗑 **Single应用**" in md7, md7[:1500]
+    assert "🗑 **YTKACE**" in md7, md7[:1500]
     assert "⚠️ 没找到要删除的「不存在XYZ」" in md7, md7[:1500]
 
     # ---------- 同一条消息里既加又删：链接行 + `删除 名字` 行混在一起 → 一次运行都生效 ----------
@@ -776,7 +779,7 @@ demo/diff-ok  diff-ok.ipa
     assert "com.demo.single" in bids8 and "com.demo.beta" not in bids8, bids8
     md8 = open(md_path, encoding="utf-8").read()
     assert "🆕 **Single应用**" in md8, md8[:1500]
-    assert "🗑 **Beta应用**" in md8 and "com.demo.beta" in md8, md8[:1500]
+    assert "🗑 **Beta应用**" in md8, md8[:1500]
 
     # ---------- 队列：连续多条（一条一个文本）→ 每次运行只消费一条，队首依次补进 inbox.txt ----------
     # 用 workflow 同款命令（scripts/inbox_queue.py push）写 3 条：inbox 空 → 第 1 条直接进 inbox.txt，
@@ -823,7 +826,7 @@ demo/diff-ok  diff-ok.ipa
     bids11 = {a["bundleIdentifier"] for a in src11["apps"]}
     assert "com.demo.beta" in bids11 and "com.demo.single" not in bids11, bids11
 
-    # ---------- 无效新增绝不落进 ipalinks.txt（只在 APPS.md 写明原因）----------
+    # ---------- 无效新增绝不落进 ipalinks.txt（只在 Report.md 写明原因）----------
     with open(inbox_file, "w", encoding="utf-8") as f:
         f.write(f"{base}/demo/noipa\n")        # 没有正式版 Release
         f.write(f"{base}/demo/ytkace\n")       # 多个 .ipa 没写关键词
@@ -835,7 +838,7 @@ demo/diff-ok  diff-ok.ipa
     assert "demo/ytkace  YouTube -iOS16" in merged12, "原本有效的行不该被动到：\n" + merged12
     md12 = open(md_path, encoding="utf-8").read()
     assert md12.count("➕ 未加入 ipalinks.txt") == 2, md12[:800]
-    assert "跳过 **0** 条" in md12, md12[:300]
+    assert "跳过 **0**" in md12, md12[:300]
 
     # ---------- 删除名字拼错一个字符：近似匹配也能从 ipalinks.txt 真删掉，并说明删了谁 ----------
     with open(inbox_file, "w", encoding="utf-8") as f:
@@ -858,7 +861,7 @@ demo/diff-ok  diff-ok.ipa
     env5.update(APPS_FILE=icon_links, INBOX_FILE=os.path.join(icon_dir, "inbox.txt"),
                 SOURCE_FILE=os.path.join(icon_dir, "source.json"),
                 ACCEL_FILE=os.path.join(icon_dir, "source-accel.json"),
-                INDEX_FILE=os.path.join(icon_dir, "APPS.md"),
+                INDEX_FILE=os.path.join(icon_dir, "Report.md"),
                 ICON_DIR=os.path.join(icon_dir, "icons"),
                 META_CACHE=os.path.join(icon_dir, "meta-cache.json"))
     r14 = subprocess.run([sys.executable, SCRIPT], env=env5, capture_output=True, text=True)
@@ -870,7 +873,7 @@ demo/diff-ok  diff-ok.ipa
     assert open(os.path.join(env5["ICON_DIR"], "com.demo.repoicon.png"), "rb").read() == \
         REPO_ICONS["demo/repo-icon/main/build/appicon.png"]
 
-    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、APPS.md 运行结果均符合预期")
+    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、Report.md 运行结果均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

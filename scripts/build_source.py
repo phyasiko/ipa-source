@@ -3,7 +3,7 @@
 ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生成：
   - source.json        直连版软件源（AltSource v2，SideStore / AltStore / LCSign 可直接添加）
   - source-accel.json  加速版软件源：结构相同，但 downloadURL 与图标 URL 都套了加速前缀
-  - APPS.md             人类可读的索引与本次抓取状态（含跳过原因）
+  - Report.md           人类可读的运行报告（收录清单、变化与异常）
 
 约定：
   - 方案 A 纯索引：不下载/不转存 IPA 到本仓库，downloadURL 直接指原项目 Release 资产链接
@@ -96,7 +96,7 @@ APPS_FILE = os.environ.get("APPS_FILE", "ipalinks.txt")
 # 收件箱 inbox.txt / 队列 inbox.queue/ 的读写都在 inbox_queue.py（路径也可用环境变量改）
 OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
 OUT_ACCEL = os.environ.get("ACCEL_FILE", "source-accel.json")
-OUT_MD = os.environ.get("INDEX_FILE", "APPS.md")
+OUT_MD = os.environ.get("INDEX_FILE", "Report.md")
 ICON_DIR = os.environ.get("ICON_DIR", "icons")          # app 图标存放目录（仓库内）
 ICON_URL_DIR = "icons"                                  # source.json 里图标 URL 的路径段
 META_CACHE_FILE = os.environ.get("META_CACHE", "meta-cache.json")
@@ -1034,7 +1034,7 @@ def resolve(entry: Entry) -> Info:
             inf.reason = aw
             return inf
         if rel is not cands[0]:
-            # 最新版没有 .ipa（比如只发了 Android 包）→ 用最近一个带 .ipa 的版本，并在 APPS.md 写明
+            # 最新版没有 .ipa（比如只发了 Android 包）→ 用最近一个带 .ipa 的版本，并在 Report.md 写明
             base = f"最新版 {cands[0]['tag_name']} 没有 .ipa，已回退到 {rel['tag_name']}"
             note = f"{note}；{base}" if note else base
     url = asset.get("browser_download_url") or ""
@@ -1155,13 +1155,13 @@ def _load_prev_versions() -> dict[str, tuple[str, str]]:
 
 def render(infos: list[Info], prev_versions: Optional[dict] = None,
            notices: Optional[list[str]] = None) -> tuple[dict, str]:
-    """返回 (直连源对象, APPS.md 文本)。
+    """返回 (直连源对象, Report.md 文本)。
 
     源对象单独返回（而不是字符串），加速版由同一个 dict 派生，避免「先序列化再
     反序列化」绕一圈——少一次解析、也少一处可能出错的格式假设。
 
-    APPS.md 是「一次运行的结果报告」：先写错误/跳过（有问题先看这里），再写
-    本次变化（新增 / 更新 / 移除），最后才是本次成功的条目清单。
+    Report.md 是「一次运行的结果报告」：顶部统计行给出收录 / 新增 / 更新 / 移除 / 跳过；
+    有问题先写未进源条目，随后是本次变化、收录清单与备注，末尾一行源地址。
     notices 是收件箱删除指令的反馈（没找到 / 匹配到多个），写在统计行下面。
     """
     apps = [i.app for i in infos if i.status == "ok" and i.app]
@@ -1192,16 +1192,14 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
     added = [i for i in ok_list if i.bundle_id not in prev]
     updated = [i for i in ok_list
                if i.bundle_id in prev and prev[i.bundle_id][0] != i.version]
-    same = [i for i in ok_list
-            if i.bundle_id in prev and prev[i.bundle_id][0] == i.version]
     removed = [b for b in prev if b not in cur]
 
     direct_url = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_JSON}"
     accel_url_direct = f"https://raw.githubusercontent.com/{SOURCE_REPO}/main/{OUT_ACCEL}"
 
-    L: list[str] = [f"# {SOURCE_NAME} · 运行结果", ""]
-    L += [f"**{now}** · 成功 **{len(ok_list)}** 个 · 跳过 **{len(bad_list)}** 条"
-          f" · 新增 **{len(added)}** · 更新 **{len(updated)}** · 移除 **{len(removed)}**", ""]
+    L: list[str] = [f"# {SOURCE_NAME} · 运行报告", ""]
+    L += [f"**{now}** · 收录 **{len(ok_list)}** · 新增 **{len(added)}**"
+          f" · 更新 **{len(updated)}** · 移除 **{len(removed)}** · 跳过 **{len(bad_list)}**", ""]
     for idx, n in enumerate(notices or []):
         if idx:
             L.append(">")
@@ -1211,36 +1209,34 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
 
     # ── 1) 先写问题（有错先看这里）─────────────────────────────
     if bad_list:
-        L += ["## ⚠️ 需要处理（本轮未进源）", ""]
+        L += ["## ⚠️ 未进源", ""]
         for i in sorted(bad_list, key=lambda x: x.line):
-            L.append(f"- 第 {i.line} 行 `{i.raw}`")
-            L.append(f"  - {i.reason}")
+            L.append(f"- 第 {i.line} 行 `{i.raw}`：{i.reason}")
         L.append("")
 
     # ── 2) 本次变化 ───────────────────────────────────────────
     if added or updated or removed:
         L += ["## 本次变化", ""]
         for i in sorted(added, key=lambda x: x.name.lower()):
-            L.append(f"- 🆕 **{i.name}** `{i.bundle_id}` {i.version}")
+            L.append(f"- 🆕 **{i.name}** {i.version}")
         for i in sorted(updated, key=lambda x: x.name.lower()):
-            L.append(f"- 🔁 **{i.name}** `{i.bundle_id}` {prev[i.bundle_id][0]} → {i.version}")
+            L.append(f"- 🔁 **{i.name}** {prev[i.bundle_id][0]} → {i.version}")
         for bid in sorted(removed, key=lambda b: (prev[b][1] or b).lower()):
             nm = prev[bid][1]
-            L.append(f"- 🗑 {f'**{nm}** `{bid}`' if nm else f'`{bid}`'}（已从 ipalinks.txt 移除）")
+            L.append(f"- 🗑 **{nm}**" if nm else f"- 🗑 `{bid}`")
         L.append("")
     else:
-        L += ["本次没有新增、更新或移除。", ""]
+        L += ["本次无变化。", ""]
 
     # ── 3) 本轮成功的条目 ──────────────────────────────────────
     if ok_list:
-        L += [f"## 本轮收录（{len(ok_list)}）", "",
-              "| 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |",
-              "|------|-----------|------|---------|------|------|------|"]
+        L += [f"## 收录清单（{len(ok_list)}）", "",
+              "| 软件 | 版本 | 最低 iOS | 大小 | 通道 |",
+              "|------|------|---------|------|------|"]
         for i in sorted(ok_list, key=lambda x: x.name.lower()):
             mb = f"{i.size / 1048576:.2f} MB" if i.size else "—"
-            asset = i.asset.replace("|", "\\|") if i.asset else "—"
-            L.append(f"| **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} "
-                     f"| {'beta' if i.beta else '正式'} | `{asset}` |")
+            L.append(f"| **{i.name}** | {i.version} | {i.min_os or '—'} | {mb} "
+                     f"| {'beta' if i.beta else '正式'} |")
         L.append("")
         # 有备注的条目（如「关键字匹配到多个」「beta 但用了正式版」「链接 tag 回退」）单列
         noted = [i for i in ok_list if i.note]
@@ -1250,15 +1246,11 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
                 L.append(f"- **{i.name}**：{i.note}")
             L.append("")
 
-    # ── 4) 怎么添加 ────────────────────────────────────────────
-    L += ["## 添加地址", "",
-          "直连源（SideStore / AltStore / LCSign）：", "",
-          "```", direct_url, "```", "",
-          "加速源（下载与图标都走加速前缀）：", "",
-          "```", accel_url_direct, "```", "",
-          f"- 加速前缀：`{ACCEL_PREFIX}`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）",
-          f"- 加速源也可用代理地址添加：`{accel_url(accel_url_direct)}`",
-          f"- 本轮共 {len(ok_list)} 个，与上一版相同的有 {len(same)} 个", ""]
+    # ── 4) 源地址（一行）───────────────────────────────────────
+    links = f"[直连源]({direct_url})"
+    if ACCEL_PREFIX:
+        links += f" · [加速源]({accel_url_direct})"
+    L += ["---", "", links, ""]
 
     return source, "\n".join(L)
 
@@ -1391,7 +1383,7 @@ def main() -> int:
             print(f"队列还有 {inbox_queue.pending()} 条：第 {nxt} 条已放进 inbox.txt，下一轮接着处理")
 
     # ipalinks.txt 是订阅源的唯一真实来源：先规范化，再应用「删除」和「已验证的新增」，
-    # 最后统一写回。无效的链接绝不落进 ipalinks.txt（只在 APPS.md 里说明原因）。
+    # 最后统一写回。无效的链接绝不落进 ipalinks.txt（只在 Report.md 里说明原因）。
     base_text = normalize_links_text(raw_text)
     entries = parse_apps(base_text)
     print(f"ipalinks.txt 解析出 {len(entries)} 条")
@@ -1476,7 +1468,7 @@ def main() -> int:
     if DRY_RUN:
         print("──────── source.json ────────")
         print(json_text)
-        print("──────── APPS.md ────────")
+        print(f"──────── {OUT_MD} ────────")
         print(md_text)
         if accel_text:
             print(f"──────── {OUT_ACCEL} ────────")

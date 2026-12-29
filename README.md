@@ -23,7 +23,7 @@
 - **图标完整**：App 图标直接从 IPA 内提取（多规则匹配，仓库图标与作者头像兜底）；源图标由仓库 `icon.png` 控制，均带内容哈希避免缓存陈旧。
 - **维护极简**：只需编辑 `ipalinks.txt`（一行一个 GitHub 链接），自动排序；支持多 IPA 关键字、排除词、`# beta`、具体版本链接与 `owner/repo` 简写。
 - **手机端管理**：内置 `inbox.txt` 收件箱与已签名 iOS 快捷指令，一次请求即可添加或删除；连续操作按队列依次处理，不会丢失或相互覆盖。
-- **健壮可控**：最多 8 路并发解析；单条出错仅跳过并记录原因；最新版无 IPA 自动回退旧版本；Bundle ID 去重；无效添加不污染清单；运行结果统一汇总到 `APPS.md`。
+- **健壮可控**：最多 8 路并发解析；单条出错仅跳过并记录原因；最新版无 IPA 自动回退旧版本；Bundle ID 去重；无效添加不污染清单；运行结果统一汇总到 `Report.md`。
 
 ## 添加软件源
 
@@ -74,7 +74,7 @@ https://github.com/owner/repo/releases/download/v1.2/app.ipa
 | 行尾 `# beta` | 最新预发布版；没有则退回最新正式版 |
 | 贴具体 IPA 链接 | 先找最新正式版的同名资产，没有才退回所贴 tag |
 
-- 最新版不含 `.ipa` 时自动向前回退到最近一个带 IPA 的版本，并在 `APPS.md` 备注（如 `dsh-Go` v2.3.3 无 IPA，取 v2.3.0）。
+- 最新版不含 `.ipa` 时自动向前回退到最近一个带 IPA 的版本，并在 `Report.md` 备注（如 `dsh-Go` v2.3.3 无 IPA，取 v2.3.0）。
 - 关键字不匹配、多个 IPA 未指定等情况只跳过该条并写明原因，不影响其他条目。
 - 同一项目重复条目自动去重；不同项目同 Bundle ID 只保留版本号高者；支持 `owner/repo` 简写。
 - 行尾关键字只用于挑选资产，不决定显示名称；软件名取自 IPA 的 `CFBundleDisplayName`。
@@ -82,13 +82,13 @@ https://github.com/owner/repo/releases/download/v1.2/app.ipa
 <details>
 <summary>收件箱与 iOS 快捷指令（可选）</summary>
 
-**收件箱 `inbox.txt`**：在 GitHub 网页直接编辑并保存。一行一条，链接语法同上，另可写 `删除 名字`（多个名字用空格 / 逗号 / 顿号分隔）。运行后，能解析出 IPA 的链接并入 `ipalinks.txt`，`删除` 命中条目被移除，随后清空 `inbox.txt`；解析失败的链接不写入清单，原因记入 `APPS.md`。添加与删除可混写在同一段输入中。删除支持软件名、项目名、Bundle ID、`owner/repo` 精确匹配，以及编辑距离 ≤ 1 的近似名和长度 ≥ 3 的子串。
+**收件箱 `inbox.txt`**：在 GitHub 网页直接编辑并保存。一行一条，链接语法同上，另可写 `删除 名字`（多个名字用空格 / 逗号 / 顿号分隔）。运行后，能解析出 IPA 的链接并入 `ipalinks.txt`，`删除` 命中条目被移除，随后清空 `inbox.txt`；解析失败的链接不写入清单，原因记入 `Report.md`。添加与删除可混写在同一段输入中。删除支持软件名、项目名、Bundle ID、`owner/repo` 精确匹配，以及编辑距离 ≤ 1 的近似名和长度 ≥ 3 的子串。
 
 **快捷指令** [`放纸源·更新.shortcut`](scripts/放纸源·更新.shortcut)（AEA1 已签名，iOS 15+ 可直接导入）：
 
 1. 将 `.shortcut` 下载到「文件」并点击，选择「添加快捷指令」
 2. 导入时填写 GitHub PAT（Fine-grained token，本仓库 `Contents: Read and write` 即可）
-3. 运行时粘贴内容（可同时含链接行与 `删除` 行），完成后立即推送；约 1 分钟后 `APPS.md` 可见结果
+3. 运行时粘贴内容（可同时含链接行与 `删除` 行），完成后立即推送；约 1 分钟后 `Report.md` 可见结果
 
 快捷指令只发送一次 `repository_dispatch`（内容置于 `client_payload.text`）。连续多条按先进先出处理：上一条未完成时新内容进入 `inbox.queue/`，处理完自动补位并再次触发，不会互相覆盖。
 
@@ -114,11 +114,11 @@ https://github.com/owner/repo/releases/download/v1.2/app.ipa
 | 快捷指令 / `repository_dispatch` | 写入收件箱并立即重新生成，多条按队列处理 |
 | 手动 Run workflow | 立即重新生成 |
 
-每次运行提交 `source.json`、`source-accel.json`、`APPS.md`、`ipalinks.txt`（排序后）、`icons/` 与 `meta-cache.json`。
+每次运行提交 `source.json`、`source-accel.json`、`Report.md`、`ipalinks.txt`（排序后）、`icons/` 与 `meta-cache.json`。
 
-## 运行报告 APPS.md
+## 运行报告 Report.md
 
-`APPS.md` 仅记录最近一次运行结果，自上而下为：时间与新增 / 更新 / 移除 / 跳过统计、⚠️ 需要处理（未进源条目及原因）、本次变化、本轮收录表（软件、Bundle ID、版本、最低 iOS、大小、通道、资产文件名）、备注与源地址。排查问题优先看顶部。
+`Report.md` 仅记录最近一次运行结果：顶部一行统计（时间与收录 / 新增 / 更新 / 移除 / 跳过），有未进源条目时先列出原因，随后是本次变化、收录清单（软件、版本、最低 iOS、大小、通道）与备注，末尾附直连 / 加速源链接。排查问题优先看未进源条目。
 
 ## 兼容性
 
