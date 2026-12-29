@@ -59,9 +59,6 @@ https://github.com/huami1314/GestaltX
 # HotCards
 https://github.com/NaiveTomcat/HotCards
 
-# LiveContainer
-https://github.com/LiveContainer/LiveContainer/releases LiveContainer.ipa #beta
-
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
