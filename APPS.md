@@ -1,10 +1,10 @@
 # 放纸源 · 运行结果
 
-**2026-12-29 05:53 UTC** · 成功 **13** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **1**
+**2026-12-29 06:07 UTC** · 成功 **13** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **0**
 
-## 本次变化
+> ➕ 未加入 ipalinks.txt `https://github.com/AsrielXuwu/swift-c001apk`：有 2 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：Swift-C001APK-unsigned.ipa, Swift-C001APK-v3.0.0-unsigned.ipa）
 
-- 🗑 **HotCards** `cn.naivetomcat.hotcards`（已从 ipalinks.txt 移除）
+本次没有新增、更新或移除。
 
 ## 本轮收录（13）
 
