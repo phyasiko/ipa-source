@@ -34,6 +34,63 @@
       "permissions": [],
       "version": "1.0.19"
     },
+    "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa": {
+      "bundle_id": "com.kdt.livecontainer",
+      "icon": "com.kdt.livecontainer.png",
+      "min_os": "15.0",
+      "name": "LiveContainer",
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "microphone",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "location",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "contacts",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "photos",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "music",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "speech-recognition",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "bluetooth",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "faceid",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "siri",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "motion",
+          "usageDescription": "The guest app is requesting for this permission."
+        },
+        {
+          "type": "background-fetch",
+          "usageDescription": "后台获取内容"
+        }
+      ],
+      "version": "3.8.18"
+    },
     "https://github.com/NaiveTomcat/HotCards/releases/download/v1.4.0/HotCards-unsigned.ipa": {
       "bundle_id": "cn.naivetomcat.hotcards",
       "icon": "cn.naivetomcat.hotcards.png",
@@ -257,6 +314,7 @@
     "com.huami.facet.png",
     "com.huami.gestultx.png",
     "com.jbdotparty.Erosion.png",
+    "com.kdt.livecontainer.png",
     "com.phyasiko.wxreadbashext.png",
     "com.pofl.fanqienoveldownloader.png",
     "com.sinspired.cloudflarebestip.png",
