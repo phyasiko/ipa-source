@@ -1,12 +1,12 @@
 # 放纸源 · 运行结果
 
-**2026-12-29 06:37 UTC** · 成功 **14** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **0** · 移除 **0**
+**2026-12-29 06:41 UTC** · 成功 **15** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **0** · 移除 **0**
 
-> ➕ 未加入 ipalinks.txt `https://github.com/lostfnm/hotd0g`：项目没有 GitHub Release
+## 本次变化
 
-本次没有新增、更新或移除。
+- 🆕 **HotCards** `cn.naivetomcat.hotcards` 1.4.0
 
-## 本轮收录（14）
+## 本轮收录（15）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
@@ -18,6 +18,7 @@
 | **Facet** | `com.huami.facet` | 0.4.0 | 16.0 | 3.77 MB | 正式 | `Facet_0.4.0.ipa` |
 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.28 | 14.0 | 8.24 MB | 正式 | `FanqieNovelDownloader-2026.12.28-1303-Fanqie.Novel.Downloader.ipa` |
 | **GestaltX** | `com.huami.gestultx` | 1.2.4 | 26.0 | 6.81 MB | 正式 | `GestaltX_1.2.4.ipa` |
+| **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.2 | 15.0 | 23.99 MB | 正式 | `PiliPlus_ios_2.2.2+5726.ipa` |
 | **Proxly** | `top.canmoqiu.proxly` | 26.14.0 | 18.0 | 21.90 MB | 正式 | `Proxly-iOS-26.14.ipa` |
 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.30 MB | 正式 | `Reza-13.5-b34674.ipa` |
@@ -45,4 +46,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 14 个，与上一版相同的有 14 个
+- 本轮共 15 个，与上一版相同的有 14 个
