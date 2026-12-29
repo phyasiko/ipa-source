@@ -65,6 +65,9 @@ https://github.com/CanMoqiu/Proxly
 # Regram-ios
 https://github.com/RegramDev/Regram-ios  Reza.ipa
 
+# swift-c001apk
+https://github.com/AsrielXuwu/swift-c001apk Swift-C001APK-unsigned
+
 # TiebaPure-iOS
 https://github.com/infinityf4p/TiebaPure-iOS
 

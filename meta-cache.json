@@ -1,5 +1,22 @@
 {
   "assets": {
+    "https://github.com/AsrielXuwu/swift-c001apk/releases/download/v3.0.0/Swift-C001APK-unsigned.ipa": {
+      "bundle_id": "app.asxw.s001.ios",
+      "icon": "app.asxw.s001.ios.png",
+      "min_os": "26.1",
+      "name": "S001",
+      "permissions": [
+        {
+          "type": "location",
+          "usageDescription": "用于在发布二手闲置动态时获取当前所在城市与交易位置。"
+        },
+        {
+          "type": "photos",
+          "usageDescription": "用于选择图片发布动态、回复或发送私信。"
+        }
+      ],
+      "version": "3.0.0"
+    },
     "https://github.com/CanMoqiu/Proxly/releases/download/v26.14.0/Proxly-iOS-26.14.ipa": {
       "bundle_id": "top.canmoqiu.proxly",
       "icon": "top.canmoqiu.proxly.png",
@@ -220,6 +237,7 @@
     }
   },
   "icons": [
+    "app.asxw.s001.ios.png",
     "app.swiftgram.ios.png",
     "com.example.piliplus.png",
     "com.huami.facet.png",
