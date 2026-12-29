@@ -1,10 +1,12 @@
 # 放纸源 · 运行结果
 
-**2026-12-29 06:41 UTC** · 成功 **15** 个 · 跳过 **0** 条 · 新增 **1** · 更新 **0** · 移除 **0**
+**2026-12-29 07:58 UTC** · 成功 **15** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **1** · 移除 **0**
+
+> ➕ 未加入 ipalinks.txt `https://github.com/LiveContainer/LiveContainer/releases #beta`：有 2 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：LiveContainer+SideStore.ipa, LiveContainer.ipa）
 
 ## 本次变化
 
-- 🆕 **HotCards** `cn.naivetomcat.hotcards` 1.4.0
+- 🔁 **Fanqie Novel Downloader** `com.pofl.fanqienoveldownloader` 2026.12.28 → 2026.12.29
 
 ## 本轮收录（15）
 
@@ -16,7 +18,7 @@
 | **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
 | **Facet** | `com.huami.facet` | 0.4.0 | 16.0 | 3.77 MB | 正式 | `Facet_0.4.0.ipa` |
-| **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.28 | 14.0 | 8.24 MB | 正式 | `FanqieNovelDownloader-2026.12.28-1303-Fanqie.Novel.Downloader.ipa` |
+| **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.29 | 14.0 | 9.12 MB | 正式 | `FanqieNovelDownloader-2026.12.29-642-Fanqie.Novel.Downloader.ipa` |
 | **GestaltX** | `com.huami.gestultx` | 1.2.4 | 26.0 | 6.81 MB | 正式 | `GestaltX_1.2.4.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.2 | 15.0 | 23.99 MB | 正式 | `PiliPlus_ios_2.2.2+5726.ipa` |
