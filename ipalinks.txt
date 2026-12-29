@@ -56,6 +56,9 @@ https://github.com/POf-L/Fanqie-novel-Downloader
 # GestaltX
 https://github.com/huami1314/GestaltX
 
+# Kazumi-Swift
+https://github.com/LinkPass888/Kazumi-Swift
+
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
