@@ -232,37 +232,6 @@
       ]
     },
     {
-      "name": "HotCards",
-      "bundleIdentifier": "cn.naivetomcat.hotcards",
-      "developerName": "NaiveTomcat",
-      "subtitle": "An ApplePay card customization tool build on Hotd0g",
-      "localizedDescription": "HotCards（NaiveTomcat/HotCards）：An ApplePay card customization tool build on Hotd0g",
-      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/cn.naivetomcat.hotcards.png?v=a09e598d",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "1.4.0",
-          "date": "2026-12-20T12:18:06Z",
-          "downloadURL": "https://github.com/NaiveTomcat/HotCards/releases/download/v1.4.0/HotCards-unsigned.ipa",
-          "size": 5370356,
-          "localizedDescription": "## 更新\n\n- **修复写入壁纸后 PosterBoard 崩溃**（#7）：iOS 18 及以上不再把同一个壁纸 UUID 写进两个扩展目录。PosterBoard 载入数据存储时遇到重复的 UUID 会在 `+[PFPosterCollection postersByUUID:]` 里崩溃，壁纸选择界面打不开。\n- **新增“移除重复的描述符”**：已经受影响的设备在壁纸标签页点一次即可恢复，现有壁纸保留。\n- **iOS 26 及以上改用配置方式写入**：描述符写入扩展的 `configurations` 目录，补上三个实例配置文件，并在数据存储的 SQLite 数据库里登记为用户壁纸，最后写入的一张成为当前选中的壁纸。iOS 26 起 PosterBoard 刷新扩展时会清空 `descriptors` 目录里的外来文件。\n- **写入前检查**：压缩包里找不到壁纸描述符时直接报错，不再把整个压缩包当成一个描述符写入。\n- **不再复制压缩包里的 Mac 残留文件**：复制时跳过 `__MACOSX`、`.DS_Store` 和 `._` 开头的文件。\n- **不再整体覆盖 PosterBoard 偏好文件**：只设置 `PBF_RESET_FILE_PROTECTIONS`，设备原有的其他键保持不变。\n\n## 安装\n\n`HotCards-unsigned.ipa` 未签名，安装前需要用你自己的证书签名：\n\n- **SideStore / AltStore**：在设备上用你的 Apple ID 签名并安装，免费账号每 7 天需要刷新一次。\n- **Sideloadly / Apple Configurator / Xcode**：在电脑上用开发者证书签名后安装。\n- **TrollStore**：在它支持的系统版本上可以直接安装。\n\n签名时 `application-identifier` 要与安装后的 bundle ID 一致，多数签名工具会自动处理，不要只改其中一个。\n\n安装后打开应用，进入“访问”标签页，点“运行访问检查”。\n",
-          "minOSVersion": "16.0"
-        }
-      ],
-      "version": "1.4.0",
-      "versionDate": "2026-12-20T12:18:06Z",
-      "size": 5370356,
-      "downloadURL": "https://github.com/NaiveTomcat/HotCards/releases/download/v1.4.0/HotCards-unsigned.ipa",
-      "versionDescription": "## 更新\n\n- **修复写入壁纸后 PosterBoard 崩溃**（#7）：iOS 18 及以上不再把同一个壁纸 UUID 写进两个扩展目录。PosterBoard 载入数据存储时遇到重复的 UUID 会在 `+[PFPosterCollection postersByUUID:]` 里崩溃，壁纸选择界面打不开。\n- **新增“移除重复的描述符”**：已经受影响的设备在壁纸标签页点一次即可恢复，现有壁纸保留。\n- **iOS 26 及以上改用配置方式写入**：描述符写入扩展的 `configurations` 目录，补上三个实例配置文件，并在数据存储的 SQLite 数据库里登记为用户壁纸，最后写入的一张成为当前选中的壁纸。iOS 26 起 PosterBoard 刷新扩展时会清空 `descriptors` 目录里的外来文件。\n- **写入前检查**：压缩包里找不到壁纸描述符时直接报错，不再把整个压缩包当成一个描述符写入。\n- **不再复制压缩包里的 Mac 残留文件**：复制时跳过 `__MACOSX`、`.DS_Store` 和 `._` 开头的文件。\n- **不再整体覆盖 PosterBoard 偏好文件**：只设置 `PBF_RESET_FILE_PROTECTIONS`，设备原有的其他键保持不变。\n\n## 安装\n\n`HotCards-unsigned.ipa` 未签名，安装前需要用你自己的证书签名：\n\n- **SideStore / AltStore**：在设备上用你的 Apple ID 签名并安装，免费账号每 7 天需要刷新一次。\n- **Sideloadly / Apple Configurator / Xcode**：在电脑上用开发者证书签名后安装。\n- **TrollStore**：在它支持的系统版本上可以直接安装。\n\n签名时 `application-identifier` 要与安装后的 bundle ID 一致，多数签名工具会自动处理，不要只改其中一个。\n\n安装后打开应用，进入“访问”标签页，点“运行访问检查”。\n",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "photos",
-          "usageDescription": "HotCards needs permission to save official Wallet card artwork to your Photo Library."
-        }
-      ]
-    },
-    {
       "name": "PiliPlus",
       "bundleIdentifier": "com.example.piliplus",
       "developerName": "bggRGjQaUbCoE",

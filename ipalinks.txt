@@ -56,9 +56,6 @@ https://github.com/POf-L/Fanqie-novel-Downloader
 # GestaltX
 https://github.com/huami1314/GestaltX
 
-# HotCards
-https://github.com/NaiveTomcat/HotCards
-
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
