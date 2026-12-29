@@ -1,12 +1,12 @@
 # 放纸源 · 运行结果
 
-**2026-12-29 04:10 UTC** · 成功 **14** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **3** · 移除 **0**
+**2026-12-29 05:51 UTC** · 成功 **14** 个 · 跳过 **0** 条 · 新增 **0** · 更新 **1** · 移除 **0**
+
+> ➕ 未加入 ipalinks.txt `https://github.com/AsrielXuwu/swift-c001apk`：有 2 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：Swift-C001APK-unsigned.ipa, Swift-C001APK-v3.0.0-unsigned.ipa）
 
 ## 本次变化
 
-- 🔁 **3uFPSync-iOS** `com.sociart.fpsync` 1.0.8 → 1.0.9
-- 🔁 **Fanqie Novel Downloader** `com.pofl.fanqienoveldownloader` 2026.12.27 → 2026.12.28
-- 🔁 **TiebaPure** `dev.infinityf4p.tiebapure` 1.4.15 → 1.5.0
+- 🔁 **Facet** `com.huami.facet` 0.2.6 → 0.4.0
 
 ## 本轮收录（14）
 
@@ -17,7 +17,7 @@
 | **Cloudflare Best IP** | `com.sinspired.cloudflarebestip` | 2.5.5 | 15.0 | 20.59 MB | 正式 | `CloudflareBestIP-ios-device-unsigned.ipa` |
 | **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
-| **Facet** | `com.huami.facet` | 0.2.6 | 16.0 | 2.50 MB | 正式 | `Facet_0.2.6.ipa` |
+| **Facet** | `com.huami.facet` | 0.4.0 | 16.0 | 3.77 MB | 正式 | `Facet_0.4.0.ipa` |
 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.28 | 14.0 | 8.24 MB | 正式 | `FanqieNovelDownloader-2026.12.28-1303-Fanqie.Novel.Downloader.ipa` |
 | **GestaltX** | `com.huami.gestultx` | 1.2.4 | 26.0 | 6.81 MB | 正式 | `GestaltX_1.2.4.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
@@ -47,4 +47,4 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
 
 - 加速前缀：`https://gh-proxy.com/`（换前缀改 `ACCEL_PREFIX` 环境变量后重跑 Action）
 - 加速源也可用代理地址添加：`https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json`
-- 本轮共 14 个，与上一版相同的有 11 个
+- 本轮共 14 个，与上一版相同的有 13 个
