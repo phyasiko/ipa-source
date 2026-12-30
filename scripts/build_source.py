@@ -3,8 +3,7 @@
 ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生成：
   - source.json        直连版软件源（AltSource v2，SideStore / AltStore / LCSign 可直接添加）
   - source-accel.json  加速版软件源：结构相同，但 downloadURL 与图标 URL 都套了加速前缀
-  - Report.md           人类可读的运行报告（收录清单为等宽代码块，不换行可横滑）
-  - Report.html         同一份报告的宽表网页版（手机浏览器打开必定不换行可横滑）
+  - Report.md           人类可读的运行报告（收录清单、变化与异常）
 
 约定：
   - 方案 A 纯索引：不下载/不转存 IPA 到本仓库，downloadURL 直接指原项目 Release 资产链接
@@ -36,7 +35,6 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import hashlib
-import html
 import json
 import os
 import plistlib
@@ -44,7 +42,6 @@ import re
 import struct
 import sys
 import time
-import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -100,8 +97,6 @@ APPS_FILE = os.environ.get("APPS_FILE", "ipalinks.txt")
 OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
 OUT_ACCEL = os.environ.get("ACCEL_FILE", "source-accel.json")
 OUT_MD = os.environ.get("INDEX_FILE", "Report.md")
-# Report.html 是给手机看的宽表版：完整 HTML + CSS，确保不换行、可左右滑动
-OUT_HTML = os.environ.get("REPORT_HTML_FILE") or os.path.join(os.path.dirname(OUT_MD), "Report.html")
 ICON_DIR = os.environ.get("ICON_DIR", "icons")          # app 图标存放目录（仓库内）
 ICON_URL_DIR = "icons"                                  # source.json 里图标 URL 的路径段
 META_CACHE_FILE = os.environ.get("META_CACHE", "meta-cache.json")
@@ -1158,129 +1153,16 @@ def _load_prev_versions() -> dict[str, tuple[str, str]]:
         return {}
 
 
-TABLE_COLS = ("软件", "Bundle ID", "版本", "最低 iOS", "大小", "通道", "资产")
-
-
-def _table_rows(ok_list: list[Info]) -> list[tuple[str, ...]]:
-    rows = []
-    for i in sorted(ok_list, key=lambda x: x.name.lower()):
-        mb = f"{i.size / 1048576:.2f} MB" if i.size else "—"
-        rows.append((str(i.name), str(i.bundle_id), str(i.version),
-                     str(i.min_os or "—"), mb, "beta" if i.beta else "正式",
-                     i.asset or "—"))
-    return rows
-
-
-def _display_width(s: str) -> int:
-    return sum(2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in s)
-
-
-def _report_pre_table(ok_list: list[Info]) -> list[str]:
-    """Report.md 清单用等宽代码块：不折行，可左右滑动。
-
-    多数手机 Markdown 预览器会把 HTML 表格的 style 过滤掉、仍按屏宽均分列宽，
-    所以正文用最通用的代码块承载宽表；带真正 CSS 的彩色表格另存 Report.html。
-    """
-    rows = _table_rows(ok_list)
-    widths = [_display_width(c) for c in TABLE_COLS]
-    for r in rows:
-        for idx, cell in enumerate(r):
-            widths[idx] = max(widths[idx], _display_width(cell))
-
-    def line(cells: tuple[str, ...]) -> str:
-        return "  ".join(c + " " * max(0, widths[i] - _display_width(c))
-                         for i, c in enumerate(cells))
-
-    L = ["```text", line(TABLE_COLS), line(tuple("-" * w for w in widths))]
-    L += [line(r) for r in rows]
-    L.append("```")
-    return L
-
-
-def _report_html(now: str, notices: list[str], bad_list: list[Info],
-                 added: list[Info], updated: list[Info], removed: list[str],
-                 prev: dict, ok_list: list[Info], noted: list[Info],
-                 source_name: str) -> str:
-    """宽表版报告：完整 HTML + CSS，不换行、可左右滑动，手机浏览器直接可看。"""
-    e = html.escape
-    parts = [
-        "<!doctype html>", '<html lang="zh-CN"><head><meta charset="utf-8">',
-        '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>{e(source_name)} · 运行报告</title>",
-        "<style>",
-        ":root{color-scheme:light dark}",
-        'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:20px;line-height:1.6}',
-        "h1{font-size:1.5rem;margin:0 0 8px}h2{font-size:1.15rem;margin:24px 0 10px}",
-        ".meta{opacity:.78;font-size:.92rem}.notice{border-left:3px solid #3580F0;padding:6px 12px;margin:8px 0}",
-        ".scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;"
-        "border:1px solid rgba(128,128,128,.35);border-radius:6px}",
-        "table{border-collapse:collapse;white-space:nowrap;width:max-content;min-width:100%;font-size:14px}",
-        "th,td{padding:8px 12px;border-bottom:1px solid rgba(128,128,128,.3);"
-        "text-align:left;white-space:nowrap}",
-        "th{font-weight:600;background:rgba(128,128,128,.1)}",
-        "tbody tr:nth-child(even){background:rgba(128,128,128,.05)}",
-        "code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}",
-        "ul{padding-left:20px}",
-        "</style></head><body>",
-        f"<h1>{e(source_name)} · 运行报告</h1>",
-        f'<p class="meta">{e(now)}</p>',
-    ]
-    for n in notices:
-        parts.append(f'<div class="notice">{e(n)}</div>')
-    if bad_list:
-        parts.append("<h2>⚠️ 未进源</h2><ul>")
-        for i in sorted(bad_list, key=lambda x: x.line):
-            parts.append(f"<li>第 {i.line} 行 <code>{e(i.raw)}</code>：{e(i.reason)}</li>")
-        parts.append("</ul>")
-    if added or updated or removed:
-        parts.append("<h2>本次变化</h2><ul>")
-        for i in sorted(added, key=lambda x: x.name.lower()):
-            parts.append(f"<li>🆕 <strong>{e(str(i.name))}</strong> {e(str(i.version))}</li>")
-        for i in sorted(updated, key=lambda x: x.name.lower()):
-            parts.append(f"<li>🔁 <strong>{e(str(i.name))}</strong> "
-                         f"{e(str(prev[i.bundle_id][0]))} → {e(str(i.version))}</li>")
-        for bid in sorted(removed, key=lambda b: (prev[b][1] or b).lower()):
-            nm = prev[bid][1]
-            parts.append(f"<li>🗑 <strong>{e(str(nm))}</strong></li>" if nm
-                         else f"<li>🗑 <code>{e(str(bid))}</code></li>")
-        parts.append("</ul>")
-    else:
-        parts.append("<p>本次无变化。</p>")
-    if ok_list:
-        parts.append('<div class="scroll"><table><thead><tr>')
-        for col in TABLE_COLS:
-            parts.append(f"<th>{e(col)}</th>")
-        parts.append("</tr></thead><tbody>")
-        for name, bid, ver, mos, mb, ch, asset in _table_rows(ok_list):
-            parts.append(
-                "<tr>"
-                f"<td><strong>{e(name)}</strong></td>"
-                f"<td><code>{e(bid)}</code></td>"
-                f"<td>{e(ver)}</td><td>{e(mos)}</td><td>{e(mb)}</td><td>{e(ch)}</td>"
-                f"<td><code>{e(asset)}</code></td>"
-                "</tr>"
-            )
-        parts.append("</tbody></table></div>")
-    if noted:
-        parts.append("<h2>备注</h2><ul>")
-        for i in sorted(noted, key=lambda x: x.name.lower()):
-            parts.append(f"<li><strong>{e(str(i.name))}</strong>：{e(str(i.note))}</li>")
-        parts.append("</ul>")
-    parts.append("</body></html>")
-    return "\n".join(parts) + "\n"
-
-
 def render(infos: list[Info], prev_versions: Optional[dict] = None,
-           notices: Optional[list[str]] = None) -> tuple[dict, str, str]:
-    """返回 (直连源对象, Report.md 文本, Report.html 文本)。
+           notices: Optional[list[str]] = None) -> tuple[dict, str]:
+    """返回 (直连源对象, Report.md 文本)。
 
     源对象单独返回（而不是字符串），加速版由同一个 dict 派生，避免「先序列化再
     反序列化」绕一圈——少一次解析、也少一处可能出错的格式假设。
 
-    Report.md 是「一次运行的结果报告」：顶部统计行给出收录 / 新增 / 更新 / 移除 / 跳过；
-    有问题先写未进源条目，随后是本次变化、收录清单；备注只在条目新增/更新那一轮出现。
+    Report.md 是「一次运行的结果报告」：顶部时间单独一行，换行写收录 / 新增 / 更新 / 移除 / 跳过；
+    有问题先写未进源条目，随后是本次变化、带分隔线的收录清单表格；备注只在条目新增/更新那一轮出现。
     notices 是收件箱删除指令的反馈（没找到 / 匹配到多个），写在统计行下面。
-    Report.html 是同一份报告的宽表版，手机浏览器打开必定不换行、可左右滑动。
     """
     apps = [i.app for i in infos if i.status == "ok" and i.app]
     source = {
@@ -1313,9 +1195,11 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
                if i.bundle_id in prev and prev[i.bundle_id][0] != i.version]
     removed = [b for b in prev if b not in cur]
 
-    L: list[str] = [f"# {SOURCE_NAME} · 运行报告", ""]
-    L += [f"**{now}** · 收录 **{len(ok_list)}** · 新增 **{len(added)}**"
-          f" · 更新 **{len(updated)}** · 移除 **{len(removed)}** · 跳过 **{len(bad_list)}**", ""]
+    # 时间独占一行，换行后再写统计，避免手机窄屏把整行挤成一团
+    L: list[str] = [f"# {SOURCE_NAME} · 运行报告", "", f"**{now}**", "",
+                    f"收录 **{len(ok_list)}** · 新增 **{len(added)}**"
+                    f" · 更新 **{len(updated)}** · 移除 **{len(removed)}**"
+                    f" · 跳过 **{len(bad_list)}**", ""]
     for idx, n in enumerate(notices or []):
         if idx:
             L.append(">")
@@ -1348,8 +1232,13 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
     noted = []
     if ok_list:
         L += [f"## 收录清单（{len(ok_list)}）", "",
-              "> 手机窄屏可左右滑动；彩色宽表见 [Report.html](Report.html)", ""]
-        L += _report_pre_table(ok_list)
+              "| 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |",
+              "|------|-----------|------|---------|------|------|------|"]
+        for i in sorted(ok_list, key=lambda x: x.name.lower()):
+            mb = f"{i.size / 1048576:.2f} MB" if i.size else "—"
+            asset = i.asset.replace("|", "\\|") if i.asset else "—"
+            L.append(f"| **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} "
+                     f"| {'beta' if i.beta else '正式'} | `{asset}` |")
         L.append("")
         # 备注只在「新增 / 更新」那一轮出现一次：回退、tag 指定等是一次性提示，
         # 不应每轮都重复打印；软件从 ipalinks.txt 删除后其条目自然也不再出现。
@@ -1361,9 +1250,7 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
                 L.append(f"- **{i.name}**：{i.note}")
             L.append("")
 
-    html_text = _report_html(now, notices or [], bad_list, added, updated,
-                             removed, prev, ok_list, noted, SOURCE_NAME)
-    return source, "\n".join(L), html_text
+    return source, "\n".join(L)
 
 
 def _write_icons(infos: list) -> set:
@@ -1566,7 +1453,7 @@ def main() -> int:
         # 上次就不在 source.json 里的（比如一直跳过/失败），🗑 变化里不会出现，这里补一句
         if h.bundle_id not in prev:
             notices.append(f"🗑 已从 ipalinks.txt 删除「{nm}」")
-    source, md_text, html_text = render(infos, prev, notices)
+    source, md_text = render(infos, prev, notices)
     json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
     accel_text = ""
     if ACCEL_PREFIX:
@@ -1584,8 +1471,6 @@ def main() -> int:
         if accel_text:
             print(f"──────── {OUT_ACCEL} ────────")
             print(accel_text)
-        print(f"──────── {os.path.basename(OUT_HTML)} ────────")
-        print(html_text)
         return 0
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         f.write(json_text)
@@ -1594,8 +1479,6 @@ def main() -> int:
             f.write(accel_text)
     with open(OUT_MD, "w", encoding="utf-8") as f:
         f.write(md_text)
-    with open(OUT_HTML, "w", encoding="utf-8") as f:
-        f.write(html_text)
     wanted_icons = _write_icons(infos)
     cache = {"assets": {u: META_CACHE[u] for u in META_CACHE if u in SEEN_URLS},
              "icons": sorted(wanted_icons)}
@@ -1612,7 +1495,7 @@ def main() -> int:
     json.loads(json_text)
     if accel_text:
         json.loads(accel_text)
-    print(f"已写出 {OUT_JSON} / {OUT_ACCEL if accel_text else '(无加速版)'} / {OUT_MD} / {OUT_HTML} / "
+    print(f"已写出 {OUT_JSON} / {OUT_ACCEL if accel_text else '(无加速版)'} / {OUT_MD} / "
           f"{ICON_DIR}（{len(wanted_icons)} 个图标）/ {META_CACHE_FILE}")
     return 0
 
