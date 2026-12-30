@@ -104,7 +104,7 @@
       ],
       "version": "13.5"
     },
-    "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre2/PiliPlus_ios_2.2.2%2B5726.ipa": {
+    "https://github.com/bggRGjQaUbCoE/PiliPlus/releases/download/2.2.2-pre3/PiliPlus_ios_2.2.2%2B5765.ipa": {
       "bundle_id": "com.example.piliplus",
       "icon": "com.example.piliplus.png",
       "min_os": "15.0",
@@ -240,7 +240,7 @@
       "permissions": [],
       "version": "2.5.5"
     },
-    "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.1.0-build3/3uFPSync-iOS-1.1.0-build3-unsigned.ipa": {
+    "https://github.com/soci-art/3uFPSync-iOS/releases/download/v1.1.0-build4/3uFPSync-iOS-1.1.0-build4-unsigned.ipa": {
       "bundle_id": "com.sociart.fpsync",
       "icon": "com.sociart.fpsync.png",
       "min_os": "15.0",
@@ -257,7 +257,6 @@
     "com.huami.facet.png",
     "com.huami.gestultx.png",
     "com.jbdotparty.Erosion.png",
-    "com.phyasiko.wxreadbashext.png",
     "com.pofl.fanqienoveldownloader.png",
     "com.sinspired.cloudflarebestip.png",
     "com.sociart.fpsync.png",
