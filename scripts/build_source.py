@@ -35,6 +35,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import hashlib
+import html
 import json
 import os
 import plistlib
@@ -1153,6 +1154,42 @@ def _load_prev_versions() -> dict[str, tuple[str, str]]:
         return {}
 
 
+def _report_table(ok_list: list[Info]) -> list[str]:
+    """收录清单用 HTML 表格：表头与单元格都不换行，窄屏外层可左右滑动。
+
+    Markdown 原生表格在手机渲染器里会把所有列压进屏宽，中文表头与长资产名必然折行；
+    用 overflow-x:auto + white-space:nowrap 让表格按内容自然撑宽，滚动交给容器。
+    """
+    e = html.escape
+    cell = "padding:8px 12px;border:1px solid rgba(128,128,128,.35);text-align:left;vertical-align:middle;"
+    head = cell + "font-weight:600;white-space:nowrap;"
+    body = cell + "white-space:nowrap;"
+    L = [
+        '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;">',
+        '<table style="border-collapse:collapse;min-width:max-content;white-space:nowrap;font-size:14px;">',
+        "<thead><tr>",
+    ]
+    for col in ("软件", "Bundle ID", "版本", "最低 iOS", "大小", "通道", "资产"):
+        L.append(f'<th style="{head}">{col}</th>')
+    L.append("</tr></thead><tbody>")
+    for i in sorted(ok_list, key=lambda x: x.name.lower()):
+        mb = f"{i.size / 1048576:.2f} MB" if i.size else "—"
+        asset = i.asset or "—"
+        L.append(
+            "<tr>"
+            f'<td style="{body}"><strong>{e(str(i.name))}</strong></td>'
+            f'<td style="{body}"><code>{e(str(i.bundle_id))}</code></td>'
+            f'<td style="{body}">{e(str(i.version))}</td>'
+            f'<td style="{body}">{e(str(i.min_os or "—"))}</td>'
+            f'<td style="{body}">{e(str(mb))}</td>'
+            f'<td style="{body}">{"beta" if i.beta else "正式"}</td>'
+            f'<td style="{body}"><code>{e(str(asset))}</code></td>'
+            "</tr>"
+        )
+    L += ["</tbody></table>", "</div>"]
+    return L
+
+
 def render(infos: list[Info], prev_versions: Optional[dict] = None,
            notices: Optional[list[str]] = None) -> tuple[dict, str]:
     """返回 (直连源对象, Report.md 文本)。
@@ -1227,14 +1264,8 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
 
     # ── 3) 本轮成功的条目 ──────────────────────────────────────
     if ok_list:
-        L += [f"## 收录清单（{len(ok_list)}）", "",
-              "| 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |",
-              "|------|-----------|------|---------|------|------|------|"]
-        for i in sorted(ok_list, key=lambda x: x.name.lower()):
-            mb = f"{i.size / 1048576:.2f} MB" if i.size else "—"
-            asset = i.asset.replace("|", "\\|") if i.asset else "—"
-            L.append(f"| **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} "
-                     f"| {'beta' if i.beta else '正式'} | `{asset}` |")
+        L += [f"## 收录清单（{len(ok_list)}）", ""]
+        L += _report_table(ok_list)
         L.append("")
         # 备注只在「新增 / 更新」那一轮出现一次：回退、tag 指定等是一次性提示，
         # 不应每轮都重复打印；软件从 ipalinks.txt 删除后其条目自然也不再出现。
