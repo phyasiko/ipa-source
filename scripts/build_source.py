@@ -107,6 +107,8 @@ SEEN_URLS: set = set()
 UA = "ipa-source-builder/1.0"
 RANGE_TAIL = 131072          # 尾部读取上限 128KB（EOCD + 中央目录）
 MAX_PLIST_BYTES = 1_500_000  # Info.plist 解压后上限
+MAX_CD_BYTES = 16 * 1024 * 1024    # 中央目录上限：来自不可信 zip，防止一次读入数 GB
+MAX_ENTRY_BYTES = 8 * 1024 * 1024  # 单个 zip 条目压缩数据上限（Info.plist / 图标远小于此值）
 BETA_FLAGS = {"beta", "测试版", "测试"}
 
 # Info.plist 隐私键 → SideStore PermissionType（见 sidestore-source-types PermissionType）
@@ -481,6 +483,8 @@ class RemoteZip:
             total_entries = struct.unpack_from("<Q", rec, 32)[0]
             cd_size = struct.unpack_from("<Q", rec, 40)[0]
             cd_offset = struct.unpack_from("<Q", rec, 48)[0]
+        if cd_size <= 0 or cd_size > MAX_CD_BYTES:
+            raise FetchError(f"zip 中央目录过大（{cd_size} 字节）")
         if cd_offset >= tail_start and cd_offset - tail_start + cd_size <= len(tail):
             cd = tail[cd_offset - tail_start: cd_offset - tail_start + cd_size]
         else:
@@ -518,6 +522,8 @@ class RemoteZip:
     def read_file(self, entry: dict) -> bytes:
         # local 头(30 字节) + 文件名/extra + 压缩数据：一次 Range 读完（省一次往返；
         # 文件名/extra 长度在头里才知道，所以前面多读 4KB 再按实际长度切）
+        if entry["csize"] <= 0 or entry["csize"] > MAX_ENTRY_BYTES:
+            raise FetchError(f"zip 条目过大（{entry['csize']} 字节）")
         blob = _get_range(self.url, entry["local_off"],
                           entry["local_off"] + 4096 + entry["csize"] - 1)
         if blob[:4] != b"PK\x03\x04":
@@ -531,7 +537,14 @@ class RemoteZip:
         if entry["method"] == 0:
             out = raw
         elif entry["method"] == 8:
-            out = zlib.decompress(raw, -15)
+            # 有界解压：最多解出 MAX_PLIST_BYTES + 1 字节，压缩炸弹不会先展开再检查
+            dobj = zlib.decompressobj(-15)
+            try:
+                out = dobj.decompress(raw, MAX_PLIST_BYTES + 1)
+            except zlib.error as e:
+                raise FetchError(f"zip 数据解压失败：{e}")
+            if dobj.unconsumed_tail:
+                raise FetchError("文件过大")
         else:
             raise FetchError(f"不支持的 zip 压缩方式 method={entry['method']}")
         if len(out) > MAX_PLIST_BYTES:
@@ -1109,12 +1122,21 @@ def semver_key(v: str) -> tuple:
     return tuple(nums + [0] * (4 - len(nums)))
 
 
+def _safe_resolve(entry: Entry) -> Info:
+    """resolve() 的隔离包装：单条出现任何未预期异常都只跳过该条，不拖垮整轮构建。"""
+    try:
+        return resolve(entry)
+    except Exception as e:  # noqa: BLE001 - 单条出错只跳过该条
+        return Info(line=entry.line_no, raw=entry.raw, owner=entry.owner, repo=entry.repo,
+                    beta=entry.beta, reason=f"内部错误：{type(e).__name__}: {e}")
+
+
 def build(entries: list[Entry]) -> list[Info]:
     if not entries:
         return []
     # 每条 resolve 以网络等待为主（Releases / repo / IPA Range）→ 并发跑；map 保证结果顺序不变
     with ThreadPoolExecutor(max_workers=min(8, len(entries))) as pool:
-        infos = list(pool.map(resolve, entries))
+        infos = list(pool.map(_safe_resolve, entries))
     # 同一 bundleIdentifier 只留版本最高的一条（其余标 skip 并注明）
     best: dict[str, Info] = {}
     for inf in infos:
@@ -1151,6 +1173,13 @@ def _load_prev_versions() -> dict[str, tuple[str, str]]:
         return out
     except Exception:
         return {}
+
+
+def _md_cell(value) -> str:
+    """Markdown 表格单元格转义：竖线、换行与反引号来自上游 IPA / Release，不能破坏表格。"""
+    s = str(value if value is not None else "")
+    s = s.replace("\r", " ").replace("\n", " ")
+    return s.replace("|", "\\|").replace("`", "'")
 
 
 def render(infos: list[Info], prev_versions: Optional[dict] = None,
@@ -1236,8 +1265,9 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
               "|------|-----------|------|---------|------|------|------|"]
         for i in sorted(ok_list, key=lambda x: x.name.lower()):
             mb = f"{i.size / 1048576:.2f} MB" if i.size else "—"
-            asset = i.asset.replace("|", "\\|") if i.asset else "—"
-            L.append(f"| **{i.name}** | `{i.bundle_id}` | {i.version} | {i.min_os or '—'} | {mb} "
+            asset = _md_cell(i.asset) if i.asset else "—"
+            L.append(f"| **{_md_cell(i.name)}** | `{_md_cell(i.bundle_id)}` | {_md_cell(i.version)} "
+                     f"| {_md_cell(i.min_os or '—')} | {mb} "
                      f"| {'beta' if i.beta else '正式'} | `{asset}` |")
         L.append("")
         # 备注只在「新增 / 更新」那一轮出现一次：回退、tag 指定等是一次性提示，
@@ -1247,7 +1277,7 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
         if noted:
             L += ["### 备注", ""]
             for i in sorted(noted, key=lambda x: x.name.lower()):
-                L.append(f"- **{i.name}**：{i.note}")
+                L.append(f"- **{_md_cell(i.name)}**：{_md_cell(i.note)}")
             L.append("")
 
     return source, "\n".join(L)

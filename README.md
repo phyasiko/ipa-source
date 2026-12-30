@@ -148,5 +148,6 @@ GH_TOKEN=github_pat_xxx python3 scripts/build_source.py
 ## 注意
 
 - 所有应用均来自第三方项目的公开 Release，本仓库仅维护索引、不托管安装包；应用内容与可用性由上游项目决定。
-- 加速前缀默认 `https://gh-proxy.com/`；如服务不可用，可在 workflow 中替换 `ACCEL_PREFIX` 或置空关闭加速版。
-- 快捷指令使用的 PAT 请按最小权限原则创建并妥善保管，不要提交到公开位置。
+- 加速前缀默认 `https://gh-proxy.com/`；该公共代理的可用性与传输内容完整性由第三方服务决定，如不可用或不放心，可在 workflow 中替换 `ACCEL_PREFIX` 或置空关闭加速版。
+- 快捷指令使用的 PAT 请按最小权限原则创建（Fine-grained，仅限本仓库 `Contents: Read and write`）并妥善保管，不要提交到公开位置、Issue、日志或截图；PAT 只保存在你本机的快捷指令里，建议定期到 GitHub Settings 轮换。
+- 本仓库不会在日志或生成物中输出任何 token / cookie；`Report.md`、`source.json` 只含公开的 Release 信息与从 IPA 内解析的元数据。

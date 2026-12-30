@@ -25,6 +25,7 @@ import os
 import re
 
 _NUM_FILE_RE = re.compile(r"(\d+)\.txt")
+MAX_TEXT_CHARS = 4096   # 单条收件箱文本上限：dispatch 内容不可信，不能无限撑大仓库
 
 
 def _inbox_file() -> str:
@@ -113,16 +114,20 @@ def push(text: str) -> str:
     text = (text or "").strip()
     if not text:
         return "内容为空，忽略（不写收件箱）"
+    suffix = ""
+    if len(text) > MAX_TEXT_CHARS:
+        text = text[:MAX_TEXT_CHARS]
+        suffix = f"（原内容过长，已截断到 {MAX_TEXT_CHARS} 字符）"
     if current().strip():
         os.makedirs(_queue_dir(), exist_ok=True)
         num = max((n for n, _ in _queue_entries()), default=0) + 1
         path = os.path.join(_queue_dir(), f"{num:06d}.txt")
         with open(path, "w", encoding="utf-8") as f:
             f.write(text + "\n")
-        return f"inbox.txt 还有更早的一条 → 新内容排到队列尾部：{path}"
+        return f"inbox.txt 还有更早的一条 → 新内容排到队列尾部：{path}{suffix}"
     with open(_inbox_file(), "w", encoding="utf-8") as f:
         f.write(text + "\n")
-    return f"inbox.txt 已写入：{text!r}"
+    return f"inbox.txt 已写入：{text!r}{suffix}"
 
 
 def main(argv: list[str]) -> int:

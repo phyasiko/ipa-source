@@ -28,7 +28,7 @@
 | `inbox.txt` | 收件箱：`快捷指令 dispatch` 由 workflow 写进来，或人工在网页上写。两种行：链接（语法同 `ipalinks.txt`）/ `删除 应用名`（可混在同一条里）。**一条 dispatch = 一条条目（整段文本）**，Action 每次只处理一条，处理完清空（文件保留，内容为空） | 用户手改；workflow 写入；Action 清空 |
 | `inbox.queue/` | 排队目录（**要入 git**，跨 run 传递）：`inbox.txt` 已有内容（上一条还没被处理）又来了新一条 → 新来的排进队尾 `inbox.queue/NNNNNN.txt`（编号越小越先，先进先出）。Action 消费完当前条会把队首补回 `inbox.txt` | workflow 写入；Action 消费 |
 | `scripts/inbox_queue.py` | 收件箱队列（先进先出）的唯一实现：`push / take / promote / pending / clear`。workflow 调 `push`、`pending`；生成器 import 同一份 | 维护者 |
-| `scripts/build_source.py` | 生成器（核心代码，约 1380 行） | 维护者 |
+| `scripts/build_source.py` | 生成器（核心代码，约 1500 行） | 维护者 |
 | `scripts/test_local.py` | 本地自测：起假 GitHub API + 假 IPA（支持 Range），跑全流程并断言 | 改代码后必跑 |
 | `scripts/make_shortcut.py` | 生成 `scripts/放纸源·更新.shortcut`（未签名 binary plist）。改完要用签名服务转 AEA1 才能导入 | 维护者 |
 | `scripts/放纸源·更新.shortcut` | **已签名（AEA1）**的 iOS 快捷指令：问一段文字（链接行 = 加，`删除 名字` 行 = 删，可混写）→ 一次 `POST /dispatches` → 显示「已推送」 | 由脚本生成后签名，勿手改 |
@@ -109,7 +109,7 @@ ipalinks.txt            inbox.txt（可空；来源：快捷指令 dispatch → 
   - 触发 `repository_dispatch`（`types: [shortcut]`）；快捷指令合并成一个 `放纸源·更新.shortcut`（5 个动作、一次 POST，输入里可混写链接行与 `删除 名字` 行）；旧的 添加/删除 两个已删。
   - `inbox.queue/` 先进先出（**要入 git**），队列有积压时提交不带 `[skip ci]`，清空后带。
   - 并发：写入前先 `git pull --rebase` 再决定写 inbox 还是队列；`git push` 被拒时 `git fetch` + `git pull --rebase -X ours` 重试（最多 3 次）；`inbox.queue` 不存在时不 `git add`（避免 pathspec 错）。
-- 门禁/数据：`gh_token` 在 `/tmp/gh_token`；推送用 `git push "https://x-access-token:$(cat /tmp/gh_token)@github.com/phyasiko/ipa-source.git" main`。
+- 凭据只放在本机环境变量（如 `GH_TOKEN`）或 CI Secrets 中，禁止写进仓库文件、脚本、文档或提交信息；曾在文档里出现过的 PAT 位置一律视为已泄露，应到 GitHub Settings 撤销并轮换。推送用 `git push "https://x-access-token:${GH_TOKEN}@github.com/phyasiko/ipa-source.git" main`。
 
 ---
 
@@ -122,7 +122,7 @@ python3 scripts/test_local.py
 
 # 2) 真实数据 dry run（不写仓库文件，只打印）
 GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
-# 期望：ipalinks.txt 解析出 10 条 / 成功 10 条（dsh-Go 回退到 2.3.0；ytkace 用 `YouTube -iOS16`）
+# 期望：ipalinks.txt 全部解析成功、跳过 0 条（个别项目最新版无 .ipa 时按设计回退到旧版）
 ```
 
 真实 dry run 后可以对比线上产物是否一致：
@@ -177,7 +177,7 @@ GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
 
 用户对本对话的其他硬性要求：
 
-- **PAT 不要删**：`/tmp/gh_token`（`chmod 600`，约 93 字节）中有用户提供的 GitHub PAT，**本对话里保留**，用于推送；用完不要 `rm`。
+- **凭据不落盘**：PAT 只通过本机环境变量 `GH_TOKEN` 传入，不要写入仓库内的任何文件、脚本、文档或项目资产；用过的 PAT 应定期到 GitHub Settings 轮换。
 - 推送或构建 Action 这类对外动作，**先有用户明确指令**再做（pstack 默认流程在这里让位于用户规则）。
 - 对 token 消耗敏感：别重复读大文件，别把长输出贴进回复。
 - 用户对「AI 痕迹」敏感：不要在代码/提交/文档里写「我是 AI」「由助手生成」之类的自称或客套话；说明文字用面向读者的第二人称「你」。
@@ -190,15 +190,15 @@ GH_TOKEN=<PAT> DRY_RUN=1 python3 scripts/build_source.py
 
 ```bash
 # 看最近一次 Action
-curl -s -H "Authorization: Bearer $(cat /tmp/gh_token)" \
+curl -s -H "Authorization: Bearer ${GH_TOKEN}" \
   "https://api.github.com/repos/phyasiko/ipa-source/actions/workflows/source.yml/runs?per_page=1" \
   | python3 -c "import sys,json; r=json.load(sys.stdin)['workflow_runs'][0]; print(r['run_number'], r['status'], r['conclusion'])"
 
-# 核对线上产物（直连 7 app / 加速版链接全走 gh-proxy）
+# 核对线上产物（直连源的 app 数量）
 curl -s https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json | python3 -c "import sys,json; print(len(json.load(sys.stdin)['apps']))"
 ```
 
-如果以后改动了需要推送：**用户明确同意后**再执行 `git push "https://x-access-token:$(cat /tmp/gh_token)@github.com/phyasiko/ipa-source.git" main`（PAT 在 `/tmp/gh_token`，用完别删文件）。
+如果以后改动了需要推送：**用户明确同意后**再执行 `git push "https://x-access-token:${GH_TOKEN}@github.com/phyasiko/ipa-source.git" main`（`GH_TOKEN` 只从环境变量读取，不要写进任何文件）。
 
 ---
 

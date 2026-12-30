@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 快捷指令只发一次 dispatch，这里把整段 text 写进收件箱，后面和手工改 inbox.txt 走同一条路。
       # 队列规则（先进先出）都在 scripts/inbox_queue.py：inbox.txt 空 → 写 inbox.txt；
