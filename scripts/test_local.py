@@ -511,10 +511,15 @@ demo/diff-ok  diff-ok.ipa
     assert _md.lstrip().startswith("# 放纸源 · 运行报告"), _md[:120]
     assert "收录 **11**" in _md and "跳过 **4**" in _md, _md[:300]
     # 收录清单保留详细列（软件 / Bundle ID / 版本 / 最低 iOS / 大小 / 通道 / 资产），
-    # 且改用不换行 + 横向滚动的 HTML 表格；末尾不再附源地址
+    # 正文用等宽代码块（不换行、可横滑），另出 Report.html 宽表版；末尾不再附源地址
+    assert "```text" in _md and "[Report.html](Report.html)" in _md, _md[:900]
+    _head = _md.split("```text", 1)[1].splitlines()[1]
     for _col in ("软件", "Bundle ID", "版本", "最低 iOS", "大小", "通道", "资产"):
-        assert f">{_col}</th>" in _md, (_col, _md[:900])
-    assert "overflow-x:auto" in _md and "white-space:nowrap" in _md, _md[:900]
+        assert _col in _head, (_col, _head)
+    assert "北京时间" in _md, _md[:300]
+    _html_out = _re.search(r"──────── Report\.html ────────\n(.*)", r.stdout, _re.S)
+    assert _html_out, "DRY_RUN 没打印 Report.html"
+    assert "overflow-x:auto" in _html_out.group(1) and "white-space:nowrap" in _html_out.group(1)
     assert "[直连源](" not in _md and "[加速源](" not in _md, _md[-400:]
     # 最新版无 .ipa → 回退到旧版，且 Report.md 写明回退到哪个版本（新增那一轮出现一次）
     assert "最新版 v3.0 没有 .ipa，已回退到 v2.0" in _md, _md[:1500]
@@ -573,7 +578,7 @@ demo/diff-ok  diff-ok.ipa
                    "有 2 个 .ipa", "bundleIdentifier 重复"):
         assert reason in r.stdout, reason
     # ---------- 加速版 source-accel.json ----------
-    _ma = _re.search(r"──────── source-accel\.json ────────\n(.*)\Z", r.stdout, _re.S)
+    _ma = _re.search(r"──────── source-accel\.json ────────\n(.*?)\n──────── Report\.html ────────", r.stdout, _re.S)
     assert _ma, "没找到 source-accel.json 输出段"
     asrc = json.loads(_ma.group(1))
     ACCEL = "https://gh-proxy.com/"
@@ -669,6 +674,11 @@ demo/diff-ok  diff-ok.ipa
     assert len(icons) == 10, icons                  # 11 个 app，其中 diff 没 PNG 图标
     for bid in ("com.demo.multi.official", "com.demo.beta", "com.demo.oldlink"):
         assert f"{bid}.png" in icons, (bid, icons)
+    html_path = os.path.join(outdir, "Report.html")
+    assert os.path.exists(html_path), "没写出 Report.html"
+    html_text = open(html_path, encoding="utf-8").read()
+    assert "overflow-x:auto" in html_text and "white-space:nowrap" in html_text
+    assert "北京时间" in html_text and "com.demo.single" in html_text
     assert os.path.exists(os.path.join(outdir, "meta-cache.json"))
     cache = json.load(open(os.path.join(outdir, "meta-cache.json"), encoding="utf-8"))
     assert cache.get("assets") and cache.get("icons"), "缓存结构不对"
@@ -747,7 +757,7 @@ demo/diff-ok  diff-ok.ipa
     assert "🆕" not in md6 and "🔁" not in md6 and "🗑" not in md6, md6[:800]
     # 备注只在新增/更新那一轮出现一次，后续无变化运行不再重复打印
     assert "### 备注" not in md6 and "最新版 v3.0 没有 .ipa" not in md6, md6[:1500]
-    assert "<strong>Single应用</strong>" in md6 and "2.0.0" in md6, md6[:800]
+    assert "Single应用" in md6 and "2.0.0" in md6, md6[:800]
     assert md6.lstrip().startswith("# 放纸源 · 运行报告"), md6[:120]
 
     # ---------- inbox 删除指令：写「删除 应用名」（可多个）→ 从 ipalinks.txt 删掉 ----------
