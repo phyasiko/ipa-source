@@ -11,6 +11,9 @@
 
 </div>
 
+> **来源与许可**：本项目由 [phyasiko](https://github.com/phyasiko) 创建，原始仓库为 [phyasiko/ipa-source](https://github.com/phyasiko/ipa-source)，采用 [CC BY-NC-SA 4.0](LICENSE) 许可。
+> 任何 fork、转载或衍生版本**必须保留本段署名与原仓库链接，不得移除或改写来源声明，也不得将衍生仓库宣称为原创或原始项目**。
+
 ## 简介
 
 放纸源（`ipa-source`）是一个可直接添加到 SideStore、AltStore 与 LCSign 的个人 IPA 软件源。仓库只维护索引、不转存安装包：`source.json` 中的 `downloadURL` 直接指向上游项目公开的 GitHub Release 资产，由 GitHub Actions 每日自动生成并刷新。
@@ -140,7 +143,7 @@ python3 scripts/test_local.py
 本地生成源文件：
 
 ```bash
-GH_TOKEN=github_pat_xxx python3 scripts/build_source.py
+GH_TOKEN="<你的 GitHub PAT>" python3 scripts/build_source.py
 ```
 
 可选环境变量：`SOURCE_NAME`、`SOURCE_ID`、`SOURCE_SUBTITLE`、`SOURCE_ICON`、`SOURCE_REPO`、`ACCEL_PREFIX`（设为空串关闭加速版）、`DRY_RUN`。
@@ -151,3 +154,4 @@ GH_TOKEN=github_pat_xxx python3 scripts/build_source.py
 - 加速前缀默认 `https://gh-proxy.com/`；该公共代理的可用性与传输内容完整性由第三方服务决定，如不可用或不放心，可在 workflow 中替换 `ACCEL_PREFIX` 或置空关闭加速版。
 - 快捷指令使用的 PAT 请按最小权限原则创建（Fine-grained，仅限本仓库 `Contents: Read and write`）并妥善保管，不要提交到公开位置、Issue、日志或截图；PAT 只保存在你本机的快捷指令里，建议定期到 GitHub Settings 轮换。
 - 本仓库不会在日志或生成物中输出任何 token / cookie；`Report.md`、`source.json` 只含公开的 Release 信息与从 IPA 内解析的元数据。
+- 基于本项目创建衍生仓库时，请在 README 显著位置标注「基于 [phyasiko/ipa-source](https://github.com/phyasiko/ipa-source) 修改」，并保留 `LICENSE` 以及 `source.json`、`source-accel.json`、`Report.md` 中的来源声明；移除署名或冒称原创不在许可范围内。

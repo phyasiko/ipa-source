@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
 ipa-source 生成器：读取 ipalinks.txt（一行一个 GitHub 链接），生成：
+
+Copyright (c) 2026 phyasiko · 原始仓库 https://github.com/phyasiko/ipa-source
+许可：CC BY-NC-SA 4.0（见 LICENSE）；衍生与 fork 必须保留本署名与来源链接。
   - source.json        直连版软件源（AltSource v2，SideStore / AltStore / LCSign 可直接添加）
   - source-accel.json  加速版软件源：结构相同，但 downloadURL 与图标 URL 都套了加速前缀
   - Report.md           人类可读的运行报告（收录清单、变化与异常）
@@ -1198,7 +1201,8 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
         "name": SOURCE_NAME,
         "identifier": SOURCE_ID,
         "subtitle": SOURCE_SUBTITLE,
-        "description": f"{SOURCE_SUBTITLE}；由 ipalinks.txt 每日自动生成（GitHub Actions）",
+        "description": (f"{SOURCE_SUBTITLE}；源自 https://github.com/{SOURCE_REPO} ，"
+                        "由 ipalinks.txt 自动生成（CC BY-NC-SA 4.0，衍生请保留署名）"),
         "iconURL": SOURCE_ICON,
         # LCSign / 轻松签 系的源结构里，源图标字段不是 iconURL。实测它的二进制里有
         # 两个键：sourceIcon（Swift Codable 的 CodingKeys）和 sourceicon（全小写，
@@ -1279,6 +1283,12 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
             for i in sorted(noted, key=lambda x: x.name.lower()):
                 L.append(f"- **{_md_cell(i.name)}**：{_md_cell(i.note)}")
             L.append("")
+
+    # 归属随每次构建自动写入产物：即使衍生仓库改了 README，订阅客户端仍能看到来源。
+    L += ["---", "",
+          f"> 由 [{SOURCE_REPO}](https://github.com/{SOURCE_REPO}) 自动生成 · "
+          "署名-非商业性使用-相同方式共享 4.0（[LICENSE](LICENSE)）；"
+          "fork / 衍生使用请保留署名与原仓库链接。", ""]
 
     return source, "\n".join(L)
 

@@ -518,6 +518,9 @@ demo/diff-ok  diff-ok.ipa
     assert "|------|-----------|------|---------|------|------|------|" in _md, _md[:900]
     assert "Report.html" not in _md, _md[:900]
     assert "[直连源](" not in _md and "[加速源](" not in _md, _md[-400:]
+    # 产物署名随构建自动写入源与报告，防止衍生仓库抹掉出处
+    assert "phyasiko/ipa-source" in src["description"] and "CC BY-NC-SA 4.0" in src["description"]
+    assert "phyasiko/ipa-source" in _md and "CC BY-NC-SA 4.0" in _md, _md[-400:]
     # 最新版无 .ipa → 回退到旧版，且 Report.md 写明回退到哪个版本（新增那一轮出现一次）
     assert "最新版 v3.0 没有 .ipa，已回退到 v2.0" in _md, _md[:1500]
     apps = {a["bundleIdentifier"]: a for a in src["apps"]}
