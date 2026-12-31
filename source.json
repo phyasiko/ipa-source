@@ -263,6 +263,85 @@
       ]
     },
     {
+      "name": "Ouro",
+      "bundleIdentifier": "app.ouro.host",
+      "developerName": "mengangs",
+      "subtitle": "Native iOS app signing and isolated app container utility for iPhone (iOS 18+). ",
+      "localizedDescription": "Ouro（mengangs/Ouro）：Native iOS app signing and isolated app container utility for iPhone (iOS 18+). Official releases & checksums.",
+      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/app.ouro.host.png?v=7dfb6b0f",
+      "tintColor": "#3580F0",
+      "versions": [
+        {
+          "version": "0.4.6",
+          "date": "2026-12-28T16:16:50Z",
+          "downloadURL": "https://github.com/mengangs/Ouro/releases/download/v0.4.6/OuroApp.ipa",
+          "size": 15405845,
+          "localizedDescription": "## Ouro v0.4.6 (Build 17)\n\n### 中文更新说明\n- **彻底修复自备证书导入静默退场与文件夹无法选中问题**：\n  - 修复导入 `.p12` / `.mobileprovision` / `.zip` 证书包报错时弹窗直接静默关闭且不显示错误原因的问题；现在在导入页内清晰展示错误原因，精准区分「需要填写证书口令」与「证书口令不正确」，口令错误时不再丢弃已选压缩包。\n  - 将自签下不可用的「文件夹导入」升级为自签完全可用的 **「多选文件导入」**（一次多选 `.p12` + `.mobileprovision` + 密码文件），并在「分别选文件」新增可选口令文件读取；升级密码提取引擎，支持无扩展名口令文件（如 `密码`、`口令`、`password`、`pwd`）。\n- **同步提供通用第三方侧载版 `OuroApp-Universal.ipa` 与同版本一键原地升级完整版**：\n  - 针对 SideStore、iloader、AltStore、Sideloadly 等部分外部工具安装含扩展完整版偶发报错或个人额度紧张的场景，同步提供零扩展、仅占 1 个免费 App ID 的 **`OuroApp-Universal.ipa`**。\n  - 安装通用版进入 Ouro 后，点击组件提示中的 **「下载完整版原地覆盖启用」**（支持同版本原地覆盖），即可通过 Ouro 自研签名引擎补齐全部扩展能力。\n- **个人 Apple 账号与企业 / 自备证书全面双模并存**：\n  - 「续签 / 证书」页顶部新增 `[ 个人账号 | 企业 / 自备证书 ]` 快速切换栏；首页与「已签应用」同屏展示两套签名来源的应用且互不隐藏，重签与管理操作均按所属签名方式独立执行。\n  - IPA 导入配置页新增 `[ 容器导入 | 证书安装 | Apple ID 安装 ]` 三选一快捷方式。\n- **「发现」页全面升级：专属图标、软件源自动分类与万级目录分页**：\n  - 为「发现」底栏定制纯净放大镜矢量图标，重构顶部遥测条、横向来源胶囊筛选、独立「管理订阅源」抽屉与横向卡片化「源动态」。\n  - 为未自带分类字段的大型第三方软件源新增多字段解析 + 智能自动归类，并对超大型源启用 120 项分页按需加载。\n- **无线配对序列号标识化 & Apple ID 登录一键换线重试**：\n  - 将无线配对设备序列号由 `AAAAAAAAAAAA` 替换为清晰易识别的 `OUROPAIRING0`。\n  - Apple ID 登录遇环境校验或握手异常时，弹窗直接提供 **「切换线路并重试」** 一键轮换内置验证线路并重试；优化「固定到主屏幕」说明文案。\n\n---\n\n### English Release Notes\n- **Fixed Silent Certificate Import Dismissal & Self-Signed Multi-File Import**:\n  - Fixed silent sheet dismissal when `.p12` / `.mobileprovision` / `.zip` imports fail; errors now display clearly inside the sheet, distinguish missing vs. wrong passwords, and retain selected ZIP archives for immediate retry.\n  - Replaced the self-signed-incompatible folder picker with **Multi-File Import** (`asCopy: true`), added optional password file picking in **Select Separately**, and supported extensionless password files (`password`, `pwd`, etc.).\n- **Added Universal Sideload IPA (`OuroApp-Universal.ipa`) & Same-Version In-Place Full Upgrade**:\n  - Added zero-extension, 1-App-ID **`OuroApp-Universal.ipa`** for 100% compatibility with SideStore, iloader, AltStore, and Sideloadly, plus 1-tap same-version in-place upgrade",
+          "minOSVersion": "17.0"
+        }
+      ],
+      "version": "0.4.6",
+      "versionDate": "2026-12-28T16:16:50Z",
+      "size": 15405845,
+      "downloadURL": "https://github.com/mengangs/Ouro/releases/download/v0.4.6/OuroApp.ipa",
+      "versionDescription": "## Ouro v0.4.6 (Build 17)\n\n### 中文更新说明\n- **彻底修复自备证书导入静默退场与文件夹无法选中问题**：\n  - 修复导入 `.p12` / `.mobileprovision` / `.zip` 证书包报错时弹窗直接静默关闭且不显示错误原因的问题；现在在导入页内清晰展示错误原因，精准区分「需要填写证书口令」与「证书口令不正确」，口令错误时不再丢弃已选压缩包。\n  - 将自签下不可用的「文件夹导入」升级为自签完全可用的 **「多选文件导入」**（一次多选 `.p12` + `.mobileprovision` + 密码文件），并在「分别选文件」新增可选口令文件读取；升级密码提取引擎，支持无扩展名口令文件（如 `密码`、`口令`、`password`、`pwd`）。\n- **同步提供通用第三方侧载版 `OuroApp-Universal.ipa` 与同版本一键原地升级完整版**：\n  - 针对 SideStore、iloader、AltStore、Sideloadly 等部分外部工具安装含扩展完整版偶发报错或个人额度紧张的场景，同步提供零扩展、仅占 1 个免费 App ID 的 **`OuroApp-Universal.ipa`**。\n  - 安装通用版进入 Ouro 后，点击组件提示中的 **「下载完整版原地覆盖启用」**（支持同版本原地覆盖），即可通过 Ouro 自研签名引擎补齐全部扩展能力。\n- **个人 Apple 账号与企业 / 自备证书全面双模并存**：\n  - 「续签 / 证书」页顶部新增 `[ 个人账号 | 企业 / 自备证书 ]` 快速切换栏；首页与「已签应用」同屏展示两套签名来源的应用且互不隐藏，重签与管理操作均按所属签名方式独立执行。\n  - IPA 导入配置页新增 `[ 容器导入 | 证书安装 | Apple ID 安装 ]` 三选一快捷方式。\n- **「发现」页全面升级：专属图标、软件源自动分类与万级目录分页**：\n  - 为「发现」底栏定制纯净放大镜矢量图标，重构顶部遥测条、横向来源胶囊筛选、独立「管理订阅源」抽屉与横向卡片化「源动态」。\n  - 为未自带分类字段的大型第三方软件源新增多字段解析 + 智能自动归类，并对超大型源启用 120 项分页按需加载。\n- **无线配对序列号标识化 & Apple ID 登录一键换线重试**：\n  - 将无线配对设备序列号由 `AAAAAAAAAAAA` 替换为清晰易识别的 `OUROPAIRING0`。\n  - Apple ID 登录遇环境校验或握手异常时，弹窗直接提供 **「切换线路并重试」** 一键轮换内置验证线路并重试；优化「固定到主屏幕」说明文案。\n\n---\n\n### English Release Notes\n- **Fixed Silent Certificate Import Dismissal & Self-Signed Multi-File Import**:\n  - Fixed silent sheet dismissal when `.p12` / `.mobileprovision` / `.zip` imports fail; errors now display clearly inside the sheet, distinguish missing vs. wrong passwords, and retain selected ZIP archives for immediate retry.\n  - Replaced the self-signed-incompatible folder picker with **Multi-File Import** (`asCopy: true`), added optional password file picking in **Select Separately**, and supported extensionless password files (`password`, `pwd`, etc.).\n- **Added Universal Sideload IPA (`OuroApp-Universal.ipa`) & Same-Version In-Place Full Upgrade**:\n  - Added zero-extension, 1-App-ID **`OuroApp-Universal.ipa`** for 100% compatibility with SideStore, iloader, AltStore, and Sideloadly, plus 1-tap same-version in-place upgrade",
+      "beta": false,
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "Apps inside Ouro may request camera access for scanning, photos, or video calls."
+        },
+        {
+          "type": "microphone",
+          "usageDescription": "Apps inside Ouro may request microphone access for voice input, recording, or calls."
+        },
+        {
+          "type": "location",
+          "usageDescription": "Apps inside Ouro may request your location while in use."
+        },
+        {
+          "type": "contacts",
+          "usageDescription": "Apps inside Ouro may request access to your contacts."
+        },
+        {
+          "type": "photos",
+          "usageDescription": "Ouro and its apps may request photo library access to pick icons, images, or media."
+        },
+        {
+          "type": "reminders",
+          "usageDescription": "Apps inside Ouro may request access to Reminders."
+        },
+        {
+          "type": "music",
+          "usageDescription": "Apps inside Ouro may request access to your media library."
+        },
+        {
+          "type": "speech-recognition",
+          "usageDescription": "Apps inside Ouro may request speech recognition access."
+        },
+        {
+          "type": "bluetooth",
+          "usageDescription": "Apps inside Ouro may use Bluetooth to connect to accessories or peripherals."
+        },
+        {
+          "type": "calendars",
+          "usageDescription": "Apps inside Ouro may read or create calendar events."
+        },
+        {
+          "type": "faceid",
+          "usageDescription": "Apps inside Ouro may use Face ID for sign-in or unlocking."
+        },
+        {
+          "type": "motion",
+          "usageDescription": "Apps inside Ouro may request motion and fitness data."
+        },
+        {
+          "type": "background-fetch",
+          "usageDescription": "后台获取内容"
+        }
+      ]
+    },
+    {
       "name": "PiliPlus",
       "bundleIdentifier": "com.example.piliplus",
       "developerName": "bggRGjQaUbCoE",
@@ -311,19 +390,19 @@
       "tintColor": "#3580F0",
       "versions": [
         {
-          "version": "26.14.0",
-          "date": "2026-12-21T17:04:25Z",
-          "downloadURL": "https://github.com/CanMoqiu/Proxly/releases/download/v26.14.0/Proxly-iOS-26.14.ipa",
-          "size": 22959297,
-          "localizedDescription": "## 更新内容\n\n- 新增 OpenClash 离线演示，支持体验首页、代理和连接功能。\n- 新增应用配置备份与恢复，支持迁移设备档案、使用偏好和首页布局。\n- 初步支持 sing-box 和 PassWall，提供服务运行管理功能。\n- 代理与连接页面统一使用 Zashboard。\n- 新增应用缓存清理功能。\n- 支持选择接收正式版或测试版更新。\n- 优化 YAML 配置编辑与文件管理。\n- Android 新增分架构安装包，减小下载体积。\n- 修复了已知问题。\n\n## 重要说明\n\n- Android 提供通用包、ARM64 和 x86_64 三种安装包，任选其一即可。不确定设备架构时请选择通用包。\n\n## 版本信息\n\n- 版本：26.14\n- 平台：Android 7.0+、iOS 18+\n- Android APK（通用）SHA-256：`2c557fb6049646cb81f05ac113cfebc8c54019d2827efc87d18cf6bb103d9385`\n- Android APK（arm64-v8a）SHA-256：`ce3e968f903d9e49ff17c04504ee7dbb2f1e37281168b7ee7ed4c38ce6a403db`\n- Android APK（x86_64）SHA-256：`142a34265c87d81bc53cf795288627e4edb1ce4ff713b1924567d4f2ebf59bb0`\n- iOS IPA SHA-256：`19e9f8fc0e9931202f9925efb0a4c4f24b7d405d43c3bc26ebfd94615eeb926a`\n\n<details>\n<summary>English</summary>\n\n## Updates\n\n- Added offline OpenClash demo data for Home, Proxies, and Connections.\n- Added app configuration backup and restore for device profiles, preferences, and Home layouts.\n- Added initial support for sing-box and PassWall, including service controls.\n- Standardized the Proxies and Connections tabs on Zashboard.\n- Added a cache cleanup option.\n- Added stable and test update channels.\n- Improved YAML editing and file management.\n- Reduced Android download sizes with architecture-specific APKs.\n- Fixed known issues.\n\n## Important notes\n\n- Android releases now include a universal APK and separate ARM64 and x86_64 APKs. Install only one. If unsure, choose the universal APK.\n\n## Version information\n\n- Version: 26.14\n- Platforms: Android 7.0+, iOS 18+\n- Android APK (Universal) SHA-256: `2c557fb6049646cb81f05ac113cfebc8c54019d2827efc87d18cf6bb103d9385`\n- Android APK (arm64-v8a) SHA-256: `ce3e968f903d9e49ff17c04504ee7dbb2f1e37281168b7ee7ed4c38ce6a403db`\n- Android APK (x86_64) SHA-256: `142a34265c87d81bc53cf795288627e4edb1ce4ff713b1924567d4f2ebf59bb0`\n- iOS IPA SHA-256: `19e9f8fc0e9931202f9925efb0a4c4f24b7d405d43c3bc26ebfd94615eeb926a`\n\n</details>",
+          "version": "26.15.0",
+          "date": "2026-12-31T11:12:54Z",
+          "downloadURL": "https://github.com/CanMoqiu/Proxly/releases/download/v26.15.0/Proxly-iOS-26.15.ipa",
+          "size": 23582908,
+          "localizedDescription": "## 更新内容\n\n- 新增对标 Zashboard 的原生代理、连接、规则和日志功能，以及代理组图标管理。\n- 新增并优化外观主题设置，包括悬浮底栏、底栏效果和切换动画。\n- 新增软路由配置备份与恢复。\n- 优化首次引导的外观与面板设置。\n- 优化首页刷新与图表性能。\n- 优化缓存清理，减少网页面板的重复占用。\n- 优化 Android 应用内更新的安装包选择。\n- 修复了已知问题。\n\n## 版本信息\n\n- 版本：26.15\n- 平台：Android 7.0+、iOS 18+\n- Android APK（通用）SHA-256：`f47e5b27e59236eb9c9907fb32b0c9ee92f2d2d82affb53f9685885f1ea98623`\n- Android APK（arm64-v8a）SHA-256：`52d107ab53ae52ffca6eb2a2aee23a558f5742b01e1decc83fc02f11d42d4dc2`\n- Android APK（x86_64）SHA-256：`ed9c1e1680ac667d147549483fdec2e55fd02eb5d0f4b20df866099cb714e8fa`\n- iOS IPA SHA-256：`55df5768ea16644351c9c8675281ace4f98652690763aa8ee92df3b9e7dcc6cf`\n\n<details>\n<summary>English</summary>\n\n## Updates\n\n- Added native proxy, connection, rule, and log views modeled on Zashboard, along with proxy group icon management.\n- Expanded and refined appearance settings with floating navigation, navigation bar effects, and tab transitions.\n- Added router-hosted configuration backup and restore.\n- Improved appearance and panel settings during onboarding.\n- Improved dashboard refresh and chart performance.\n- Improved cache cleanup and reduced duplicate storage across web panels.\n- Improved APK selection for Android in-app updates.\n- Fixed known issues.\n\n## Version information\n\n- Version: 26.15\n- Platforms: Android 7.0+, iOS 18+\n- Android APK (Universal) SHA-256: `f47e5b27e59236eb9c9907fb32b0c9ee92f2d2d82affb53f9685885f1ea98623`\n- Android APK (arm64-v8a) SHA-256: `52d107ab53ae52ffca6eb2a2aee23a558f5742b01e1decc83fc02f11d42d4dc2`\n- Android APK (x86_64) SHA-256: `ed9c1e1680ac667d147549483fdec2e55fd02eb5d0f4b20df866099cb714e8fa`\n- iOS IPA SHA-256: `55df5768ea16644351c9c8675281ace4f98652690763aa8ee92df3b9e7dcc6cf`\n\n</details>\n",
           "minOSVersion": "18.0"
         }
       ],
-      "version": "26.14.0",
-      "versionDate": "2026-12-21T17:04:25Z",
-      "size": 22959297,
-      "downloadURL": "https://github.com/CanMoqiu/Proxly/releases/download/v26.14.0/Proxly-iOS-26.14.ipa",
-      "versionDescription": "## 更新内容\n\n- 新增 OpenClash 离线演示，支持体验首页、代理和连接功能。\n- 新增应用配置备份与恢复，支持迁移设备档案、使用偏好和首页布局。\n- 初步支持 sing-box 和 PassWall，提供服务运行管理功能。\n- 代理与连接页面统一使用 Zashboard。\n- 新增应用缓存清理功能。\n- 支持选择接收正式版或测试版更新。\n- 优化 YAML 配置编辑与文件管理。\n- Android 新增分架构安装包，减小下载体积。\n- 修复了已知问题。\n\n## 重要说明\n\n- Android 提供通用包、ARM64 和 x86_64 三种安装包，任选其一即可。不确定设备架构时请选择通用包。\n\n## 版本信息\n\n- 版本：26.14\n- 平台：Android 7.0+、iOS 18+\n- Android APK（通用）SHA-256：`2c557fb6049646cb81f05ac113cfebc8c54019d2827efc87d18cf6bb103d9385`\n- Android APK（arm64-v8a）SHA-256：`ce3e968f903d9e49ff17c04504ee7dbb2f1e37281168b7ee7ed4c38ce6a403db`\n- Android APK（x86_64）SHA-256：`142a34265c87d81bc53cf795288627e4edb1ce4ff713b1924567d4f2ebf59bb0`\n- iOS IPA SHA-256：`19e9f8fc0e9931202f9925efb0a4c4f24b7d405d43c3bc26ebfd94615eeb926a`\n\n<details>\n<summary>English</summary>\n\n## Updates\n\n- Added offline OpenClash demo data for Home, Proxies, and Connections.\n- Added app configuration backup and restore for device profiles, preferences, and Home layouts.\n- Added initial support for sing-box and PassWall, including service controls.\n- Standardized the Proxies and Connections tabs on Zashboard.\n- Added a cache cleanup option.\n- Added stable and test update channels.\n- Improved YAML editing and file management.\n- Reduced Android download sizes with architecture-specific APKs.\n- Fixed known issues.\n\n## Important notes\n\n- Android releases now include a universal APK and separate ARM64 and x86_64 APKs. Install only one. If unsure, choose the universal APK.\n\n## Version information\n\n- Version: 26.14\n- Platforms: Android 7.0+, iOS 18+\n- Android APK (Universal) SHA-256: `2c557fb6049646cb81f05ac113cfebc8c54019d2827efc87d18cf6bb103d9385`\n- Android APK (arm64-v8a) SHA-256: `ce3e968f903d9e49ff17c04504ee7dbb2f1e37281168b7ee7ed4c38ce6a403db`\n- Android APK (x86_64) SHA-256: `142a34265c87d81bc53cf795288627e4edb1ce4ff713b1924567d4f2ebf59bb0`\n- iOS IPA SHA-256: `19e9f8fc0e9931202f9925efb0a4c4f24b7d405d43c3bc26ebfd94615eeb926a`\n\n</details>",
+      "version": "26.15.0",
+      "versionDate": "2026-12-31T11:12:54Z",
+      "size": 23582908,
+      "downloadURL": "https://github.com/CanMoqiu/Proxly/releases/download/v26.15.0/Proxly-iOS-26.15.ipa",
+      "versionDescription": "## 更新内容\n\n- 新增对标 Zashboard 的原生代理、连接、规则和日志功能，以及代理组图标管理。\n- 新增并优化外观主题设置，包括悬浮底栏、底栏效果和切换动画。\n- 新增软路由配置备份与恢复。\n- 优化首次引导的外观与面板设置。\n- 优化首页刷新与图表性能。\n- 优化缓存清理，减少网页面板的重复占用。\n- 优化 Android 应用内更新的安装包选择。\n- 修复了已知问题。\n\n## 版本信息\n\n- 版本：26.15\n- 平台：Android 7.0+、iOS 18+\n- Android APK（通用）SHA-256：`f47e5b27e59236eb9c9907fb32b0c9ee92f2d2d82affb53f9685885f1ea98623`\n- Android APK（arm64-v8a）SHA-256：`52d107ab53ae52ffca6eb2a2aee23a558f5742b01e1decc83fc02f11d42d4dc2`\n- Android APK（x86_64）SHA-256：`ed9c1e1680ac667d147549483fdec2e55fd02eb5d0f4b20df866099cb714e8fa`\n- iOS IPA SHA-256：`55df5768ea16644351c9c8675281ace4f98652690763aa8ee92df3b9e7dcc6cf`\n\n<details>\n<summary>English</summary>\n\n## Updates\n\n- Added native proxy, connection, rule, and log views modeled on Zashboard, along with proxy group icon management.\n- Expanded and refined appearance settings with floating navigation, navigation bar effects, and tab transitions.\n- Added router-hosted configuration backup and restore.\n- Improved appearance and panel settings during onboarding.\n- Improved dashboard refresh and chart performance.\n- Improved cache cleanup and reduced duplicate storage across web panels.\n- Improved APK selection for Android in-app updates.\n- Fixed known issues.\n\n## Version information\n\n- Version: 26.15\n- Platforms: Android 7.0+, iOS 18+\n- Android APK (Universal) SHA-256: `f47e5b27e59236eb9c9907fb32b0c9ee92f2d2d82affb53f9685885f1ea98623`\n- Android APK (arm64-v8a) SHA-256: `52d107ab53ae52ffca6eb2a2aee23a558f5742b01e1decc83fc02f11d42d4dc2`\n- Android APK (x86_64) SHA-256: `ed9c1e1680ac667d147549483fdec2e55fd02eb5d0f4b20df866099cb714e8fa`\n- iOS IPA SHA-256: `55df5768ea16644351c9c8675281ace4f98652690763aa8ee92df3b9e7dcc6cf`\n\n</details>\n",
       "beta": false
     },
     {

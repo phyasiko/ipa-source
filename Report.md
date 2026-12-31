@@ -1,17 +1,15 @@
 # 放纸源 · 运行报告
 
-**2026-12-31 19:11 北京时间**
+**2026-12-31 19:21 北京时间**
 
-收录 **15** · 新增 **0** · 更新 **2** · 移除 **0** · 跳过 **0**
-
-> ➕ 未加入 ipalinks.txt `https://github.com/mengangs/Ouro`：有 2 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：OuroApp-Universal.ipa, OuroApp.ipa）
+收录 **16** · 新增 **1** · 更新 **1** · 移除 **0** · 跳过 **0**
 
 ## 本次变化
 
-- 🔁 **Facet** 0.4.8 → 0.4.12
-- 🔁 **Fanqie Novel Downloader** 2026.12.30 → 2026.12.31
+- 🆕 **Ouro** 0.4.6
+- 🔁 **Proxly** 26.14.0 → 26.15.0
 
-## 收录清单（15）
+## 收录清单（16）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
@@ -24,8 +22,9 @@
 | **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.31 | 14.0 | 9.13 MB | 正式 | `FanqieNovelDownloader-2026.12.31-911-Fanqie.Novel.Downloader.ipa` |
 | **GestaltX** | `com.huami.gestultx` | 1.2.4 | 26.0 | 6.81 MB | 正式 | `GestaltX_1.2.4.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
+| **Ouro** | `app.ouro.host` | 0.4.6 | 17.0 | 14.69 MB | 正式 | `OuroApp.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.2 | 15.0 | 24.26 MB | 正式 | `PiliPlus_ios_2.2.2+5765.ipa` |
-| **Proxly** | `top.canmoqiu.proxly` | 26.14.0 | 18.0 | 21.90 MB | 正式 | `Proxly-iOS-26.14.ipa` |
+| **Proxly** | `top.canmoqiu.proxly` | 26.15.0 | 18.0 | 22.49 MB | 正式 | `Proxly-iOS-26.15.ipa` |
 | **Reza** | `app.swiftgram.ios` | 13.5 | 15.0 | 127.30 MB | 正式 | `Reza-13.5-b34676.ipa` |
 | **S001** | `app.asxw.s001.ios` | 3.0.0 | 26.1 | 10.80 MB | 正式 | `Swift-C001APK-unsigned.ipa` |
 | **TiebaPure** | `dev.infinityf4p.tiebapure` | 1.5.1 | 16.4 | 9.15 MB | 正式 | `TiebaPure-v1.5.1-unsigned.ipa` |

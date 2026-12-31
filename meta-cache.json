@@ -17,13 +17,13 @@
       ],
       "version": "3.0.0"
     },
-    "https://github.com/CanMoqiu/Proxly/releases/download/v26.14.0/Proxly-iOS-26.14.ipa": {
+    "https://github.com/CanMoqiu/Proxly/releases/download/v26.15.0/Proxly-iOS-26.15.ipa": {
       "bundle_id": "top.canmoqiu.proxly",
       "icon": "top.canmoqiu.proxly.png",
       "min_os": "18.0",
       "name": "Proxly",
       "permissions": [],
-      "version": "26.14.0"
+      "version": "26.15.0"
     },
     "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa": {
       "build": "44",
@@ -224,6 +224,67 @@
       ],
       "version": "1.5.1"
     },
+    "https://github.com/mengangs/Ouro/releases/download/v0.4.6/OuroApp.ipa": {
+      "bundle_id": "app.ouro.host",
+      "icon": "app.ouro.host.png",
+      "min_os": "17.0",
+      "name": "Ouro",
+      "permissions": [
+        {
+          "type": "camera",
+          "usageDescription": "Apps inside Ouro may request camera access for scanning, photos, or video calls."
+        },
+        {
+          "type": "microphone",
+          "usageDescription": "Apps inside Ouro may request microphone access for voice input, recording, or calls."
+        },
+        {
+          "type": "location",
+          "usageDescription": "Apps inside Ouro may request your location while in use."
+        },
+        {
+          "type": "contacts",
+          "usageDescription": "Apps inside Ouro may request access to your contacts."
+        },
+        {
+          "type": "photos",
+          "usageDescription": "Ouro and its apps may request photo library access to pick icons, images, or media."
+        },
+        {
+          "type": "reminders",
+          "usageDescription": "Apps inside Ouro may request access to Reminders."
+        },
+        {
+          "type": "music",
+          "usageDescription": "Apps inside Ouro may request access to your media library."
+        },
+        {
+          "type": "speech-recognition",
+          "usageDescription": "Apps inside Ouro may request speech recognition access."
+        },
+        {
+          "type": "bluetooth",
+          "usageDescription": "Apps inside Ouro may use Bluetooth to connect to accessories or peripherals."
+        },
+        {
+          "type": "calendars",
+          "usageDescription": "Apps inside Ouro may read or create calendar events."
+        },
+        {
+          "type": "faceid",
+          "usageDescription": "Apps inside Ouro may use Face ID for sign-in or unlocking."
+        },
+        {
+          "type": "motion",
+          "usageDescription": "Apps inside Ouro may request motion and fitness data."
+        },
+        {
+          "type": "background-fetch",
+          "usageDescription": "后台获取内容"
+        }
+      ],
+      "version": "0.4.6"
+    },
     "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa": {
       "bundle_id": "com.phyasiko.wxreadbashext",
       "icon": "com.phyasiko.wxreadbashext.png",
@@ -251,6 +312,7 @@
   },
   "icons": [
     "app.asxw.s001.ios.png",
+    "app.ouro.host.png",
     "app.swiftgram.ios.png",
     "cn.naivetomcat.hotcards.png",
     "com.example.piliplus.png",

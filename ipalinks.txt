@@ -59,6 +59,9 @@ https://github.com/huami1314/GestaltX
 # HotCards
 https://github.com/NaiveTomcat/HotCards
 
+# Ouro
+https://github.com/mengangs/Ouro OuroApp.ipa
+
 # PiliPlus
 https://github.com/bggRGjQaUbCoE/PiliPlus
 
