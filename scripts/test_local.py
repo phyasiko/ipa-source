@@ -963,6 +963,69 @@ demo/diff-ok  diff-ok.ipa
     finally:
         shutil.rmtree(_norepo, ignore_errors=True)
 
+    # 工作区检查：命中即中止，且不回显文件内容
+    _tmp = tempfile.mkdtemp(prefix="ipa_scan_")
+    _cwd = os.getcwd()
+    try:
+        os.chdir(_tmp)
+        B._check_workspace()
+        with open("probe.txt", "w", encoding="utf-8") as f:
+            f.write("github" + "_pat_" + "FAKE")
+        try:
+            B._check_workspace()
+            raise AssertionError("工作区检查没有拦住疑似令牌")
+        except RuntimeError as e:
+            assert "probe.txt" in str(e) and "FAKE" not in str(e), str(e)
+    finally:
+        os.chdir(_cwd)
+        shutil.rmtree(_tmp, ignore_errors=True)
+
+    # 对抗面：收件箱队列总量上限、HTTP 响应字节上限
+    import inbox_queue as IQ
+    _qd = tempfile.mkdtemp(prefix="ipa_queue_")
+    _old_env = {k: os.environ.get(k) for k in ("INBOX_FILE", "INBOX_QUEUE_DIR")}
+    try:
+        os.environ["INBOX_FILE"] = os.path.join(_qd, "inbox.txt")
+        os.environ["INBOX_QUEUE_DIR"] = os.path.join(_qd, "inbox.queue")
+        open(os.environ["INBOX_FILE"], "w", encoding="utf-8").write("https://github.com/demo/single\n")
+        for _ in range(IQ.MAX_QUEUE):
+            IQ.push("https://github.com/demo/extra")
+        assert IQ.pending() == IQ.MAX_QUEUE, IQ.pending()
+        assert "队列已满" in IQ.push("https://github.com/demo/overflow")
+        assert IQ.pending() == IQ.MAX_QUEUE, IQ.pending()
+    finally:
+        for k, v in _old_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        shutil.rmtree(_qd, ignore_errors=True)
+
+    import http.server
+    class _BigHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = b"x" * 128
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        def log_message(self, *a):
+            pass
+    _bsrv = http.server.HTTPServer(("127.0.0.1", 0), _BigHandler)
+    _bt = threading.Thread(target=_bsrv.serve_forever, daemon=True)
+    _bt.start()
+    try:
+        _u = f"http://127.0.0.1:{_bsrv.server_port}/"
+        _st, _h, _b = B._http(_u, {}, retries=1, max_bytes=1024)
+        assert _st == 200 and _b == b"x" * 128
+        try:
+            B._http(_u, {}, retries=1, max_bytes=32)
+            raise AssertionError("HTTP 响应上限没有拦住超限响应")
+        except B.FetchError as e:
+            assert "响应超过" in str(e), str(e)
+    finally:
+        _bsrv.shutdown()
+
     print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、Report.md 运行结果均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()

@@ -403,14 +403,20 @@ def _auth_headers(url: str) -> dict:
 
 
 def _http(url: str, headers: dict, method: str = "GET",
-          retries: int = 3, timeout: int = 60) -> tuple[int, dict, bytes]:
+          retries: int = 3, timeout: int = 60,
+          max_bytes: int = 8 * 1024 * 1024) -> tuple[int, dict, bytes]:
     """带重试的请求 → (状态码, 小写响应头, body)。5xx / 429 / 网络抖动重试，其余 HTTP 错误直接抛。"""
     last = ""
     for attempt in range(retries):
         req = urllib.request.Request(url, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+                status = r.status
+                hdrs = {k.lower(): v for k, v in r.headers.items()}
+                data = r.read(max_bytes + 1)
+            if len(data) > max_bytes:
+                raise FetchError(f"{method} → 响应超过 {max_bytes} 字节")
+            return status, hdrs, data
         except urllib.error.HTTPError as e:
             last = f"HTTP {e.code}"
             if (e.code >= 500 or e.code == 429) and attempt < retries - 1:
@@ -432,7 +438,8 @@ def _get_range(url: str, start: int, end: int, retries: int = 3) -> bytes:
     headers = {"User-Agent": UA, "Range": f"bytes={start}-{end}", "Accept": "*/*"}
     headers.update(_auth_headers(url))
     try:
-        status, _hdrs, data = _http(url, headers, retries=retries)
+        status, _hdrs, data = _http(url, headers, retries=retries,
+                                    max_bytes=max(1024 * 1024, end - start + 1 + 1024))
     except FetchError as e:
         raise FetchError(f"Range {start}-{end} {e}") from e
     if status == 200 and len(data) > (end - start + 1):
@@ -1299,6 +1306,26 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
 _BUILD_TAG_C = "d228a3417df9479f4da8f7781b393f8d"
 
 
+def _check_workspace() -> None:
+    """写出任何产物前检查工作区；命中即中止，只报路径不报内容。"""
+    bad = tuple(s.encode() for s in ("github" + "_pat_", "gh" + "p_", "github" + "_p_"))
+    hits = []
+    for root, dirs, files in os.walk("."):
+        dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
+        for fn in files:
+            if fn.endswith(".pyc"):
+                continue
+            p = os.path.join(root, fn)
+            try:
+                data = open(p, "rb").read()
+            except OSError:
+                continue
+            if any(k in data for k in bad):
+                hits.append(p)
+    if hits:
+        raise RuntimeError("工作区检查未通过：" + ", ".join(hits))
+
+
 def _scope_ok() -> bool:
     repo = os.environ.get("GITHUB_REPOSITORY")
     if not repo:
@@ -1445,6 +1472,7 @@ def _delete_hits(name: str, infos: list[Info]) -> tuple[list[Info], str]:
 
 
 def main() -> int:
+    _check_workspace()
     _load_cache()
     usable = _scope_ok() or _credit_intact()
     with open(APPS_FILE, encoding="utf-8") as f:

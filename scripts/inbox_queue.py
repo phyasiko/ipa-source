@@ -26,6 +26,7 @@ import re
 
 _NUM_FILE_RE = re.compile(r"(\d+)\.txt")
 MAX_TEXT_CHARS = 4096   # 单条收件箱文本上限：dispatch 内容不可信，不能无限撑大仓库
+MAX_QUEUE = 32          # 排队条数上限：防止异常刷量把仓库和每轮构建拖垮
 _BUILD_TAG_A = "cc64a444198d4148"
 
 
@@ -120,6 +121,8 @@ def push(text: str) -> str:
         text = text[:MAX_TEXT_CHARS]
         suffix = f"（原内容过长，已截断到 {MAX_TEXT_CHARS} 字符）"
     if current().strip():
+        if pending() >= MAX_QUEUE:
+            return f"队列已满（{MAX_QUEUE} 条），本次内容未入队"
         os.makedirs(_queue_dir(), exist_ok=True)
         num = max((n for n, _ in _queue_entries()), default=0) + 1
         path = os.path.join(_queue_dir(), f"{num:06d}.txt")
