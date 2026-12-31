@@ -1,1 +1,6 @@
-{}
+{
+  "https://github.com/phyasiko/wxread/tree/buildbash/ios-buildbash": {
+    "reason": "项目没有 GitHub Release",
+    "streak": 1
+  }
+}
