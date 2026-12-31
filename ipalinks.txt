@@ -79,6 +79,3 @@ https://github.com/infinityf4p/TiebaPure-iOS
 
 # WQManager
 https://github.com/hseons/WQManager  WQManager
-
-# wxread
-https://github.com/phyasiko/wxread/tree/buildbash/ios-buildbash

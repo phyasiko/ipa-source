@@ -1,14 +1,10 @@
 # 放纸源 · 运行报告
 
-**2027-01-01 05:38 北京时间**
+**2027-01-01 05:39 北京时间**
 
-收录 **15** · 新增 **0** · 更新 **0** · 移除 **0** · 跳过 **1**
+收录 **15** · 新增 **0** · 更新 **0** · 移除 **0** · 跳过 **0**
 
-> ⚠️ 失效待确认（1/2）「wxread」：项目没有 GitHub Release
-
-## ⚠️ 未进源
-
-- 第 84 行 `https://github.com/phyasiko/wxread/tree/buildbash/ios-buildbash`：项目没有 GitHub Release
+> 🗑 自动移除失效项目「wxread」：连续 2 轮「项目没有 GitHub Release」
 
 本次无变化。
 
