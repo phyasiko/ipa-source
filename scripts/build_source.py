@@ -426,6 +426,9 @@ def _http(url: str, headers: dict, method: str = "GET",
                 time.sleep(1.5 * (attempt + 1))
                 continue
             raise FetchError(f"{method} → {last}", e.code)
+        except FetchError:
+            # 响应超限是确定性拒绝，不是网络抖动：不能落进下面的通用 except 去重试
+            raise
         except Exception as e:
             last = str(e)
             if attempt < retries - 1:
@@ -791,6 +794,13 @@ def release_candidates(owner: str, repo: str, beta: bool) -> tuple[list[dict], s
             return [], "仓库不存在或不可访问（HTTP 404）"
         return [], f"读取 Release 失败：{e}"
     if not isinstance(rels, list) or not rels:
+        # 空的 Release 列表可能是接口偶发返回空、作者临时清空或仓库已删；
+        # 复核仓库本身，避免把瞬态空列表当成确定性失效直接清理掉。
+        state = _repo_state(owner, repo)
+        if state is False:
+            return [], "仓库不存在或不可访问（HTTP 404）"
+        if state is None:
+            return [], "读取 Release 失败：仓库状态无法确认"
         return [], "项目没有 GitHub Release"
     stable = sorted([r for r in rels if not r.get("draft") and not r.get("prerelease")],
                     key=_rel_key, reverse=True)
@@ -890,6 +900,19 @@ def _repo_info(owner: str, repo: str) -> tuple[str, str]:
         return str(d.get("description") or ""), str(d.get("default_branch") or "")
     except Exception:
         return "", ""
+
+
+def _repo_state(owner: str, repo: str) -> Optional[bool]:
+    """复核仓库本身是否存在：True=存在、False=404、None=无法确认（瞬态故障）。"""
+    try:
+        _jget(f"{GITHUB_API}/repos/{owner}/{repo}", retries=1)
+        return True
+    except FetchError as e:
+        if getattr(e, "code", None) == 404:
+            return False
+    except Exception:
+        pass
+    return None
 
 
 def _icon_filename(bundle_id: str) -> str:
@@ -1048,7 +1071,10 @@ def resolve(entry: Entry) -> Info:
                 pinned = _jget(f"{GITHUB_API}/repos/{entry.owner}/{entry.repo}/releases/tags/"
                                + urllib.parse.quote(entry.tag_from_link, safe=""))
             except FetchError as e:
-                inf.reason = f"指定 tag {entry.tag_from_link} 读取失败：{e}"
+                # 仓库不存在或指定 tag 被删，都是确定性失效；403/500 等瞬态错误不归为此类
+                inf.reason = ("仓库或指定版本不存在（HTTP 404）"
+                              if getattr(e, "code", None) == 404
+                              else f"指定 tag {entry.tag_from_link} 读取失败：{e}")
                 return inf
             a2, w2 = pick_asset(pinned.get("assets") or [], entry.asset_keyword)
             if a2 is None:
@@ -1178,6 +1204,7 @@ def build(entries: list[Entry]) -> list[Info]:
 DEAD_REASONS = frozenset({
     "项目没有 GitHub Release",
     "仓库不存在或不可访问（HTTP 404）",
+    "仓库或指定版本不存在（HTTP 404）",
 })
 
 
@@ -1209,7 +1236,9 @@ def plan_auto_prune(infos: list[Info]) -> tuple[set[str], list[Info], list[str]]
             drops.add(key)
             dropped.append(inf)
             label = inf.name or inf.repo or key
-            notices.append(f"🗑 自动移除失效项目「{label}」：{inf.reason}")
+            # 附上被删原始行全文（含 # beta / 关键字 / 排除词 / 指定 tag），方便从报告一键恢复
+            orig = key.replace("`", "'")
+            notices.append(f"🗑 自动移除失效项目「{label}」：{inf.reason}（原行：`{orig}`）")
     return drops, dropped, notices
 
 

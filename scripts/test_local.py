@@ -1029,7 +1029,9 @@ demo/diff-ok  diff-ok.ipa
 
     import http.server
     class _BigHandler(http.server.BaseHTTPRequestHandler):
+        hits = 0
         def do_GET(self):
+            _BigHandler.hits += 1
             body = b"x" * 128
             self.send_response(200)
             self.send_header("Content-Length", str(len(body)))
@@ -1044,11 +1046,14 @@ demo/diff-ok  diff-ok.ipa
         _u = f"http://127.0.0.1:{_bsrv.server_port}/"
         _st, _h, _b = B._http(_u, {}, retries=1, max_bytes=1024)
         assert _st == 200 and _b == b"x" * 128
+        _before = _BigHandler.hits
         try:
-            B._http(_u, {}, retries=1, max_bytes=32)
+            B._http(_u, {}, retries=3, max_bytes=32)
             raise AssertionError("HTTP 响应上限没有拦住超限响应")
         except B.FetchError as e:
-            assert "响应超过" in str(e), str(e)
+            assert "响应超过" in str(e) and e.code is None, str(e)
+            assert str(e).count("GET →") == 1, "超限异常被通用 except 吞掉并重试：" + str(e)
+        assert _BigHandler.hits == _before + 1, "超限响应被无谓重试"
     finally:
         _bsrv.shutdown()
 
@@ -1064,6 +1069,7 @@ demo/diff-ok  diff-ok.ipa
 
     assert B.is_dead_link_reason("项目没有 GitHub Release")
     assert B.is_dead_link_reason("仓库不存在或不可访问（HTTP 404）")
+    assert B.is_dead_link_reason("仓库或指定版本不存在（HTTP 404）")
     for transient in ("读取 Release 失败：HTTP 500", "读取 Release 失败：HTTP 429",
                       "读取 Release 失败：HTTP 403", "读取 Release 失败：timed out",
                       "解析 IPA 识别信息失败：bad zip",
@@ -1083,10 +1089,12 @@ demo/diff-ok  diff-ok.ipa
     fresh = [_inf("ok", raw="https://github.com/demo/ok1", name="OK1"),
              _inf("ok", raw="https://github.com/demo/ok2", name="OK2"),
              _inf("ok", raw="https://github.com/demo/ok3", name="OK3"),
-             _inf("skip", "项目没有 GitHub Release", raw="https://github.com/demo/dead", name="Dead")]
+             _inf("skip", "项目没有 GitHub Release",
+                  raw="https://github.com/demo/dead  Filter -Exclude # beta", name="Dead")]
     drops, dropped, notes = B.plan_auto_prune(fresh)
     assert drops == {fresh[3].raw} and len(dropped) == 1 and dropped[0] is fresh[3]
     assert any("自动移除失效项目" in n for n in notes), notes
+    assert any(fresh[3].raw in n for n in notes), "报告提示未保留被删原始行：" + str(notes)
     assert not any("待确认" in n for n in notes), notes
     recovered = list(fresh[:3]) + [_inf("ok", raw=fresh[3].raw, name="Dead")]
     assert B.plan_auto_prune(recovered) == (set(), [], [])
@@ -1112,6 +1120,15 @@ demo/diff-ok  diff-ok.ipa
             elif p == "/repos/demo/fake403/releases":
                 self._err(403, '{"message": "HTTP 404 rate limited"}')
             elif p == "/repos/demo/ghost404/releases":
+                self._err(404, '{"message": "Not Found"}')
+            elif p in ("/repos/demo/norel/releases", "/repos/demo/empty404/releases",
+                       "/repos/demo/empty500/releases", "/repos/demo/tag404/releases"):
+                self._err(200, "[]")
+            elif p in ("/repos/demo/norel", "/repos/demo/tag404"):
+                self._err(200, "{}")
+            elif p == "/repos/demo/empty500":
+                self._err(500, '{"message": "temporary"}')
+            elif p == "/repos/demo/tag404/releases/tags/v9":
                 self._err(404, '{"message": "Not Found"}')
             else:
                 self._err(404, '{"message": "Not Found"}')
@@ -1147,6 +1164,19 @@ demo/diff-ok  diff-ok.ipa
         assert _why403.startswith("读取 Release 失败：") and "404" in _why403, _why403
         assert not B.is_dead_link_reason(_why500) and not B.is_dead_link_reason(_why403)
         assert _why404 == "仓库不存在或不可访问（HTTP 404）" and B.is_dead_link_reason(_why404)
+        # 空 Release 列表复核：仓库确实存在才算失效，404 归一，瞬态故障不动
+        _, _why_norel = B.release_candidates("demo", "norel", False)
+        _, _why_e404 = B.release_candidates("demo", "empty404", False)
+        _, _why_e500 = B.release_candidates("demo", "empty500", False)
+        assert _why_norel == "项目没有 GitHub Release" and B.is_dead_link_reason(_why_norel), _why_norel
+        assert _why_e404 == "仓库不存在或不可访问（HTTP 404）" and B.is_dead_link_reason(_why_e404), _why_e404
+        assert _why_e500.startswith("读取 Release 失败：") and not B.is_dead_link_reason(_why_e500), _why_e500
+        # 指定 tag 的链接：仓库或 tag 404 也归一为确定性失效，不再长期滞留清单
+        _tag404 = B.resolve(B.Entry(
+            line_no=1, raw="https://github.com/demo/tag404/releases/download/v9/App.ipa",
+            owner="demo", repo="tag404", tag_from_link="v9"))
+        assert _tag404.reason == "仓库或指定版本不存在（HTTP 404）", _tag404.reason
+        assert B.is_dead_link_reason(_tag404.reason)
     finally:
         B.GITHUB_API, B.time.sleep = _old_api, _old_sleep
         _asrv.shutdown()

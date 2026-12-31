@@ -48,6 +48,9 @@ https://raw.githubusercontent.com/phyasiko/ipa-source/refs/heads/main/source-acc
 https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/refs/heads/main/source-accel.json
 ```
 
+> 两版源名均为「放纸源」，以添加地址区分。加速服务仅代理 GitHub Release 资产与 `raw.githubusercontent.com`，回退到作者头像的图标保持直连。
+>
+> 订阅地址用 `refs/heads/main` 而不是 `/main/`：后者会被 GitHub 的 raw CDN 缓存，改名或换图标后可能短时间仍拉到旧内容。
 
 ## 维护清单
 
