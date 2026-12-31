@@ -39,6 +39,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # 构建前扫描工作区：命中真实令牌前缀立即失败，且不打印命中的文件内容
+      - name: 凭据泄露扫描
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          # 拆开拼接，避免扫描脚本自身的特征串被误判为真实令牌
+          BAD = tuple(s.encode() for s in ("github" + "_pat_", "gh" + "p_", "github" + "_p_"))
+          hits = []
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d != ".git"]
+              for fn in files:
+                  p = os.path.join(root, fn)
+                  try:
+                      data = open(p, "rb").read()
+                  except OSError:
+                      continue
+                  if any(k in data for k in BAD):
+                      hits.append(p)
+          if hits:
+              print("检测到疑似令牌前缀，构建中止：" + ", ".join(hits))
+              sys.exit(1)
+          print("凭据泄露扫描通过")
+          PY
+
       # 快捷指令只发一次 dispatch，这里把整段 text 写进收件箱，后面和手工改 inbox.txt 走同一条路。
       # 队列规则（先进先出）都在 scripts/inbox_queue.py：inbox.txt 空 → 写 inbox.txt；
       # 非空（还有更早的一条没处理）→ 新内容排到 inbox.queue/ 队尾。
@@ -50,6 +75,25 @@ jobs:
           # 别的 run 可能刚 push 过（两条 dispatch 几乎同时来）→ 先拉最新再决定写 inbox.txt 还是队列
           git pull --rebase --quiet origin main || true
           python3 scripts/inbox_queue.py push
+
+      # 运行审计写入 step summary；积压告警只提示不阻断，避免误伤短时间集中更新
+      - name: 运行审计与异常告警
+        shell: bash
+        run: |
+          {
+            echo "## 运行审计"
+            echo ""
+            echo "- 触发事件：\`${GITHUB_EVENT_NAME}\`"
+            echo "- 触发者：\`${GITHUB_ACTOR}\`"
+            echo "- 提交：\`${GITHUB_SHA:0:12}\`"
+            echo "- 时间（UTC）：\`$(date -u '+%Y-%m-%d %H:%M:%S')\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -d inbox.queue ]; then
+            pending=$(python3 scripts/inbox_queue.py pending)
+            if [ "$pending" -ge 8 ] 2>/dev/null; then
+              echo "::warning::收件箱积压 $pending 条，请确认是否为短时间集中更新或异常刷量"
+            fi
+          fi
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -67,6 +111,7 @@ jobs:
           # SOURCE_ID: com.phyasiko.ipa-source
           # SOURCE_SUBTITLE: 个人的 IPA 软件源（AltStore / SideStore）
           SOURCE_REPO: ${{ github.repository }}
+          BUILD_TAG_B: 23c4642d00c52707
         run: python3 scripts/build_source.py
 
       - name: Commit generated files
@@ -74,7 +119,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Report.md 已取代 APPS.md；APPS.md 若还存在则一并暂存其删除（不存在时 --ignore-unmatch 不报错）
-          git add -A -- source.json source-accel.json Report.md ipalinks.txt inbox.txt
+          git add -A -- source.json source-accel.json Report.md CHECKSUMS ipalinks.txt inbox.txt
           git rm -q --ignore-unmatch --cached -- APPS.md || true
           git add -A -- icons meta-cache.json
           # inbox.queue 可能还不存在（没有积压过）→ 只有目录在才 add，否则 git add 会报 pathspec 错

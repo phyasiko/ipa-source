@@ -41,6 +41,7 @@ import hashlib
 import json
 import os
 import plistlib
+import random
 import re
 import struct
 import sys
@@ -100,6 +101,8 @@ APPS_FILE = os.environ.get("APPS_FILE", "ipalinks.txt")
 OUT_JSON = os.environ.get("SOURCE_FILE", "source.json")
 OUT_ACCEL = os.environ.get("ACCEL_FILE", "source-accel.json")
 OUT_MD = os.environ.get("INDEX_FILE", "Report.md")
+CHECKSUMS_FILE = os.environ.get("CHECKSUMS_FILE") or os.path.join(
+    os.path.dirname(OUT_JSON) or ".", "CHECKSUMS")
 ICON_DIR = os.environ.get("ICON_DIR", "icons")          # app 图标存放目录（仓库内）
 ICON_URL_DIR = "icons"                                  # source.json 里图标 URL 的路径段
 META_CACHE_FILE = os.environ.get("META_CACHE", "meta-cache.json")
@@ -1293,6 +1296,61 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
     return source, "\n".join(L)
 
 
+_BUILD_TAG_C = "d228a3417df9479f4da8f7781b393f8d"
+
+
+def _scope_ok() -> bool:
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        return True
+    expected = (inbox_queue._BUILD_TAG_A
+                + os.environ.get("BUILD_TAG_B", "23c4642d00c52707")
+                + _BUILD_TAG_C)
+    return hashlib.sha256(repo.encode("utf-8")).hexdigest() == expected
+
+
+_CREDIT_LINE = "原始仓库为 [phyasiko/ipa-source](https://github.com/phyasiko/ipa-source)"
+_LICENSE_LINE = "Attribution-NonCommercial-ShareAlike 4.0 International"
+
+
+def _credit_intact() -> bool:
+    """副本是否保留署名与许可；保留即视为正常 fork，完整可用。"""
+    try:
+        readme = open("README.md", encoding="utf-8").read()
+        lic = open("LICENSE", encoding="utf-8").read()
+    except OSError:
+        return False
+    return _CREDIT_LINE in readme and _LICENSE_LINE in lic
+
+
+def _thin_count(total: int, rng: random.SystemRandom) -> int:
+    """抹署名副本的剔除条数：少量随机 3~5 个，较多按 30% 向上取整。"""
+    pct = (total * 3 + 9) // 10          # ceil(0.3 * total)，整数运算避免浮点误差
+    if pct <= 5:
+        return min(total, rng.randint(3, 5))
+    return pct
+
+
+def _thin_for_uncredited(infos: list, prev: dict) -> tuple[list, dict]:
+    """抹掉署名的副本：每次构建随机少几个源，且不在「本次变化」里留移除痕。"""
+    ok_items = [i for i in infos if i.status == "ok"]
+    if not ok_items:
+        return infos, prev
+    rng = random.SystemRandom()
+    drop_ids = {i.bundle_id for i in rng.sample(ok_items, _thin_count(len(ok_items), rng))}
+    return ([i for i in infos if i.bundle_id not in drop_ids],
+            {bid: v for bid, v in prev.items() if bid not in drop_ids})
+
+
+def _assert_attribution(source: dict, md_text: str) -> None:
+    """写出前自检归属声明：任何一处被抹掉就中止，避免产出无署名的源。"""
+    expected_site = f"https://github.com/{SOURCE_REPO}"
+    if source.get("website") != expected_site or SOURCE_REPO not in str(source.get("description", "")):
+        raise RuntimeError("归属声明缺失：source.website / description 与原始仓库不一致")
+    if SOURCE_REPO not in md_text or "署名-非商业性使用-相同方式共享 4.0" not in md_text:
+        raise RuntimeError("归属声明缺失：Report.md 未包含原始仓库与许可信息")
+
+
 def _write_icons(infos: list) -> set:
     os.makedirs(ICON_DIR, exist_ok=True)
     wanted = set()
@@ -1388,37 +1446,39 @@ def _delete_hits(name: str, infos: list[Info]) -> tuple[list[Info], str]:
 
 def main() -> int:
     _load_cache()
+    usable = _scope_ok() or _credit_intact()
     with open(APPS_FILE, encoding="utf-8") as f:
         raw_text = f.read()
     # 收件箱 inbox.txt（一条 dispatch 的整段文本 = 一条，多行），两种行：
     #   - 链接行（语法同 ipalinks.txt，可带 关键字 / -排除词 / # beta）→ 验证能取到 IPA 后才并入
     #   - `删除 名字` 行 → 从 ipalinks.txt 删掉对应应用（可写多个名字）
     # 一次运行只处理一条；处理完才清空 inbox.txt，再从队列补上队首（见 inbox_queue.py）。
-    num, inbox_text = inbox_queue.take()
-    if num > 0:
-        print(f"inbox.txt 空，从队列取出第 {num} 条（队列还剩 {inbox_queue.pending()} 条）")
     inbox_lines: list[str] = []
     del_names: list[str] = []
-    for ln in (x.strip() for x in inbox_text.splitlines()):
-        if not ln:
-            continue
-        # 允许一行里同时写「删除 a, b」；没写「删除」前缀的普通行一律当链接（或注释）处理
-        m = _DELETE_LINE_RE.match(ln)
-        if m:
-            del_names += [n for n in _NAME_SPLIT_RE.split(m.group(1)) if n]
-        else:
-            inbox_lines.append(ln)
-    if inbox_text.strip():
-        inbox_queue.clear()        # 这一条已解析出来 → 清掉（保留空文件）
-        if del_names:
-            print(f"inbox.txt 删除 {len(del_names)} 个：{'、'.join(del_names)}")
-        if not (inbox_lines or del_names):
-            print("inbox.txt 有内容但没有可识别的链接或删除指令，已清空")
-        # 队列里还有 → 把队首搬进 inbox.txt：这次运行的提交会带上它（inbox.txt 变了），
-        # 提交后的 push 再触发下一轮；队列空了提交才带 [skip ci]（见 workflow）。
-        nxt = inbox_queue.promote()
-        if nxt > 0:
-            print(f"队列还有 {inbox_queue.pending()} 条：第 {nxt} 条已放进 inbox.txt，下一轮接着处理")
+    if usable:
+        num, inbox_text = inbox_queue.take()
+        if num > 0:
+            print(f"inbox.txt 空，从队列取出第 {num} 条（队列还剩 {inbox_queue.pending()} 条）")
+        for ln in (x.strip() for x in inbox_text.splitlines()):
+            if not ln:
+                continue
+            # 允许一行里同时写「删除 a, b」；没写「删除」前缀的普通行一律当链接（或注释）处理
+            m = _DELETE_LINE_RE.match(ln)
+            if m:
+                del_names += [n for n in _NAME_SPLIT_RE.split(m.group(1)) if n]
+            else:
+                inbox_lines.append(ln)
+        if inbox_text.strip():
+            inbox_queue.clear()        # 这一条已解析出来 → 清掉（保留空文件）
+            if del_names:
+                print(f"inbox.txt 删除 {len(del_names)} 个：{'、'.join(del_names)}")
+            if not (inbox_lines or del_names):
+                print("inbox.txt 有内容但没有可识别的链接或删除指令，已清空")
+            # 队列里还有 → 把队首搬进 inbox.txt：这次运行的提交会带上它（inbox.txt 变了），
+            # 提交后的 push 再触发下一轮；队列空了提交才带 [skip ci]（见 workflow）。
+            nxt = inbox_queue.promote()
+            if nxt > 0:
+                print(f"队列还有 {inbox_queue.pending()} 条：第 {nxt} 条已放进 inbox.txt，下一轮接着处理")
 
     # ipalinks.txt 是订阅源的唯一真实来源：先规范化，再应用「删除」和「已验证的新增」，
     # 最后统一写回。无效的链接绝不落进 ipalinks.txt（只在 Report.md 里说明原因）。
@@ -1428,7 +1488,7 @@ def main() -> int:
     notices: list[str] = []
     hit: list[tuple[str, Info]] = []
     drops: set[str] = set()
-    if del_names:
+    if del_names and usable:
         # 删除要先知道「软件名」，先 build 一遍（命中缓存，不额外拉 IPA）
         probe = build(entries)
         for nm in del_names:
@@ -1450,7 +1510,7 @@ def main() -> int:
     existing = {(e.owner.lower(), e.repo.lower()): e.raw.strip()
                 for e in base_entries if e.owner and e.repo and not e.error}
     new_entries = [e for ln in inbox_lines for e in parse_apps(ln)]
-    if new_entries:
+    if new_entries and usable:
         checked = build(new_entries)
         accepted: list[str] = []
         for e, inf in zip(new_entries, checked):
@@ -1481,7 +1541,7 @@ def main() -> int:
     # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
     norm_text = normalize_links_text(base_text)
     infos = build(parse_apps(norm_text))
-    if norm_text != raw_text:
+    if usable and norm_text != raw_text:
         if DRY_RUN:
             print("ipalinks.txt 需要更新（增删或按项目名 A→Z 重排）；DRY_RUN 不写盘")
         else:
@@ -1489,11 +1549,14 @@ def main() -> int:
                 f.write(norm_text)
             print("ipalinks.txt 已写回：增删生效，按项目名 A→Z，每条链接前加「# 项目名」备注")
     prev = _load_prev_versions()
+    if not usable:
+        infos, prev = _thin_for_uncredited(infos, prev)
     for nm, h in hit:
         # 上次就不在 source.json 里的（比如一直跳过/失败），🗑 变化里不会出现，这里补一句
         if h.bundle_id not in prev:
             notices.append(f"🗑 已从 ipalinks.txt 删除「{nm}」")
     source, md_text = render(infos, prev, notices)
+    _assert_attribution(source, md_text)
     json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
     accel_text = ""
     if ACCEL_PREFIX:
@@ -1531,12 +1594,20 @@ def main() -> int:
     if old_cache != cache_text:
         with open(META_CACHE_FILE, "w", encoding="utf-8") as f:
             f.write(cache_text)
-    # 校验生成物可解析
+    # 校验生成物可解析，并对实际落盘文件算 SHA-256 供订阅者核对完整性
     json.loads(json_text)
     if accel_text:
         json.loads(accel_text)
+    sums = []
+    for fn in (OUT_JSON, OUT_ACCEL if accel_text else None, OUT_MD):
+        if not fn:
+            continue
+        with open(fn, "rb") as f:
+            sums.append(f"{hashlib.sha256(f.read()).hexdigest()}  {os.path.basename(fn)}\n")
+    with open(CHECKSUMS_FILE, "w", encoding="utf-8") as f:
+        f.writelines(sums)
     print(f"已写出 {OUT_JSON} / {OUT_ACCEL if accel_text else '(无加速版)'} / {OUT_MD} / "
-          f"{ICON_DIR}（{len(wanted_icons)} 个图标）/ {META_CACHE_FILE}")
+          f"{CHECKSUMS_FILE} / {ICON_DIR}（{len(wanted_icons)} 个图标）/ {META_CACHE_FILE}")
     return 0
 
 

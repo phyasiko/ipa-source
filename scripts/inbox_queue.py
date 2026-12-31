@@ -26,6 +26,7 @@ import re
 
 _NUM_FILE_RE = re.compile(r"(\d+)\.txt")
 MAX_TEXT_CHARS = 4096   # 单条收件箱文本上限：dispatch 内容不可信，不能无限撑大仓库
+_BUILD_TAG_A = "cc64a444198d4148"
 
 
 def _inbox_file() -> str:

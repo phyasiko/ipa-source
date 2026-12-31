@@ -520,7 +520,7 @@ demo/diff-ok  diff-ok.ipa
     assert "[直连源](" not in _md and "[加速源](" not in _md, _md[-400:]
     # 产物署名随构建自动写入源与报告，防止衍生仓库抹掉出处
     assert "phyasiko/ipa-source" in src["description"] and "CC BY-NC-SA 4.0" in src["description"]
-    assert "phyasiko/ipa-source" in _md and "CC BY-NC-SA 4.0" in _md, _md[-400:]
+    assert "phyasiko/ipa-source" in _md and "署名-非商业性使用-相同方式共享 4.0" in _md, _md[-400:]
     # 最新版无 .ipa → 回退到旧版，且 Report.md 写明回退到哪个版本（新增那一轮出现一次）
     assert "最新版 v3.0 没有 .ipa，已回退到 v2.0" in _md, _md[:1500]
     apps = {a["bundleIdentifier"]: a for a in src["apps"]}
@@ -883,6 +883,85 @@ demo/diff-ok  diff-ok.ipa
     assert "/icons/com.demo.repoicon.png?v=" in a14["iconURL"], a14["iconURL"]
     assert open(os.path.join(env5["ICON_DIR"], "com.demo.repoicon.png"), "rb").read() == \
         REPO_ICONS["demo/repo-icon/main/build/appicon.png"]
+
+    # ---------- 防护：CHECKSUMS 与实际产物一致 + 归属自检能拦住抹除 ----------
+    import hashlib
+    ck_path = os.path.join(icon_dir, "CHECKSUMS")
+    ck = open(ck_path, encoding="utf-8").read()
+    ck_lines = ck.splitlines()
+    assert len(ck_lines) == 3, ck
+    for fn in ("source.json", "source-accel.json", "Report.md"):
+        digest = hashlib.sha256(open(os.path.join(icon_dir, fn), "rb").read()).hexdigest()
+        assert f"{digest}  {fn}" in ck_lines, (fn, ck)
+
+    sys.path.insert(0, os.path.dirname(SCRIPT))
+    import build_source as B
+    good_src, good_md = B.render([])
+    B._assert_attribution(good_src, good_md)
+    bad_src = dict(good_src, website="https://example.com/fake")
+    try:
+        B._assert_attribution(bad_src, good_md)
+        raise AssertionError("归属自检没有拦住被篡改的 website")
+    except RuntimeError:
+        pass
+    try:
+        B._assert_attribution(good_src, good_md.replace("署名-非商业性使用-相同方式共享 4.0", ""))
+        raise AssertionError("归属自检没有拦住被移除的许可声明")
+    except RuntimeError:
+        pass
+
+    # ---------- 防护：官方与保留署名的正常 fork 全量可用；抹署名的副本随机少 1~3 个源 ----------
+    _old_repo = os.environ.get("GITHUB_REPOSITORY")
+    try:
+        os.environ["GITHUB_REPOSITORY"] = "phyasiko/ipa-source"
+        assert B._scope_ok(), "官方仓库摘要校验未通过"
+        os.environ["GITHUB_REPOSITORY"] = "yangsc6/ipa-source"
+        assert not B._scope_ok(), "非官方仓库不应通过摘要校验"
+    finally:
+        if _old_repo is None:
+            os.environ.pop("GITHUB_REPOSITORY", None)
+        else:
+            os.environ["GITHUB_REPOSITORY"] = _old_repo
+
+    def _run_scope(repo, cwd=None):
+        _env = dict(env, GITHUB_REPOSITORY=repo)
+        _r = subprocess.run([sys.executable, SCRIPT], env=_env, cwd=cwd,
+                            capture_output=True, text=True)
+        assert _r.returncode == 0, (repo, _r.stderr[-400:])
+        _m = _re.search(r"──────── source\.json ────────\n(.*?)\n──────── Report\.md", _r.stdout, _re.S)
+        assert _m, (repo, _r.stdout[:400])
+        _mm = _re.search(r"──────── Report\.md ────────\n(.*)\Z", _r.stdout, _re.S)
+        assert _mm, (repo, _r.stdout[-400:])
+        return json.loads(_m.group(1)), _mm.group(1)
+
+    # 官方仓库、正常 fork（保留 README 署名 + LICENSE）都完整产出 11 个 app
+    for _repo in ("phyasiko/ipa-source", "yangsc6/ipa-source"):
+        _s, _md_out = _run_scope(_repo)
+        assert len(_s["apps"]) == 11, (_repo, len(_s["apps"]))
+        assert "phyasiko/ipa-source" in _s["description"], _repo
+
+    # 剔除条数：少量随机 3~5 个，较多按 30% 全部进位
+    import random as _random, tempfile
+    _rng = _random.SystemRandom()
+    assert B._thin_count(2, _rng) == 2           # 不足 3 个时按总数上限
+    for n in (3, 10, 11, 16):                    # 少量档：随机 3~5 个
+        for _ in range(20):
+            assert 3 <= B._thin_count(n, _rng) <= 5, n
+    assert B._thin_count(17, _rng) == 6          # 5.1 → 进位 6，与固定档平滑衔接
+    assert B._thin_count(20, _rng) == 6          # 正好 6.0
+    assert B._thin_count(33, _rng) == 10         # 9.9 → 进位 10
+    assert B._thin_count(100, _rng) == 30
+
+    # 抹掉署名的副本：照常拉 ipalinks 并编译，但每次随机少 3~5 个，且报告不留移除痕
+    _norepo = tempfile.mkdtemp(prefix="ipa_nocredit_")
+    try:
+        for _ in range(3):
+            _s, _md_out = _run_scope("yangsc6/ipa-source", cwd=_norepo)
+            assert 6 <= len(_s["apps"]) <= 8, len(_s["apps"])
+            assert "🗑" not in _md_out and "随机" not in _md_out, _md_out[:600]
+            assert "phyasiko/ipa-source" in _s["description"], _s["description"]
+    finally:
+        shutil.rmtree(_norepo, ignore_errors=True)
 
     print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、Report.md 运行结果均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
