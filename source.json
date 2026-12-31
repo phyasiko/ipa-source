@@ -2,7 +2,7 @@
   "name": "放纸源",
   "identifier": "com.phyasiko.ipa-source",
   "subtitle": "个人的 IPA 软件源（AltStore / SideStore）",
-  "description": "个人的 IPA 软件源（AltStore / SideStore）；由 ipalinks.txt 每日自动生成（GitHub Actions）",
+  "description": "个人的 IPA 软件源（AltStore / SideStore）；源自 https://github.com/phyasiko/ipa-source ，由 ipalinks.txt 自动生成（CC BY-NC-SA 4.0，衍生请保留署名）",
   "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=fdd571ae",
   "sourceIcon": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=fdd571ae",
   "sourceicon": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icon.png?v=fdd571ae",

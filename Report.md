@@ -1,13 +1,10 @@
 # 放纸源 · 运行报告
 
-**2026-12-31 19:21 北京时间**
+**2026-12-31 19:54 北京时间**
 
-收录 **16** · 新增 **1** · 更新 **1** · 移除 **0** · 跳过 **0**
+收录 **16** · 新增 **0** · 更新 **0** · 移除 **0** · 跳过 **0**
 
-## 本次变化
-
-- 🆕 **Ouro** 0.4.6
-- 🔁 **Proxly** 26.14.0 → 26.15.0
+本次无变化。
 
 ## 收录清单（16）
 
@@ -29,3 +26,7 @@
 | **S001** | `app.asxw.s001.ios` | 3.0.0 | 26.1 | 10.80 MB | 正式 | `Swift-C001APK-unsigned.ipa` |
 | **TiebaPure** | `dev.infinityf4p.tiebapure` | 1.5.1 | 16.4 | 9.15 MB | 正式 | `TiebaPure-v1.5.1-unsigned.ipa` |
 | **WQManager** | `mumu.pduola.WQManager` | 0.7.3 | 26.0 | 1.75 MB | 正式 | `WQManager-0.7.3.ipa` |
+
+---
+
+> 由 [phyasiko/ipa-source](https://github.com/phyasiko/ipa-source) 自动生成 · 署名-非商业性使用-相同方式共享 4.0（[LICENSE](LICENSE)）；fork / 衍生使用请保留署名与原仓库链接。
