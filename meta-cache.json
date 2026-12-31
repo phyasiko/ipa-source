@@ -47,7 +47,7 @@
       ],
       "version": "1.4.0"
     },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.30-726-r987/FanqieNovelDownloader-2026.12.30-726-Fanqie.Novel.Downloader.ipa": {
+    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.30-1417-r988/FanqieNovelDownloader-2026.12.30-1417-Fanqie.Novel.Downloader.ipa": {
       "bundle_id": "com.pofl.fanqienoveldownloader",
       "icon": "com.pofl.fanqienoveldownloader.png",
       "min_os": "14.0",
@@ -185,7 +185,7 @@
       ],
       "version": "0.7.3"
     },
-    "https://github.com/huami1314/Facet/releases/download/v0.4.5/Facet_0.4.5.ipa": {
+    "https://github.com/huami1314/Facet/releases/download/v0.4.8/Facet_0.4.8.ipa": {
       "bundle_id": "com.huami.facet",
       "icon": "com.huami.facet.png",
       "min_os": "16.0",
@@ -196,7 +196,7 @@
           "usageDescription": "Choose an image to use as a custom icon or Wallet card artwork."
         }
       ],
-      "version": "0.4.5"
+      "version": "0.4.8"
     },
     "https://github.com/huami1314/GestaltX/releases/download/v1.2.4/GestaltX_1.2.4.ipa": {
       "bundle_id": "com.huami.gestultx",
@@ -211,7 +211,7 @@
       ],
       "version": "1.2.4"
     },
-    "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.0/TiebaPure-v1.5.0-unsigned.ipa": {
+    "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.1/TiebaPure-v1.5.1-unsigned.ipa": {
       "bundle_id": "dev.infinityf4p.tiebapure",
       "icon": "dev.infinityf4p.tiebapure.png",
       "min_os": "16.4",
@@ -222,7 +222,7 @@
           "usageDescription": "用于将您选择的贴吧原图保存到系统照片。"
         }
       ],
-      "version": "1.5.0"
+      "version": "1.5.1"
     },
     "https://github.com/phyasiko/wxread/releases/download/v1.3/WxreadBashExt-unsigned.ipa": {
       "bundle_id": "com.phyasiko.wxreadbashext",
