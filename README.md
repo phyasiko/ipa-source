@@ -4,7 +4,7 @@
 
 面向 SideStore / AltStore / LCSign 的个人 IPA 软件源
 
-[![source.json](https://img.shields.io/badge/source.json-direct-0A84FF?style=flat-square)](https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json)
+[![source.json](https://img.shields.io/badge/source.json-direct-0A84FF?style=flat-square)](https://raw.githubusercontent.com/phyasiko/ipa-source/refs/heads/main/source.json)
 ![Clients](https://img.shields.io/badge/SideStore%20%C2%B7%20AltStore%20%C2%B7%20LCSign-34C759?style=flat-square)
 ![Refresh](https://img.shields.io/badge/refresh-daily%2006%3A00-555555?style=flat-square)
 [![Last commit](https://img.shields.io/github/last-commit/phyasiko/ipa-source?style=flat-square&label=updated&color=8E8E93)](https://github.com/phyasiko/ipa-source/commits/main)
@@ -33,22 +33,24 @@
 在 SideStore → Sources → ＋（或 LCSign → 软件源 → ＋）中填入直连版地址：
 
 ```text
-https://raw.githubusercontent.com/phyasiko/ipa-source/main/source.json
+https://raw.githubusercontent.com/phyasiko/ipa-source/refs/heads/main/source.json
 ```
 
 国内网络访问 GitHub 较慢时，改用加速版（应用列表与版本完全一致，仅下载与图标走加速前缀；`identifier` 不同，可与直连版同时添加）：
 
 ```text
-https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
+https://raw.githubusercontent.com/phyasiko/ipa-source/refs/heads/main/source-accel.json
 ```
 
 也可让源文件本身走加速：
 
 ```text
-https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/main/source-accel.json
+https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/refs/heads/main/source-accel.json
 ```
 
 > 两版源名均为「放纸源」，以添加地址区分。加速服务仅代理 GitHub Release 资产与 `raw.githubusercontent.com`，回退到作者头像的图标保持直连。
+>
+> 订阅地址用 `refs/heads/main` 而不是 `/main/`：后者会被 GitHub 的 raw CDN 缓存，改名或换图标后可能短时间仍拉到旧内容。
 
 ## 维护清单
 

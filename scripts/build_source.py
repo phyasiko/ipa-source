@@ -1336,7 +1336,7 @@ def _scope_ok() -> bool:
     return hashlib.sha256(repo.encode("utf-8")).hexdigest() == expected
 
 
-_CREDIT_LINE = "原始仓库为 [phyasiko/ipa-source](https://github.com/phyasiko/ipa-source)"
+_CREDIT_LINE = "[phyasiko/ipa-source](https://github.com/phyasiko/ipa-source)"
 _LICENSE_LINE = "Attribution-NonCommercial-ShareAlike 4.0 International"
 
 

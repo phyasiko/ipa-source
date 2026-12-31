@@ -980,6 +980,24 @@ demo/diff-ok  diff-ok.ipa
         os.chdir(_cwd)
         shutil.rmtree(_tmp, ignore_errors=True)
 
+    # 署名口径：任何保留「原仓库链接 + 官方许可」的措辞都算合规衍生，抹掉任一项则不通过
+    _cr = tempfile.mkdtemp(prefix="ipa_credit_")
+    _cwd = os.getcwd()
+    try:
+        os.chdir(_cr)
+        open("README.md", "w", encoding="utf-8").write(
+            "构建脚本派生自 [phyasiko/ipa-source](https://github.com/phyasiko/ipa-source)，CC BY-NC-SA 4.0\n")
+        open("LICENSE", "w", encoding="utf-8").write(B._LICENSE_LINE + "\n")
+        assert B._credit_intact()
+        os.remove("LICENSE")
+        assert not B._credit_intact()
+        open("LICENSE", "w", encoding="utf-8").write(B._LICENSE_LINE + "\n")
+        open("README.md", "w", encoding="utf-8").write("一个不带原仓库链接的独立项目\n")
+        assert not B._credit_intact()
+    finally:
+        os.chdir(_cwd)
+        shutil.rmtree(_cr, ignore_errors=True)
+
     # 对抗面：收件箱队列总量上限、HTTP 响应字节上限
     import inbox_queue as IQ
     _qd = tempfile.mkdtemp(prefix="ipa_queue_")
