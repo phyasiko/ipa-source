@@ -1,19 +1,22 @@
 # 放纸源 · 运行报告
 
-**2026-12-31 22:36 北京时间**
+**2027-01-01 05:28 北京时间**
 
-收录 **16** · 新增 **0** · 更新 **0** · 移除 **0** · 跳过 **0**
+收录 **15** · 新增 **0** · 更新 **0** · 移除 **1** · 跳过 **1**
 
-> ➕ 未加入 ipalinks.txt `https://github.com/huamurui/zhihu-minus-minus`：解析 IPA 识别信息失败：HEAD → HEAD → 响应超过 8388608 字节
+## ⚠️ 未进源
 
-本次无变化。
+- 第 84 行 `https://github.com/phyasiko/wxread/tree/buildbash/ios-buildbash`：项目没有 GitHub Release
 
-## 收录清单（16）
+## 本次变化
+
+- 🗑 **Build Bash**
+
+## 收录清单（15）
 
 | 软件 | Bundle ID | 版本 | 最低 iOS | 大小 | 通道 | 资产 |
 |------|-----------|------|---------|------|------|------|
 | **3uFPSync-iOS** | `com.sociart.fpsync` | 1.1.0 | 15.0 | 9.43 MB | 正式 | `3uFPSync-iOS-1.1.0-unsigned.ipa` |
-| **Build Bash** | `com.phyasiko.wxreadbashext` | 1.3 | 17.0 | 0.11 MB | 正式 | `WxreadBashExt-unsigned.ipa` |
 | **Cloudflare Best IP** | `com.sinspired.cloudflarebestip` | 2.5.6 | 15.0 | 20.59 MB | 正式 | `CloudflareBestIP-ios-device-unsigned.ipa` |
 | **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
