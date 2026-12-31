@@ -1,13 +1,15 @@
 # 放纸源 · 运行报告
 
-**2026-12-31 10:21 北京时间**
+**2026-12-31 19:11 北京时间**
 
 收录 **15** · 新增 **0** · 更新 **2** · 移除 **0** · 跳过 **0**
 
+> ➕ 未加入 ipalinks.txt `https://github.com/mengangs/Ouro`：有 2 个 .ipa，请在该行行尾加「关键字.ipa」指定（现有：OuroApp-Universal.ipa, OuroApp.ipa）
+
 ## 本次变化
 
-- 🔁 **Facet** 0.4.5 → 0.4.8
-- 🔁 **TiebaPure** 1.5.0 → 1.5.1
+- 🔁 **Facet** 0.4.8 → 0.4.12
+- 🔁 **Fanqie Novel Downloader** 2026.12.30 → 2026.12.31
 
 ## 收录清单（15）
 
@@ -18,8 +20,8 @@
 | **Cloudflare Best IP** | `com.sinspired.cloudflarebestip` | 2.5.6 | 15.0 | 20.59 MB | 正式 | `CloudflareBestIP-ios-device-unsigned.ipa` |
 | **DSH Go** | `io.github.ccch1mneyyy.dshgo` | 2.3.0 | 15.0 | 163.97 MB | 正式 | `dsh-go-2.3.0-ios-unsigned.ipa` |
 | **Erosion** | `com.jbdotparty.Erosion` | 1.0.19 | 26.0 | 7.15 MB | 正式 | `Erosion_v1.0.19_Bilingual.ipa` |
-| **Facet** | `com.huami.facet` | 0.4.8 | 16.0 | 4.05 MB | 正式 | `Facet_0.4.8.ipa` |
-| **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.30 | 14.0 | 9.12 MB | 正式 | `FanqieNovelDownloader-2026.12.30-1417-Fanqie.Novel.Downloader.ipa` |
+| **Facet** | `com.huami.facet` | 0.4.12 | 16.0 | 4.05 MB | 正式 | `Facet_0.4.12.ipa` |
+| **Fanqie Novel Downloader** | `com.pofl.fanqienoveldownloader` | 2026.12.31 | 14.0 | 9.13 MB | 正式 | `FanqieNovelDownloader-2026.12.31-911-Fanqie.Novel.Downloader.ipa` |
 | **GestaltX** | `com.huami.gestultx` | 1.2.4 | 26.0 | 6.81 MB | 正式 | `GestaltX_1.2.4.ipa` |
 | **HotCards** | `cn.naivetomcat.hotcards` | 1.4.0 | 16.0 | 5.12 MB | 正式 | `HotCards-unsigned.ipa` |
 | **PiliPlus** | `com.example.piliplus` | 2.2.2 | 15.0 | 24.26 MB | 正式 | `PiliPlus_ios_2.2.2+5765.ipa` |

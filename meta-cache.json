@@ -47,13 +47,13 @@
       ],
       "version": "1.4.0"
     },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.30-1417-r988/FanqieNovelDownloader-2026.12.30-1417-Fanqie.Novel.Downloader.ipa": {
+    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.31-911-r989/FanqieNovelDownloader-2026.12.31-911-Fanqie.Novel.Downloader.ipa": {
       "bundle_id": "com.pofl.fanqienoveldownloader",
       "icon": "com.pofl.fanqienoveldownloader.png",
       "min_os": "14.0",
       "name": "Fanqie Novel Downloader",
       "permissions": [],
-      "version": "2026.12.30"
+      "version": "2026.12.31"
     },
     "https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34676/Reza-13.5-b34676.ipa": {
       "bundle_id": "app.swiftgram.ios",
@@ -185,7 +185,7 @@
       ],
       "version": "0.7.3"
     },
-    "https://github.com/huami1314/Facet/releases/download/v0.4.8/Facet_0.4.8.ipa": {
+    "https://github.com/huami1314/Facet/releases/download/v0.4.12/Facet_0.4.12.ipa": {
       "bundle_id": "com.huami.facet",
       "icon": "com.huami.facet.png",
       "min_os": "16.0",
@@ -196,7 +196,7 @@
           "usageDescription": "Choose an image to use as a custom icon or Wallet card artwork."
         }
       ],
-      "version": "0.4.8"
+      "version": "0.4.12"
     },
     "https://github.com/huami1314/GestaltX/releases/download/v1.2.4/GestaltX_1.2.4.ipa": {
       "bundle_id": "com.huami.gestultx",
