@@ -106,6 +106,8 @@ CHECKSUMS_FILE = os.environ.get("CHECKSUMS_FILE") or os.path.join(
 ICON_DIR = os.environ.get("ICON_DIR", "icons")          # app 图标存放目录（仓库内）
 ICON_URL_DIR = "icons"                                  # source.json 里图标 URL 的路径段
 META_CACHE_FILE = os.environ.get("META_CACHE", "meta-cache.json")
+STALE_FILE = os.environ.get("STALE_FILE", "stale-links.json")
+AUTO_PRUNE_STREAK = 2       # 确定性失效连续几轮才自动从 ipalinks.txt 移除
 META_CACHE: dict = {}       # downloadURL -> 解析结果（避免每天重复读 IPA）
 PREV_CACHE: dict = {}       # 上次落盘的缓存（用于清理旧图标）
 SEEN_URLS: set = set()
@@ -783,6 +785,8 @@ def release_candidates(owner: str, repo: str, beta: bool) -> tuple[list[dict], s
     try:
         rels = _jget(f"{GITHUB_API}/repos/{owner}/{repo}/releases?per_page=30")
     except FetchError as e:
+        if "HTTP 404" in str(e):
+            return [], "仓库不存在或不可访问（HTTP 404）"
         return [], f"读取 Release 失败：{e}"
     if not isinstance(rels, list) or not rels:
         return [], "项目没有 GitHub Release"
@@ -1167,6 +1171,74 @@ def build(entries: list[Entry]) -> list[Info]:
 
 
 # ─────────────────────────────────────────────────────────────
+# 失效链接自动清理：确定性失效 + 全局健康门控 + 连续确认
+# ─────────────────────────────────────────────────────────────
+DEAD_REASONS = frozenset({
+    "项目没有 GitHub Release",
+    "仓库不存在或不可访问（HTTP 404）",
+})
+
+
+def is_dead_link_reason(reason: str) -> bool:
+    """只有 GitHub 明确返回「不存在」才算失效；网络/限流/解析失败一律不算。"""
+    return bool(reason) and reason in DEAD_REASONS
+
+
+def _load_stale() -> dict:
+    """读取失效连续计数 {链接行: {reason, streak}}；读不到或损坏就当空。"""
+    try:
+        with open(STALE_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_stale(state: dict) -> None:
+    text = json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    if DRY_RUN:
+        return
+    try:
+        with open(STALE_FILE, encoding="utf-8") as f:
+            if f.read() == text:
+                return
+    except Exception:
+        pass
+    with open(STALE_FILE, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def plan_auto_prune(infos: list[Info], state: dict) -> tuple[dict, set[str], list[str]]:
+    """返回 (更新后的状态, 本轮要删的 raw 行集合, 报告提示)。
+
+    三重防误删：
+      1) 仅认确定性失效（见 is_dead_link_reason），瞬态网络/限流/解析错误不动；
+      2) 全局健康门控：至少 3 条且成功率 ≥ 50%，平台级故障时整轮不删也不累计；
+      3) 同一行连续 AUTO_PRUNE_STREAK 轮命中同一原因才删，避免临时撤包被立刻抹掉。
+    """
+    ok = sum(1 for i in infos if i.status == "ok")
+    if len(infos) < 3 or ok * 2 < len(infos):
+        return state, set(), []
+    next_state: dict = {}
+    drops: set[str] = set()
+    notices: list[str] = []
+    for inf in infos:
+        key = inf.raw.strip()
+        if is_dead_link_reason(inf.reason):
+            prev = state.get(key) or {}
+            streak = (int(prev.get("streak") or 0) + 1
+                      if prev.get("reason") == inf.reason else 1)
+            label = inf.name or inf.repo or key
+            if streak >= AUTO_PRUNE_STREAK:
+                drops.add(key)
+                notices.append(f"🗑 自动移除失效项目「{label}」：连续 {streak} 轮「{inf.reason}」")
+            else:
+                next_state[key] = {"reason": inf.reason, "streak": streak}
+                notices.append(f"⚠️ 失效待确认（{streak}/{AUTO_PRUNE_STREAK}）「{label}」：{inf.reason}")
+    return next_state, drops, notices
+
+
+# ─────────────────────────────────────────────────────────────
 # 输出
 # ─────────────────────────────────────────────────────────────
 def _load_prev_versions() -> dict[str, tuple[str, str]]:
@@ -1516,6 +1588,7 @@ def main() -> int:
     notices: list[str] = []
     hit: list[tuple[str, Info]] = []
     drops: set[str] = set()
+    stale = _load_stale()
     if del_names and usable:
         # 删除要先知道「软件名」，先 build 一遍（命中缓存，不额外拉 IPA）
         probe = build(entries)
@@ -1569,6 +1642,18 @@ def main() -> int:
     # 每次运行都把 ipalinks.txt 重排成「# 项目名 / 链接 / 空行」并按项目名 A→Z
     norm_text = normalize_links_text(base_text)
     infos = build(parse_apps(norm_text))
+    if usable:
+        # 确定性失效且连续确认的项目自动从清单移除；平台级故障时整轮不动
+        stale, auto_drops, auto_notices = plan_auto_prune(infos, stale)
+        if auto_notices:
+            notices.extend(auto_notices)
+        if auto_drops:
+            base_text = "\n".join(ln for ln in base_text.splitlines()
+                                 if ln.strip() not in auto_drops)
+            norm_text = normalize_links_text(base_text)
+            infos = build(parse_apps(norm_text))
+    else:
+        stale = {}
     if usable and norm_text != raw_text:
         if DRY_RUN:
             print("ipalinks.txt 需要更新（增删或按项目名 A→Z 重排）；DRY_RUN 不写盘")
@@ -1603,6 +1688,7 @@ def main() -> int:
             print(f"──────── {OUT_ACCEL} ────────")
             print(accel_text)
         return 0
+    _save_stale(stale)
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         f.write(json_text)
     if accel_text:

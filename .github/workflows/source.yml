@@ -75,7 +75,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Report.md 已取代 APPS.md；APPS.md 若还存在则一并暂存其删除（不存在时 --ignore-unmatch 不报错）
-          git add -A -- source.json source-accel.json Report.md CHECKSUMS ipalinks.txt inbox.txt
+          git add -A -- source.json source-accel.json Report.md CHECKSUMS ipalinks.txt inbox.txt stale-links.json
           git rm -q --ignore-unmatch --cached -- APPS.md || true
           git add -A -- icons meta-cache.json
           # inbox.queue 可能还不存在（没有积压过）→ 只有目录在才 add，否则 git add 会报 pathspec 错

@@ -1049,7 +1049,51 @@ demo/diff-ok  diff-ok.ipa
     finally:
         _bsrv.shutdown()
 
-    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、Report.md 运行结果均符合预期")
+    # ---------- 失效链接自动清理：确定性失效 + 全局健康门控 + 连续确认 ----------
+    def _inf(status, reason="", raw="https://github.com/demo/x", name="X", repo="x"):
+        return B.Info(line=1, raw=raw, status=status, reason=reason, name=name, repo=repo)
+
+    assert B.is_dead_link_reason("项目没有 GitHub Release")
+    assert B.is_dead_link_reason("仓库不存在或不可访问（HTTP 404）")
+    for transient in ("读取 Release 失败：HTTP 500", "读取 Release 失败：HTTP 429",
+                      "读取 Release 失败：timed out", "解析 IPA 识别信息失败：bad zip",
+                      "没有正式版 Release（想跟预发布版请在该行行尾加 # beta）", ""):
+        assert not B.is_dead_link_reason(transient), transient
+
+    # 平台级故障（成功率不足 50%）：整轮不动、不累计
+    bad_majority = [_inf("ok", raw="https://github.com/demo/ok"),
+                    _inf("skip", "项目没有 GitHub Release", raw="https://github.com/demo/dead"),
+                    _inf("skip", "读取 Release 失败：HTTP 500", raw="https://github.com/demo/net")]
+    assert B.plan_auto_prune(bad_majority, {}) == ({}, set(), [])
+
+    fresh = [_inf("ok", raw="https://github.com/demo/ok1", name="OK1"),
+             _inf("ok", raw="https://github.com/demo/ok2", name="OK2"),
+             _inf("ok", raw="https://github.com/demo/ok3", name="OK3"),
+             _inf("skip", "项目没有 GitHub Release", raw="https://github.com/demo/dead", name="Dead")]
+    st1, drops1, notes1 = B.plan_auto_prune(fresh, {})
+    assert not drops1 and st1[fresh[3].raw]["streak"] == 1
+    assert any("1/2" in n for n in notes1), notes1
+    st2, drops2, notes2 = B.plan_auto_prune(fresh, st1)
+    assert drops2 == {fresh[3].raw} and fresh[3].raw not in st2
+    assert any("自动移除失效项目" in n for n in notes2), notes2
+    recovered = list(fresh[:3]) + [_inf("ok", raw=fresh[3].raw, name="Dead")]
+    assert B.plan_auto_prune(recovered, st1) == ({}, set(), [])
+    changed = list(fresh[:3]) + [_inf("skip", "仓库不存在或不可访问（HTTP 404）",
+                                     raw=fresh[3].raw, name="Dead")]
+    st4, drops4, _ = B.plan_auto_prune(changed, st1)
+    assert not drops4 and st4[fresh[3].raw]["streak"] == 1
+
+    _old_stale = B.STALE_FILE
+    _sd = tempfile.mkdtemp(prefix="ipa_stale_")
+    try:
+        B.STALE_FILE = os.path.join(_sd, "stale-links.json")
+        B._save_stale(st1)
+        assert B._load_stale() == st1
+    finally:
+        B.STALE_FILE = _old_stale
+        shutil.rmtree(_sd, ignore_errors=True)
+
+    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、Report.md 运行结果、失效链接自动清理（确定性失效/全局健康门控/连续两轮确认/状态持久化）均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 
