@@ -320,6 +320,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/repos/([^/]+)/([^/]+)/releases$", p)
         if m:
             repo = f"{m.group(1)}/{m.group(2)}"
+            # 对抗夹具：500 响应体里故意带 "HTTP 404" 字样，验证不会误判为失效
+            if repo == "demo/fake500":
+                return self._json({"message": "HTTP 404 Not Found (fake)"}, 500)
             repo_data = REPOS.get(repo)
             if not repo_data:
                 return self._json({"message": "Not Found"}, 404)
@@ -1049,51 +1052,142 @@ demo/diff-ok  diff-ok.ipa
     finally:
         _bsrv.shutdown()
 
-    # ---------- 失效链接自动清理：确定性失效 + 全局健康门控 + 连续确认 ----------
+    # ---------- 失效链接自动清理：确定性失效 + 全局健康门控 + 当轮直删 ----------
     def _inf(status, reason="", raw="https://github.com/demo/x", name="X", repo="x"):
         return B.Info(line=1, raw=raw, status=status, reason=reason, name=name, repo=repo)
+
+    # 不再有跨轮计数状态文件（消除并发覆盖与畸形 streak 崩溃面）
+    assert not hasattr(B, "STALE_FILE") and not hasattr(B, "AUTO_PRUNE_STREAK")
+    assert not hasattr(B, "_load_stale") and not hasattr(B, "_save_stale")
+    _wf = open(os.path.join(ROOT, ".github", "workflows", "source.yml"), encoding="utf-8").read()
+    assert "stale-links.json" not in _wf
 
     assert B.is_dead_link_reason("项目没有 GitHub Release")
     assert B.is_dead_link_reason("仓库不存在或不可访问（HTTP 404）")
     for transient in ("读取 Release 失败：HTTP 500", "读取 Release 失败：HTTP 429",
-                      "读取 Release 失败：timed out", "解析 IPA 识别信息失败：bad zip",
+                      "读取 Release 失败：HTTP 403", "读取 Release 失败：timed out",
+                      "解析 IPA 识别信息失败：bad zip",
                       "没有正式版 Release（想跟预发布版请在该行行尾加 # beta）", ""):
         assert not B.is_dead_link_reason(transient), transient
 
-    # 平台级故障（成功率不足 50%）：整轮不动、不累计
+    # 平台级故障（成功率不足 50% / 条目不足 3 条）：整轮不动
     bad_majority = [_inf("ok", raw="https://github.com/demo/ok"),
                     _inf("skip", "项目没有 GitHub Release", raw="https://github.com/demo/dead"),
                     _inf("skip", "读取 Release 失败：HTTP 500", raw="https://github.com/demo/net")]
-    assert B.plan_auto_prune(bad_majority, {}) == ({}, set(), [])
+    assert B.plan_auto_prune(bad_majority) == (set(), [], [])
+    tiny = [_inf("ok", raw="https://github.com/demo/ok"),
+            _inf("skip", "仓库不存在或不可访问（HTTP 404）", raw="https://github.com/demo/dead")]
+    assert B.plan_auto_prune(tiny) == (set(), [], [])
 
+    # 健康清单里命中确定性失效 → 第一轮直接删除，无需第二轮、无需状态累计
     fresh = [_inf("ok", raw="https://github.com/demo/ok1", name="OK1"),
              _inf("ok", raw="https://github.com/demo/ok2", name="OK2"),
              _inf("ok", raw="https://github.com/demo/ok3", name="OK3"),
              _inf("skip", "项目没有 GitHub Release", raw="https://github.com/demo/dead", name="Dead")]
-    st1, drops1, notes1 = B.plan_auto_prune(fresh, {})
-    assert not drops1 and st1[fresh[3].raw]["streak"] == 1
-    assert any("1/2" in n for n in notes1), notes1
-    st2, drops2, notes2 = B.plan_auto_prune(fresh, st1)
-    assert drops2 == {fresh[3].raw} and fresh[3].raw not in st2
-    assert any("自动移除失效项目" in n for n in notes2), notes2
+    drops, dropped, notes = B.plan_auto_prune(fresh)
+    assert drops == {fresh[3].raw} and len(dropped) == 1 and dropped[0] is fresh[3]
+    assert any("自动移除失效项目" in n for n in notes), notes
+    assert not any("待确认" in n for n in notes), notes
     recovered = list(fresh[:3]) + [_inf("ok", raw=fresh[3].raw, name="Dead")]
-    assert B.plan_auto_prune(recovered, st1) == ({}, set(), [])
-    changed = list(fresh[:3]) + [_inf("skip", "仓库不存在或不可访问（HTTP 404）",
-                                     raw=fresh[3].raw, name="Dead")]
-    st4, drops4, _ = B.plan_auto_prune(changed, st1)
-    assert not drops4 and st4[fresh[3].raw]["streak"] == 1
+    assert B.plan_auto_prune(recovered) == (set(), [], [])
+    # 报告口径：统计行「失效清理」与「本次变化」如实列出当轮删掉的失效条目
+    _src_p, _md_p = B.render(fresh[:3], {}, notes, dropped)
+    assert "失效清理 **1**" in _md_p and "自动移除失效项目「Dead」" in _md_p, _md_p[:600]
+    assert "已从 ipalinks.txt 移除 1 条失效链接" in _md_p, _md_p[:1200]
+    # 从未进过源的失效条目也能在报告里看到，不出现「移除 0 却自动移除」的矛盾
+    _src_p2, _md_p2 = B.render(fresh[:3], {}, [], dropped)
+    assert "失效清理 **1**" in _md_p2 and "已从 ipalinks.txt 移除 1 条失效链接" in _md_p2, _md_p2[:1200]
+    # 曾进过源的失效项：变化列表按软件名列一次，不与 notices 重复列两遍
+    _src_p3, _md_p3 = B.render(fresh[:3], {"com.demo.dead": ("1.0", "Dead应用")}, notes, dropped)
+    assert "🗑 **Dead应用**" in _md_p3 and "失效清理 **1**" in _md_p3, _md_p3[:1200]
+    assert _md_p3.count("🗑 **Dead") == 1, _md_p3[:1200]
 
-    _old_stale = B.STALE_FILE
-    _sd = tempfile.mkdtemp(prefix="ipa_stale_")
+    # ---------- 对抗性自检：FetchError 带真实状态码，500/403 正文含 "HTTP 404" 不得误判 ----------
+    assert B.FetchError("x", 404).code == 404 and B.FetchError("x").code is None
+    class _AdvHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            p = urlparse(self.path).path
+            if p == "/repos/demo/fake500/releases":
+                self._err(500, '{"message": "HTTP 404 Not Found"}')
+            elif p == "/repos/demo/fake403/releases":
+                self._err(403, '{"message": "HTTP 404 rate limited"}')
+            elif p == "/repos/demo/ghost404/releases":
+                self._err(404, '{"message": "Not Found"}')
+            else:
+                self._err(404, '{"message": "Not Found"}')
+        def _err(self, code, body):
+            b = body.encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+        def log_message(self, *a):
+            pass
+    _asrv = http.server.HTTPServer(("127.0.0.1", 0), _AdvHandler)
+    threading.Thread(target=_asrv.serve_forever, daemon=True).start()
+    _old_api, _old_sleep = B.GITHUB_API, B.time.sleep
+    B.GITHUB_API = f"http://127.0.0.1:{_asrv.server_port}"
+    B.time.sleep = lambda _: None        # 只测判定逻辑，不为重试等待
     try:
-        B.STALE_FILE = os.path.join(_sd, "stale-links.json")
-        B._save_stale(st1)
-        assert B._load_stale() == st1
+        _e500 = _e403 = None
+        try:
+            B._jget(f"{B.GITHUB_API}/repos/demo/fake500/releases", retries=1)
+        except B.FetchError as e:
+            _e500 = e
+        try:
+            B._jget(f"{B.GITHUB_API}/repos/demo/fake403/releases", retries=1)
+        except B.FetchError as e:
+            _e403 = e
+        assert _e500 and _e500.code == 500 and _e403 and _e403.code == 403
+        _, _why500 = B.release_candidates("demo", "fake500", False)
+        _, _why403 = B.release_candidates("demo", "fake403", False)
+        _, _why404 = B.release_candidates("demo", "ghost404", False)
+        assert _why500.startswith("读取 Release 失败：") and "404" in _why500, _why500
+        assert _why403.startswith("读取 Release 失败：") and "404" in _why403, _why403
+        assert not B.is_dead_link_reason(_why500) and not B.is_dead_link_reason(_why403)
+        assert _why404 == "仓库不存在或不可访问（HTTP 404）" and B.is_dead_link_reason(_why404)
     finally:
-        B.STALE_FILE = _old_stale
-        shutil.rmtree(_sd, ignore_errors=True)
+        B.GITHUB_API, B.time.sleep = _old_api, _old_sleep
+        _asrv.shutdown()
 
-    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、Report.md 运行结果、失效链接自动清理（确定性失效/全局健康门控/连续两轮确认/状态持久化）均符合预期")
+    # ---------- 端到端：真实 404 条目在 Action 第一轮即被移除，且不生成状态文件 ----------
+    pr_dir = os.path.join(outdir, "prune")
+    os.makedirs(pr_dir, exist_ok=True)
+    pr_links = os.path.join(pr_dir, "ipalinks.txt")
+    with open(pr_links, "w", encoding="utf-8") as f:
+        f.write(f"{base}/demo/single\n")
+        f.write(f"{base}/demo/multi  App-官方版.ipa\n")
+        f.write(f"{base}/demo/ytkace  YouTube -iOS16\n")
+        f.write(f"{base}/demo/ghost404\n")
+        f.write(f"{base}/demo/fake500\n")     # 500 正文含 "HTTP 404"，不得被删
+    env_pr = dict(env, GITHUB_REPOSITORY="phyasiko/ipa-source")
+    env_pr.pop("DRY_RUN", None)
+    env_pr.update(APPS_FILE=pr_links, INBOX_FILE=os.path.join(pr_dir, "inbox.txt"),
+                  SOURCE_FILE=os.path.join(pr_dir, "source.json"),
+                  ACCEL_FILE=os.path.join(pr_dir, "source-accel.json"),
+                  INDEX_FILE=os.path.join(pr_dir, "Report.md"),
+                  ICON_DIR=os.path.join(pr_dir, "icons"),
+                  META_CACHE=os.path.join(pr_dir, "meta-cache.json"))
+    r_pr = subprocess.run([sys.executable, SCRIPT], env=env_pr, capture_output=True, text=True)
+    assert r_pr.returncode == 0, r_pr.stderr[-1500:]
+    merged_pr = open(pr_links, encoding="utf-8").read()
+    assert "demo/ghost404" not in merged_pr, "第一轮未删除 404 条目：\n" + merged_pr
+    assert "demo/fake500" in merged_pr, "500 响应体伪造 404 文本导致误删：\n" + merged_pr
+    assert "demo/single" in merged_pr and "demo/multi" in merged_pr
+    assert not os.path.exists(os.path.join(pr_dir, "stale-links.json"))
+    md_pr = open(os.path.join(pr_dir, "Report.md"), encoding="utf-8").read()
+    assert "收录 **3**" in md_pr and "失效清理 **1**" in md_pr and "跳过 **1**" in md_pr, md_pr[:400]
+    assert "自动移除失效项目「ghost404」" in md_pr, md_pr[:600]
+    assert "已从 ipalinks.txt 移除 1 条失效链接" in md_pr, md_pr[:1200]
+    assert "HTTP 500" in md_pr and "读取 Release 失败：" in md_pr, md_pr[:1200]
+    # 第二轮再跑：失效项已不在清单里，报告无变化、不再报失效清理
+    r_pr2 = subprocess.run([sys.executable, SCRIPT], env=env_pr, capture_output=True, text=True)
+    assert r_pr2.returncode == 0, r_pr2.stderr[-1500:]
+    md_pr2 = open(os.path.join(pr_dir, "Report.md"), encoding="utf-8").read()
+    assert "失效清理" not in md_pr2 and "本次无变化。" in md_pr2, md_pr2[:400]
+
+    print("\n✅ 全部断言通过：11 个 app、版本/权限/通道/源图标/软件名/应用图标/跳过原因/认证头范围/图标缓存命中、无 .ipa 的版本回退到旧版、关键字不匹配不回退、ipalinks 自动排序、加速版源、inbox 收件箱（加/删/混写/队列/找不到提示/无效新增不落清单/近似删除）、仓库图标兜底、Report.md 运行结果、失效链接当轮直删（确定性失效/全局健康门控/真实状态码判 404/抗 500 伪造 404 文案/报告口径一致/无跨轮状态文件）均符合预期")
     shutil.rmtree(outdir, ignore_errors=True)
     srv.shutdown()
 

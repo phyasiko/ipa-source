@@ -75,7 +75,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Report.md 已取代 APPS.md；APPS.md 若还存在则一并暂存其删除（不存在时 --ignore-unmatch 不报错）
-          git add -A -- source.json source-accel.json Report.md CHECKSUMS ipalinks.txt inbox.txt stale-links.json
+          git add -A -- source.json source-accel.json Report.md CHECKSUMS ipalinks.txt inbox.txt
           git rm -q --ignore-unmatch --cached -- APPS.md || true
           git add -A -- icons meta-cache.json
           # inbox.queue 可能还不存在（没有积压过）→ 只有目录在才 add，否则 git add 会报 pathspec 错
@@ -97,8 +97,9 @@ jobs:
           else
             git commit -m "chore: 自动更新软件源 [skip ci]"
           fi
-          # 两条 dispatch 几乎同时跑时，另一个 run 可能已经先 push 了 →
-          # git pull --rebase（冲突以自己这份为准）再重推，同样的提交信息重打一次。
+          # 外部提交（网页手改 / 快捷指令 / API）若在本 run 之后先 push 了 →
+          # git pull --rebase -X ours 再重推：rebase 中 ours 指上游 origin/main，
+          # 故冲突行以远端为准，本 run 冲突区域的改动会被丢弃；下一轮构建会自愈。
           pushed=0
           for attempt in 1 2 3; do
             if git push; then

@@ -106,8 +106,6 @@ CHECKSUMS_FILE = os.environ.get("CHECKSUMS_FILE") or os.path.join(
 ICON_DIR = os.environ.get("ICON_DIR", "icons")          # app 图标存放目录（仓库内）
 ICON_URL_DIR = "icons"                                  # source.json 里图标 URL 的路径段
 META_CACHE_FILE = os.environ.get("META_CACHE", "meta-cache.json")
-STALE_FILE = os.environ.get("STALE_FILE", "stale-links.json")
-AUTO_PRUNE_STREAK = 2       # 确定性失效连续几轮才自动从 ipalinks.txt 移除
 META_CACHE: dict = {}       # downloadURL -> 解析结果（避免每天重复读 IPA）
 PREV_CACHE: dict = {}       # 上次落盘的缓存（用于清理旧图标）
 SEEN_URLS: set = set()
@@ -142,7 +140,10 @@ PRIVACY_KEY_MAP = [
 
 
 class FetchError(Exception):
-    pass
+    """带真实 HTTP 状态码的取数异常：失效判定只能看 code，不能扫错误文案。"""
+    def __init__(self, message: str, code: Optional[int] = None):
+        super().__init__(message)
+        self.code = code
 
 
 # ─────────────────────────────────────────────────────────────
@@ -374,7 +375,7 @@ def _jget(url: str, retries: int = 3):
             if e.code >= 500 and attempt < retries - 1:
                 time.sleep(2 * (attempt + 1))
                 continue
-            raise FetchError(f"{url} → {last}")
+            raise FetchError(f"{url} → {last}", e.code)
         except Exception as e:
             last = str(e)
             if attempt < retries - 1:
@@ -424,7 +425,7 @@ def _http(url: str, headers: dict, method: str = "GET",
             if (e.code >= 500 or e.code == 429) and attempt < retries - 1:
                 time.sleep(1.5 * (attempt + 1))
                 continue
-            raise FetchError(f"{method} → {last}")
+            raise FetchError(f"{method} → {last}", e.code)
         except Exception as e:
             last = str(e)
             if attempt < retries - 1:
@@ -785,7 +786,8 @@ def release_candidates(owner: str, repo: str, beta: bool) -> tuple[list[dict], s
     try:
         rels = _jget(f"{GITHUB_API}/repos/{owner}/{repo}/releases?per_page=30")
     except FetchError as e:
-        if "HTTP 404" in str(e):
+        # 只看真实状态码：500/403 的响应体里可能出现 "HTTP 404" 字样，不能再按文案猜
+        if getattr(e, "code", None) == 404:
             return [], "仓库不存在或不可访问（HTTP 404）"
         return [], f"读取 Release 失败：{e}"
     if not isinstance(rels, list) or not rels:
@@ -1171,7 +1173,7 @@ def build(entries: list[Entry]) -> list[Info]:
 
 
 # ─────────────────────────────────────────────────────────────
-# 失效链接自动清理：确定性失效 + 全局健康门控 + 连续确认
+# 失效链接自动清理：确定性失效 + 全局健康门控 + 当轮直删
 # ─────────────────────────────────────────────────────────────
 DEAD_REASONS = frozenset({
     "项目没有 GitHub Release",
@@ -1184,58 +1186,31 @@ def is_dead_link_reason(reason: str) -> bool:
     return bool(reason) and reason in DEAD_REASONS
 
 
-def _load_stale() -> dict:
-    """读取失效连续计数 {链接行: {reason, streak}}；读不到或损坏就当空。"""
-    try:
-        with open(STALE_FILE, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except Exception:
-        return {}
+def plan_auto_prune(infos: list[Info]) -> tuple[set[str], list[Info], list[str]]:
+    """返回 (本轮要删的 raw 行集合, 对应的 Info 列表, 报告提示)。
 
-
-def _save_stale(state: dict) -> None:
-    text = json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    if DRY_RUN:
-        return
-    try:
-        with open(STALE_FILE, encoding="utf-8") as f:
-            if f.read() == text:
-                return
-    except Exception:
-        pass
-    with open(STALE_FILE, "w", encoding="utf-8") as f:
-        f.write(text)
-
-
-def plan_auto_prune(infos: list[Info], state: dict) -> tuple[dict, set[str], list[str]]:
-    """返回 (更新后的状态, 本轮要删的 raw 行集合, 报告提示)。
-
-    三重防误删：
+    双重防误删：
       1) 仅认确定性失效（见 is_dead_link_reason），瞬态网络/限流/解析错误不动；
-      2) 全局健康门控：至少 3 条且成功率 ≥ 50%，平台级故障时整轮不删也不累计；
-      3) 同一行连续 AUTO_PRUNE_STREAK 轮命中同一原因才删，避免临时撤包被立刻抹掉。
+      2) 全局健康门控：至少 3 条且成功率 ≥ 50%，平台级故障时整轮不删。
+    命中即当轮从 ipalinks.txt 移除，不跨轮累计状态（无 stale-links.json，
+    避免并发运行时状态文件互相覆盖）。
     """
     ok = sum(1 for i in infos if i.status == "ok")
     if len(infos) < 3 or ok * 2 < len(infos):
-        return state, set(), []
-    next_state: dict = {}
+        return set(), [], []
     drops: set[str] = set()
+    dropped: list[Info] = []
     notices: list[str] = []
     for inf in infos:
-        key = inf.raw.strip()
         if is_dead_link_reason(inf.reason):
-            prev = state.get(key) or {}
-            streak = (int(prev.get("streak") or 0) + 1
-                      if prev.get("reason") == inf.reason else 1)
+            key = inf.raw.strip()
+            if key in drops:
+                continue
+            drops.add(key)
+            dropped.append(inf)
             label = inf.name or inf.repo or key
-            if streak >= AUTO_PRUNE_STREAK:
-                drops.add(key)
-                notices.append(f"🗑 自动移除失效项目「{label}」：连续 {streak} 轮「{inf.reason}」")
-            else:
-                next_state[key] = {"reason": inf.reason, "streak": streak}
-                notices.append(f"⚠️ 失效待确认（{streak}/{AUTO_PRUNE_STREAK}）「{label}」：{inf.reason}")
-    return next_state, drops, notices
+            notices.append(f"🗑 自动移除失效项目「{label}」：{inf.reason}")
+    return drops, dropped, notices
 
 
 # ─────────────────────────────────────────────────────────────
@@ -1268,15 +1243,18 @@ def _md_cell(value) -> str:
 
 
 def render(infos: list[Info], prev_versions: Optional[dict] = None,
-           notices: Optional[list[str]] = None) -> tuple[dict, str]:
+           notices: Optional[list[str]] = None,
+           auto_pruned: Optional[list[Info]] = None) -> tuple[dict, str]:
     """返回 (直连源对象, Report.md 文本)。
 
     源对象单独返回（而不是字符串），加速版由同一个 dict 派生，避免「先序列化再
     反序列化」绕一圈——少一次解析、也少一处可能出错的格式假设。
 
-    Report.md 是「一次运行的结果报告」：顶部时间单独一行，换行写收录 / 新增 / 更新 / 移除 / 跳过；
-    有问题先写未进源条目，随后是本次变化、带分隔线的收录清单表格；备注只在条目新增/更新那一轮出现。
-    notices 是收件箱删除指令的反馈（没找到 / 匹配到多个），写在统计行下面。
+    Report.md 是「一次运行的结果报告」：顶部时间单独一行，换行写收录 / 新增 / 更新 / 移除 /
+    失效清理 / 跳过；有问题先写未进源条目，随后是本次变化、带分隔线的收录清单表格；
+    备注只在条目新增/更新那一轮出现。
+    notices 是收件箱删除指令与失效自动清理的反馈，写在统计行下面；
+    auto_pruned 用于让统计行与「本次变化」如实反映当轮自动移除的失效链接（含从未进过源的）。
     """
     apps = [i.app for i in infos if i.status == "ok" and i.app]
     source = {
@@ -1311,10 +1289,12 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
     removed = [b for b in prev if b not in cur]
 
     # 时间独占一行，换行后再写统计，避免手机窄屏把整行挤成一团
-    L: list[str] = [f"# {SOURCE_NAME} · 运行报告", "", f"**{now}**", "",
-                    f"收录 **{len(ok_list)}** · 新增 **{len(added)}**"
-                    f" · 更新 **{len(updated)}** · 移除 **{len(removed)}**"
-                    f" · 跳过 **{len(bad_list)}**", ""]
+    stats = (f"收录 **{len(ok_list)}** · 新增 **{len(added)}**"
+             f" · 更新 **{len(updated)}** · 移除 **{len(removed)}**")
+    if auto_pruned:
+        stats += f" · 失效清理 **{len(auto_pruned)}**"
+    stats += f" · 跳过 **{len(bad_list)}**"
+    L: list[str] = [f"# {SOURCE_NAME} · 运行报告", "", f"**{now}**", "", stats, ""]
     for idx, n in enumerate(notices or []):
         if idx:
             L.append(">")
@@ -1330,7 +1310,7 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
         L.append("")
 
     # ── 2) 本次变化 ───────────────────────────────────────────
-    if added or updated or removed:
+    if added or updated or removed or auto_pruned:
         L += ["## 本次变化", ""]
         for i in sorted(added, key=lambda x: x.name.lower()):
             L.append(f"- 🆕 **{i.name}** {i.version}")
@@ -1339,6 +1319,10 @@ def render(infos: list[Info], prev_versions: Optional[dict] = None,
         for bid in sorted(removed, key=lambda b: (prev[b][1] or b).lower()):
             nm = prev[bid][1]
             L.append(f"- 🗑 **{nm}**" if nm else f"- 🗑 `{bid}`")
+        # 自动移除的失效链接：notices 已逐条写明项目名称与原因（紧贴统计行下方），
+        # 这里只按软件名列「曾进过源」的 removed，避免同一项目以两种名字重复出现。
+        if auto_pruned and not removed:
+            L.append(f"- 🗑 已从 ipalinks.txt 移除 {len(auto_pruned)} 条失效链接（原因见上方提示）")
         L.append("")
     else:
         L += ["本次无变化。", ""]
@@ -1588,7 +1572,7 @@ def main() -> int:
     notices: list[str] = []
     hit: list[tuple[str, Info]] = []
     drops: set[str] = set()
-    stale = _load_stale()
+    auto_pruned: list[Info] = []
     if del_names and usable:
         # 删除要先知道「软件名」，先 build 一遍（命中缓存，不额外拉 IPA）
         probe = build(entries)
@@ -1643,8 +1627,8 @@ def main() -> int:
     norm_text = normalize_links_text(base_text)
     infos = build(parse_apps(norm_text))
     if usable:
-        # 确定性失效且连续确认的项目自动从清单移除；平台级故障时整轮不动
-        stale, auto_drops, auto_notices = plan_auto_prune(infos, stale)
+        # 确定性失效的项目当轮直接从清单移除；平台级故障时整轮不动
+        auto_drops, auto_pruned, auto_notices = plan_auto_prune(infos)
         if auto_notices:
             notices.extend(auto_notices)
         if auto_drops:
@@ -1652,8 +1636,6 @@ def main() -> int:
                                  if ln.strip() not in auto_drops)
             norm_text = normalize_links_text(base_text)
             infos = build(parse_apps(norm_text))
-    else:
-        stale = {}
     if usable and norm_text != raw_text:
         if DRY_RUN:
             print("ipalinks.txt 需要更新（增删或按项目名 A→Z 重排）；DRY_RUN 不写盘")
@@ -1668,7 +1650,7 @@ def main() -> int:
         # 上次就不在 source.json 里的（比如一直跳过/失败），🗑 变化里不会出现，这里补一句
         if h.bundle_id not in prev:
             notices.append(f"🗑 已从 ipalinks.txt 删除「{nm}」")
-    source, md_text = render(infos, prev, notices)
+    source, md_text = render(infos, prev, notices, auto_pruned)
     _assert_attribution(source, md_text)
     json_text = json.dumps(source, ensure_ascii=False, indent=2) + "\n"
     accel_text = ""
@@ -1688,7 +1670,6 @@ def main() -> int:
             print(f"──────── {OUT_ACCEL} ────────")
             print(accel_text)
         return 0
-    _save_stale(stale)
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         f.write(json_text)
     if accel_text:
