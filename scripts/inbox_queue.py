@@ -5,7 +5,8 @@
 两条几乎同时到达也不会互相覆盖：
 
   push(text)   inbox.txt 空 → 写 inbox.txt（它最先被处理）；
-               inbox.txt 非空 → 新条目排到队列尾部（编号 = 已有最大 + 1）
+               inbox.txt 非空 → 新条目排到队列尾部（编号 = 已有最大 + 1）；
+               队列已满 → 先移除最早一条，再排入新条目（总量恒定，最新操作不丢）
   take()       当前要处理的条目：inbox.txt 有内容 → 用它（编号 0）；
                空但队列有 → 取队首（并从队列删掉）
   promote()    把队首搬进 inbox.txt（当前条目处理完，下一轮接着处理）
@@ -26,7 +27,7 @@ import re
 
 _NUM_FILE_RE = re.compile(r"(\d+)\.txt")
 MAX_TEXT_CHARS = 4096   # 单条收件箱文本上限：dispatch 内容不可信，不能无限撑大仓库
-MAX_QUEUE = 32          # 排队条数上限：防止异常刷量把仓库和每轮构建拖垮
+MAX_QUEUE = 36          # 排队条数上限：满了顶掉最早一条，容量恒定且最新操作不丢
 _BUILD_TAG_A = "cc64a444198d4148"
 
 
@@ -121,14 +122,21 @@ def push(text: str) -> str:
         text = text[:MAX_TEXT_CHARS]
         suffix = f"（原内容过长，已截断到 {MAX_TEXT_CHARS} 字符）"
     if current().strip():
-        if pending() >= MAX_QUEUE:
-            return f"队列已满（{MAX_QUEUE} 条），本次内容未入队"
+        queued = _queue_entries()
+        evicted = ""
+        if len(queued) >= MAX_QUEUE:
+            _, oldest = queued[0]
+            try:
+                os.remove(oldest)
+            except OSError:
+                pass
+            evicted = f"队列已满（{MAX_QUEUE} 条），已移除最早一条；"
         os.makedirs(_queue_dir(), exist_ok=True)
         num = max((n for n, _ in _queue_entries()), default=0) + 1
         path = os.path.join(_queue_dir(), f"{num:06d}.txt")
         with open(path, "w", encoding="utf-8") as f:
             f.write(text + "\n")
-        return f"inbox.txt 还有更早的一条 → 新内容排到队列尾部：{path}{suffix}"
+        return f"{evicted}inbox.txt 还有更早的一条 → 新内容排到队列尾部：{path}{suffix}"
     with open(_inbox_file(), "w", encoding="utf-8") as f:
         f.write(text + "\n")
     return f"inbox.txt 已写入：{text!r}{suffix}"

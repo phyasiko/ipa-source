@@ -988,11 +988,16 @@ demo/diff-ok  diff-ok.ipa
         os.environ["INBOX_FILE"] = os.path.join(_qd, "inbox.txt")
         os.environ["INBOX_QUEUE_DIR"] = os.path.join(_qd, "inbox.queue")
         open(os.environ["INBOX_FILE"], "w", encoding="utf-8").write("https://github.com/demo/single\n")
-        for _ in range(IQ.MAX_QUEUE):
-            IQ.push("https://github.com/demo/extra")
+        assert IQ.MAX_QUEUE == 36, IQ.MAX_QUEUE
+        for idx in range(IQ.MAX_QUEUE):
+            IQ.push(f"https://github.com/demo/extra{idx}")
         assert IQ.pending() == IQ.MAX_QUEUE, IQ.pending()
-        assert "队列已满" in IQ.push("https://github.com/demo/overflow")
+        msg = IQ.push("https://github.com/demo/overflow")
+        assert "已移除最早一条" in msg, msg
         assert IQ.pending() == IQ.MAX_QUEUE, IQ.pending()
+        entries = IQ._queue_entries()
+        assert open(entries[0][1], encoding="utf-8").read().strip() == "https://github.com/demo/extra1"
+        assert open(entries[-1][1], encoding="utf-8").read().strip() == "https://github.com/demo/overflow"
     finally:
         for k, v in _old_env.items():
             if v is None:
