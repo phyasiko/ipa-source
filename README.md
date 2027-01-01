@@ -25,7 +25,7 @@
 - **信息真实**：版本号、Bundle ID、最低 iOS 与权限说明均从 IPA 内 `Info.plist` 解析，不依赖 Release 标题；仅用 HTTP Range 读取 zip 中央目录，不下载整个安装包，解析结果缓存复用。
 - **图标完整**：App 图标直接从 IPA 内提取（多规则匹配，仓库图标与作者头像兜底）；源图标由仓库 `icon.png` 控制，均带内容哈希避免缓存陈旧。
 - **维护极简**：只需编辑 `ipalinks.txt`（一行一个 GitHub 链接），自动排序；支持多 IPA 关键字、排除词、`# beta`、具体版本链接与 `owner/repo` 简写。
-- **手机端管理**：内置 `inbox.txt` 收件箱与已签名 iOS 快捷指令，一次请求即可添加或删除；连续操作按队列依次处理，不会丢失或相互覆盖。
+- **手机端管理**：内置 `inbox.txt` 收件箱与已签名 iOS 快捷指令，一次请求即可添加或删除；连续操作按队列依次处理，队列满 36 条时顶掉最早一条，最新操作不丢。
 - **健壮可控**：最多 8 路并发解析；单条出错仅跳过并记录原因；最新版无 IPA 自动回退旧版本；Bundle ID 去重；无效添加不污染清单；运行结果统一汇总到 `Report.md`。
 
 ## 添加软件源
@@ -50,7 +50,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/phyasiko/ipa-source/refs/
 
 > 两版源名均为「放纸源」，以添加地址区分。加速服务仅代理 GitHub Release 资产与 `raw.githubusercontent.com`，回退到作者头像的图标保持直连。
 >
-> 订阅地址用 `refs/heads/main` 而不是 `/main/`：后者会被 GitHub 的 raw CDN 缓存，改名或换图标后可能短时间仍拉到旧内容。
+> 订阅地址推荐 `refs/heads/main`（Git 精确引用写法）；实测它与 `/main/` 的 raw CDN 缓存头一致（`max-age=300`）。真正用于破缓存的是图标 URL 里的 `?v=<内容哈希>`，换图后 URL 即变。
 
 ## 维护清单
 
@@ -95,7 +95,7 @@ https://github.com/owner/repo/releases/download/v1.2/app.ipa
 2. 导入时填写 GitHub PAT（Fine-grained token，本仓库 `Contents: Read and write` 即可）
 3. 运行时粘贴内容（可同时含链接行与 `删除` 行），完成后立即推送；约 1 分钟后 `Report.md` 可见结果
 
-快捷指令只发送一次 `repository_dispatch`（内容置于 `client_payload.text`）。连续多条按先进先出处理：上一条未完成时新内容进入 `inbox.queue/`，处理完自动补位并再次触发，不会互相覆盖。
+快捷指令只发送一次 `repository_dispatch`（内容置于 `client_payload.text`）。连续多条按先进先出处理：上一条未完成时新内容进入 `inbox.queue/`（满 36 条时顶掉最早一条），处理完自动补位并再次触发。
 
 > 请勿使用全权限 classic token。修改 PAT 可编辑快捷指令中第 2 个「文本」动作；重新生成：`python3 scripts/make_shortcut.py scripts`（需再经签名服务转为 AEA1）。
 
@@ -123,14 +123,14 @@ https://github.com/owner/repo/releases/download/v1.2/app.ipa
 
 ## 运行报告 Report.md
 
-`Report.md` 仅记录最近一次运行结果：顶部一行统计（时间与收录 / 新增 / 更新 / 移除 / 跳过），有未进源条目时先列出原因，随后是本次变化、详细收录清单（软件、Bundle ID、版本、最低 iOS、大小、通道、资产）；备注只在新增或更新那一轮出现，不重复保留，也不含源地址。排查问题优先看未进源条目。
+`Report.md` 仅记录最近一次运行结果：顶部时间与统计各占一行（收录 / 新增 / 更新 / 移除 / 失效清理 / 跳过），有未进源条目时先列出原因，随后是本次变化、详细收录清单（软件、Bundle ID、版本、最低 iOS、大小、通道、资产）；备注只在新增或更新那一轮出现，不重复保留，也不含源地址。排查问题优先看未进源条目。
 
 ## 兼容性
 
 | 项目 | 说明 |
 | --- | --- |
 | 客户端 | SideStore、AltStore、LCSign（轻松签系） |
-| 源格式 | SideStore 官方 `Source` 结构，`versions` 首项即最新版 |
+| 源格式 | AltSource v2（`versions` 首项即最新版），附 AltStore / LCSign 兼容扩展字段 |
 | 运行环境 | GitHub Actions（`ubuntu-latest`）+ Python 3.11 |
 | 维护入口 | `ipalinks.txt`、`inbox.txt`、iOS 快捷指令 |
 

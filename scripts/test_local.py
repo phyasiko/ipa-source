@@ -1057,6 +1057,75 @@ demo/diff-ok  diff-ok.ipa
     finally:
         _bsrv.shutdown()
 
+    # ---------- 对抗性自检：入口白名单、图标路径穿越、凭据回显 ----------
+    for bad_link in ("https://github.com/owner/repo?per_page=100",
+                     "https://github.com/owner/repo#frag",
+                     "https://github.com/owner/repo;rm -rf /",
+                     "https://github.com/owner/..%2f..",
+                     "https://github.com/-bad/repo"):
+        es = B.parse_apps(bad_link)
+        assert es and es[0].error, "非法项目名未被拦截：" + bad_link
+    assert not B.parse_apps("https://github.com/owner/repo")[0].error
+    assert not B.parse_apps("https://github.com/owner/%E4%B8%AD%E6%96%87repo")[0].error
+    for bad_link in ("https://github.com/owner/a%2fb", "https://github.com/owner/%2e%2e"):
+        assert B.parse_apps(bad_link)[0].error, bad_link
+
+    assert B._safe_icon_name("com.demo.app.png") == "com.demo.app.png"
+    for bad_name in ("../secret.txt", "../../etc/passwd", "/etc/passwd",
+                     "..", ".a.png", "a..b.png"):
+        assert not B._safe_icon_name(bad_name), bad_name
+    _icon_tmp = os.path.join(outdir, "icon_guard")
+    os.makedirs(_icon_tmp, exist_ok=True)
+    _old_icon_dir, _old_prev = B.ICON_DIR, B.PREV_CACHE
+    B.ICON_DIR = os.path.join(_icon_tmp, "icons")
+    os.makedirs(B.ICON_DIR, exist_ok=True)
+    try:
+        bad_infos = [B.Info(line=1, raw="x", icon_bytes=b"PWN", icon_name="../escaped.png")]
+        B._write_icons(bad_infos)
+        assert not os.path.exists(os.path.join(_icon_tmp, "escaped.png")), "图标写出目录之外"
+        B.PREV_CACHE = {"icons": ["../secret.txt"]}
+        assert B._write_icons([]) == set()
+    finally:
+        B.ICON_DIR, B.PREV_CACHE = _old_icon_dir, _old_prev
+
+    # 缓存里「没有 icon」是合法的无图标条目，必须继续命中；只有非法 icon 路径才失效
+    _old_mc, _old_ic, _old_seen = B.META_CACHE, B.ICON_DIR, B.SEEN_URLS
+    try:
+        B.ICON_DIR = os.path.join(_icon_tmp, "icons")
+        B.SEEN_URLS = set()
+        _u = "https://example.invalid/owner/repo/1.0/a.ipa"
+        B.META_CACHE = {_u: {"bundle_id": "com.demo.noicon", "version": "1.0", "name": "无图标"}}
+        _m, _ib, _err = B._meta_for_asset(_u)
+        assert _err == "" and _m["bundle_id"] == "com.demo.noicon" and _ib is None
+        B.META_CACHE = {_u: {"bundle_id": "com.demo.bad", "version": "1.0", "icon": "../secret.txt"}}
+        _old_parse = B.parse_ipa_metadata
+        B.parse_ipa_metadata = lambda url: (_ for _ in ()).throw(RuntimeError("CACHE_MISS_EXPECTED"))
+        try:
+            _, _, _err = B._meta_for_asset(_u)
+            assert "CACHE_MISS_EXPECTED" in _err, "非法图标名没有使缓存失效"
+        finally:
+            B.parse_ipa_metadata = _old_parse
+    finally:
+        B.META_CACHE, B.ICON_DIR, B.SEEN_URLS = _old_mc, _old_ic, _old_seen
+
+    _q_tmp = os.path.join(outdir, "queue_guard")
+    os.makedirs(_q_tmp, exist_ok=True)
+    _old_inbox, _old_qdir = os.environ.get("INBOX_FILE"), os.environ.get("INBOX_QUEUE_DIR")
+    os.environ["INBOX_FILE"] = os.path.join(_q_tmp, "inbox.txt")
+    os.environ["INBOX_QUEUE_DIR"] = os.path.join(_q_tmp, "queue")
+    try:
+        open(os.environ["INBOX_FILE"], "w").write("")
+        _secret = "github" + "_pat_" + "A" * 30
+        _msg = IQ.push(_secret)
+        assert _secret not in _msg, "收件箱回显了凭据正文"
+        assert "字符" in _msg, _msg
+    finally:
+        for _k, _v in (("INBOX_FILE", _old_inbox), ("INBOX_QUEUE_DIR", _old_qdir)):
+            if _v is None:
+                os.environ.pop(_k, None)
+            else:
+                os.environ[_k] = _v
+
     # ---------- 失效链接自动清理：确定性失效 + 全局健康门控 + 当轮直删 ----------
     def _inf(status, reason="", raw="https://github.com/demo/x", name="X", repo="x"):
         return B.Info(line=1, raw=raw, status=status, reason=reason, name=name, repo=repo)

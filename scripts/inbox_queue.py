@@ -139,7 +139,8 @@ def push(text: str) -> str:
         return f"{evicted}inbox.txt 还有更早的一条 → 新内容排到队列尾部：{path}{suffix}"
     with open(_inbox_file(), "w", encoding="utf-8") as f:
         f.write(text + "\n")
-    return f"inbox.txt 已写入：{text!r}{suffix}"
+    # 不回显正文：内容来自不可信 dispatch，误贴 PAT 时不能把它打进 Actions 日志
+    return f"inbox.txt 已写入（{len(text)} 字符）{suffix}"
 
 
 def main(argv: list[str]) -> int:

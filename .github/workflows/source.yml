@@ -30,6 +30,10 @@ permissions:
 concurrency:
   group: build-source
   cancel-in-progress: false
+  # 默认 queue: single 只留 1 个 pending，新 run 会取消旧 pending；
+  # 连续多次 dispatch 时那个被取消的 run 还没执行「写入收件箱」，内容会静默丢失。
+  # queue: max 保留最多 100 个 pending 并按 FIFO 消化（上限远高于收件箱 36 条）。
+  queue: max
 
 jobs:
   build:

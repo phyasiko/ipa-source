@@ -183,6 +183,21 @@ def keyword_parts(keyword: str) -> tuple[list[str], list[str]]:
 
 _WEB_RE = re.compile(r"https?://" + re.escape(re.sub(r"^https?://", "", GITHUB_WEB))
                      + r"/([^/\s]+)/([^/\s]+)(\S*)")
+# GitHub 对 owner / repo 的字符约束：边界处做白名单，避免 ?, #, ;, %2f 注入 API 路径；
+# repo 允许合法百分号编码的 Unicode 名（如 %E4%B8%AD%E6%96%87repo），但解码后仍须是纯名字。
+_OWNER_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}[A-Za-z0-9])?\Z")
+_REPO_TOKEN_RE = re.compile(r"(?:[A-Za-z0-9._-]|%[0-9A-Fa-f]{2})+\Z")
+
+
+def _valid_repo(repo: str) -> bool:
+    if not (1 <= len(repo) <= 100) or not _REPO_TOKEN_RE.fullmatch(repo):
+        return False
+    if repo in (".", ".."):
+        return False
+    decoded = urllib.parse.unquote(repo)
+    return bool(decoded) and decoded not in (".", "..") and all(
+        ch.isalnum() or ch in "._-" for ch in decoded
+    )
 
 
 def parse_apps(text: str) -> list[Entry]:
@@ -206,6 +221,9 @@ def parse_apps(text: str) -> list[Entry]:
             path = ""
             tail = m2.group(3).strip()
         repo = repo[:-4] if repo.endswith(".git") else repo
+        if not _OWNER_RE.fullmatch(owner) or not _valid_repo(repo):
+            entries.append(Entry(lineno, raw, error="无法解析为 GitHub 链接（项目名不合法）"))
+            continue
 
         tag_from_link, keyword, beta = "", "", False
 
@@ -915,9 +933,18 @@ def _repo_state(owner: str, repo: str) -> Optional[bool]:
     return None
 
 
+_ICON_FILE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.png\Z")
+
+
+def _safe_icon_name(name: str) -> str:
+    """只接受本目录内的 .png 文件名（CWE-22：拒绝路径分隔符与 ..）。"""
+    s = str(name or "")
+    return s if _ICON_FILE_RE.fullmatch(s) and ".." not in s else ""
+
+
 def _icon_filename(bundle_id: str) -> str:
     safe = re.sub(r"[^A-Za-z0-9._-]", "_", bundle_id or "app")
-    return f"{safe or 'app'}.png"
+    return _safe_icon_name(f"{safe}.png") or "app.png"
 
 
 @lru_cache(maxsize=None)
@@ -1008,9 +1035,11 @@ def _meta_for_asset(url: str, owner: str = "", repo: str = "") -> tuple:
     """
     ent = META_CACHE.get(url)
     if isinstance(ent, dict) and ent.get("bundle_id") and ent.get("version"):
-        icon_name = ent.get("icon") or ""
+        raw_icon = ent.get("icon") or ""
+        icon_name = _safe_icon_name(raw_icon)
         icon_bytes = None
-        ok = True
+        # 空 icon 是「确实无图标」的正常缓存；只有非法路径（含 ../ 等）才判缓存失效
+        ok = not (raw_icon and not icon_name)
         if icon_name:
             try:
                 with open(os.path.join(ICON_DIR, icon_name), "rb") as f:
@@ -1467,7 +1496,7 @@ def _write_icons(infos: list) -> set:
     os.makedirs(ICON_DIR, exist_ok=True)
     wanted = set()
     for i in infos:
-        if not i.icon_bytes or not i.icon_name:
+        if not i.icon_bytes or not _safe_icon_name(i.icon_name):
             continue
         wanted.add(i.icon_name)
         p = os.path.join(ICON_DIR, i.icon_name)
@@ -1482,6 +1511,8 @@ def _write_icons(infos: list) -> set:
     # 只清理「上次本脚本写过的、这次不再需要」的图标，不碰别的文件
     prev = set(PREV_CACHE.get("icons") or []) if isinstance(PREV_CACHE, dict) else set()
     for name in sorted(prev - wanted):
+        if not _safe_icon_name(name):
+            continue
         try:
             os.remove(os.path.join(ICON_DIR, name))
         except OSError:
