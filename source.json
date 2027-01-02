@@ -61,65 +61,6 @@
       "beta": false
     },
     {
-      "name": "DSH Go",
-      "bundleIdentifier": "io.github.ccch1mneyyy.dshgo",
-      "developerName": "ccch1mneyyy",
-      "subtitle": "dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电",
-      "localizedDescription": "DSH Go（ccch1mneyyy/dsh-Go）：dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电脑。",
-      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/io.github.ccch1mneyyy.dshgo.png?v=667047e4",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "2.3.0",
-          "date": "2026-12-22T17:28:23Z",
-          "downloadURL": "https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa",
-          "size": 171934776,
-          "localizedDescription": "**手机与平板安装：**\r\n- Android（推荐）：[`dsh-go-2.3.0-arm64.apk`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-arm64.apk)（279.3 MiB）\r\n- iOS 未签名包（自签安装）：[`dsh-go-2.3.0-ios-unsigned.ipa`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa)（164.0 MiB）\r\n- 鸿蒙 HarmonyOS 未签名包（自签安装）：[`dsh-go-2.3.0-ohos-unsigned.hap`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ohos-unsigned.hap)（159.8 MiB）\r\n\r\n**桌面端安装（Windows / macOS / Linux 三端齐发）：**\r\n- Windows x64 一键安装包（推荐，支持自动更新）：[`dsh-go-windows-x64-2.3.0-setup.exe`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-windows-x64-2.3.0-setup.exe)（72.0 MiB）· 便携版：[`dsh-go-windows-x64-2.3.0.zip`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-windows-x64-2.3.0.zip)（103.6 MiB）\r\n- macOS（macOS 13+，支持应用内 `.dmg` 更新）：Apple 芯片 [`dsh-go-macos-arm64-2.3.0.dmg`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-macos-arm64-2.3.0.dmg)（97.1 MiB）· Intel [`dsh-go-macos-x64-2.3.0.dmg`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-macos-x64-2.3.0.dmg)（102.9 MiB）\r\n- Linux x64（Ubuntu 22.04+）：[`dsh-go-linux-x64-2.3.0.AppImage`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-linux-x64-2.3.0.AppImage)（98.4 MiB）· 压缩包 [`dsh-go-linux-x64-2.3.0.tar.gz`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-linux-x64-2.3.0.tar.gz)（107.3 MiB）\r\n\r\n`update.json` 和 `SHA256SUMS` 供自动更新与校验使用，无需手动下载。GitHub 自动生成的 Source code 是源码包，不是安装包。\r\n\r\n---\r\n\r\n**Mobile & Tablet:**\r\n- Android (recommended): [`dsh-go-2.3.0-arm64.apk`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-arm64.apk) (279.3 MiB)\r\n- iOS unsigned IPA (sideload): [`dsh-go-2.3.0-ios-unsigned.ipa`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa) (164.0 MiB)\r\n- HarmonyOS unsigned HAP (sideload): [`dsh-go-2.3.0-ohos-unsigned.hap`](https:",
-          "minOSVersion": "15.0"
-        }
-      ],
-      "version": "2.3.0",
-      "versionDate": "2026-12-22T17:28:23Z",
-      "size": 171934776,
-      "downloadURL": "https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa",
-      "versionDescription": "**手机与平板安装：**\r\n- Android（推荐）：[`dsh-go-2.3.0-arm64.apk`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-arm64.apk)（279.3 MiB）\r\n- iOS 未签名包（自签安装）：[`dsh-go-2.3.0-ios-unsigned.ipa`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa)（164.0 MiB）\r\n- 鸿蒙 HarmonyOS 未签名包（自签安装）：[`dsh-go-2.3.0-ohos-unsigned.hap`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ohos-unsigned.hap)（159.8 MiB）\r\n\r\n**桌面端安装（Windows / macOS / Linux 三端齐发）：**\r\n- Windows x64 一键安装包（推荐，支持自动更新）：[`dsh-go-windows-x64-2.3.0-setup.exe`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-windows-x64-2.3.0-setup.exe)（72.0 MiB）· 便携版：[`dsh-go-windows-x64-2.3.0.zip`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-windows-x64-2.3.0.zip)（103.6 MiB）\r\n- macOS（macOS 13+，支持应用内 `.dmg` 更新）：Apple 芯片 [`dsh-go-macos-arm64-2.3.0.dmg`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-macos-arm64-2.3.0.dmg)（97.1 MiB）· Intel [`dsh-go-macos-x64-2.3.0.dmg`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-macos-x64-2.3.0.dmg)（102.9 MiB）\r\n- Linux x64（Ubuntu 22.04+）：[`dsh-go-linux-x64-2.3.0.AppImage`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-linux-x64-2.3.0.AppImage)（98.4 MiB）· 压缩包 [`dsh-go-linux-x64-2.3.0.tar.gz`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-linux-x64-2.3.0.tar.gz)（107.3 MiB）\r\n\r\n`update.json` 和 `SHA256SUMS` 供自动更新与校验使用，无需手动下载。GitHub 自动生成的 Source code 是源码包，不是安装包。\r\n\r\n---\r\n\r\n**Mobile & Tablet:**\r\n- Android (recommended): [`dsh-go-2.3.0-arm64.apk`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-arm64.apk) (279.3 MiB)\r\n- iOS unsigned IPA (sideload): [`dsh-go-2.3.0-ios-unsigned.ipa`](https://github.com/ccch1mneyyy/dsh-go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa) (164.0 MiB)\r\n- HarmonyOS unsigned HAP (sideload): [`dsh-go-2.3.0-ohos-unsigned.hap`](https:",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "Takes photos to send to DSH as attachments."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "Used for voice input."
-        },
-        {
-          "type": "location",
-          "usageDescription": "Reads your location for requests you approve. If you enable background location protection, location updates support active on-device tasks; the protection feature does not store or send coordinates."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Looks up or adds contacts when you approve a request from the on-device engine."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "Picks images to send to DSH as attachments."
-        },
-        {
-          "type": "reminders",
-          "usageDescription": "Reads or changes reminders when you approve a request from the on-device engine."
-        },
-        {
-          "type": "speech-recognition",
-          "usageDescription": "Turns voice input into text. Where the phone can't do it by itself, the audio goes to Apple's speech service."
-        },
-        {
-          "type": "calendars",
-          "usageDescription": "Opens the calendar editor when you approve adding an event."
-        }
-      ]
-    },
-    {
       "name": "Erosion",
       "bundleIdentifier": "com.jbdotparty.Erosion",
       "developerName": "Kianuni",
@@ -174,31 +115,6 @@
           "usageDescription": "Choose an image to use as a custom icon or Wallet card artwork."
         }
       ]
-    },
-    {
-      "name": "Fanqie Novel Downloader",
-      "bundleIdentifier": "com.pofl.fanqienoveldownloader",
-      "developerName": "POf-L",
-      "subtitle": "🍅 番茄小说下载器 | 支持Windows/macOS/Linux/android",
-      "localizedDescription": "Fanqie Novel Downloader（POf-L/Fanqie-novel-Downloader）：🍅 番茄小说下载器 | 支持Windows/macOS/Linux/android",
-      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/com.pofl.fanqienoveldownloader.png?v=03ca82ff",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "2026.12.31",
-          "date": "2026-12-31T09:29:53Z",
-          "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.31-911-r989/FanqieNovelDownloader-2026.12.31-911-Fanqie.Novel.Downloader.ipa",
-          "size": 9575240,
-          "localizedDescription": "## 2026.12.31-911（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `c13ef4a87d4f` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 本次修复\n\n- #635 修复旧目录导致搜索结果落后、连载新章无法下载的问题。更新前刷新目录，保留所选章节范围。下载缺章时保留原文件和断点。\n- #637 修复真人听书时正文不跟随、切换音轨后跳错章节的问题。没有精确字幕时按播放进度估算，无法确认对应章节时不自动跳转。\n- #638 从详情页下载并返回书架后，尽量保留原来看到的书和位置，减少刷新或横竖屏切换引起的回顶。\n- #639 修复 Windows 阅读器在普通窗口和沉浸模式下滚动时顶部文字被截断的问题。\n- 更新书籍、书城和评论等接口，合并重复的目录请求。遇到明确拒绝、正文为空或缺章时停止跨来源重试。\n\n> [!IMPORTANT]\n> **旧便携版需要手动迁移一次**：关闭旧程序，下载同架构的 `windows-*-portable.exe` 覆盖原文件。修复版之后会在原路径自动更新，不会变成安装版，也不会创建快捷方式或卸载项。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | ",
-          "minOSVersion": "14.0"
-        }
-      ],
-      "version": "2026.12.31",
-      "versionDate": "2026-12-31T09:29:53Z",
-      "size": 9575240,
-      "downloadURL": "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.31-911-r989/FanqieNovelDownloader-2026.12.31-911-Fanqie.Novel.Downloader.ipa",
-      "versionDescription": "## 2026.12.31-911（未签名版）\n\n番茄小说下载器：小说、漫画、短剧的下载与阅读工具。\n\n> **未含厂商/系统签名，但支持经过 Minisign 校验的应用内更新。**\n>\n> 这是 GitHub Latest 中供手动下载的普通 Release，同时会把由项目 updater 密钥签名的元数据发布到 `unsigned/latest.json`。\n> Windows 未经过 Authenticode 签名，会显示“未知发布者”或 SmartScreen 警告。\n> macOS 未经过 Developer ID 签名或公证，首次启动会触发 Gatekeeper。\n> iOS IPA 未经过 Apple 签名，只能使用 AltStore、Sideloadly 或 TrollStore 侧载。\n\n\n<!-- fanqie:unsigned-finalizer:start -->\n> 🧪 **发布前校验**：私有源码提交 `c13ef4a87d4f` · verify 9/9 通过。\n\n---\n\n## 下载与安装\n\n> 下面的链接按本版本实际上传的文件生成，按自己的设备选择即可；不确定选哪个时看 [README 的下载说明](https://github.com/POf-L/Fanqie-novel-Downloader#-下载安装)。\n\n## 本次修复\n\n- #635 修复旧目录导致搜索结果落后、连载新章无法下载的问题。更新前刷新目录，保留所选章节范围。下载缺章时保留原文件和断点。\n- #637 修复真人听书时正文不跟随、切换音轨后跳错章节的问题。没有精确字幕时按播放进度估算，无法确认对应章节时不自动跳转。\n- #638 从详情页下载并返回书架后，尽量保留原来看到的书和位置，减少刷新或横竖屏切换引起的回顶。\n- #639 修复 Windows 阅读器在普通窗口和沉浸模式下滚动时顶部文字被截断的问题。\n- 更新书籍、书城和评论等接口，合并重复的目录请求。遇到明确拒绝、正文为空或缺章时停止跨来源重试。\n\n> [!IMPORTANT]\n> **旧便携版需要手动迁移一次**：关闭旧程序，下载同架构的 `windows-*-portable.exe` 覆盖原文件。修复版之后会在原路径自动更新，不会变成安装版，也不会创建快捷方式或卸载项。\n\n## 平台状态与安装限制\n\n以下说明以本 Release 的实际附件和当前发布门禁为准；未列出附件的平台不应从本页猜测下载地址。\n\n- **Windows**：提供 NSIS 安装版和免安装便携版。当前附件未含 Authenticode，SmartScreen、“未知发布者”或“无法验证发行商”提示属于预期；先核对 SHA-256。 安装版与便携版使用独立的精确元数据条目；便携版在原路径覆盖并重启，不会创建安装目录、快捷方式或卸载项。updater 包仍由项目 Minisign 密钥校验。\n  旧便携客户端无法安全识别发行形态，需要手动下载本版本 portable.exe 覆盖一次；迁移后才会使用便携版原位更新。Minisign updater 签名与 Windows Authenticode 发行商签名不是同一种机制。\n- **macOS**：本版本包明确标注为 ad-hoc 签名、未公证的侧载包。按 Intel 或 Apple Silicon 选择架构；被系统拦截时按下方常见问题处理，不要全局关闭 Gatekeeper。 updater 包仍使用项目更新密钥校验，可以在应用内更新。\n- **Linux**：DEB 和 AppImage 不提供项目级发行商签名；请按发行版和 CPU 架构选择，AppImage 需要执行权限，并先核对 SHA-256。自动更新只选择同架构、同包类型的 `-deb` 或 `-appimage` 条目，不会跨类型回退。\n- **Android**：APK 仍必须带 Android 安装签名；本页 `SIGNING.txt` 记录实际签名模式。只有新旧版本使用同一 keystore 时才能覆盖升级，证书不同则需要先卸载旧版。\n- **iOS**：本仓库当前 IPA 按无 Apple 签名侧载模式发布，不支持 App Store；请使用 AltStore、Sideloadly 或 TrollStore，并按系统提示信任侧载环境。\n- **自动更新**：这是无厂商/系统签名的构建，但桌面 updater 使用独立的 Minisign 密钥签名 `latest.json` 和更新包；客户端会从 `unsigned/latest.json` 读取并验证。元数据只包含精确包类型键，未知形态只能手动下载。\n\n## 下载地址\n\n### 🪟 Windows\n\n| 发行形态 | ",
-      "beta": false
     },
     {
       "name": "GestaltX",
@@ -263,85 +179,6 @@
       ]
     },
     {
-      "name": "Ouro",
-      "bundleIdentifier": "app.ouro.host",
-      "developerName": "mengangs",
-      "subtitle": "Native iOS app signing and isolated app container utility for iPhone (iOS 18+). ",
-      "localizedDescription": "Ouro（mengangs/Ouro）：Native iOS app signing and isolated app container utility for iPhone (iOS 18+). Official releases & checksums.",
-      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/app.ouro.host.png?v=7dfb6b0f",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "0.4.6",
-          "date": "2026-12-28T16:16:50Z",
-          "downloadURL": "https://github.com/mengangs/Ouro/releases/download/v0.4.6/OuroApp.ipa",
-          "size": 15405845,
-          "localizedDescription": "## Ouro v0.4.6 (Build 17)\n\n### 中文更新说明\n- **彻底修复自备证书导入静默退场与文件夹无法选中问题**：\n  - 修复导入 `.p12` / `.mobileprovision` / `.zip` 证书包报错时弹窗直接静默关闭且不显示错误原因的问题；现在在导入页内清晰展示错误原因，精准区分「需要填写证书口令」与「证书口令不正确」，口令错误时不再丢弃已选压缩包。\n  - 将自签下不可用的「文件夹导入」升级为自签完全可用的 **「多选文件导入」**（一次多选 `.p12` + `.mobileprovision` + 密码文件），并在「分别选文件」新增可选口令文件读取；升级密码提取引擎，支持无扩展名口令文件（如 `密码`、`口令`、`password`、`pwd`）。\n- **同步提供通用第三方侧载版 `OuroApp-Universal.ipa` 与同版本一键原地升级完整版**：\n  - 针对 SideStore、iloader、AltStore、Sideloadly 等部分外部工具安装含扩展完整版偶发报错或个人额度紧张的场景，同步提供零扩展、仅占 1 个免费 App ID 的 **`OuroApp-Universal.ipa`**。\n  - 安装通用版进入 Ouro 后，点击组件提示中的 **「下载完整版原地覆盖启用」**（支持同版本原地覆盖），即可通过 Ouro 自研签名引擎补齐全部扩展能力。\n- **个人 Apple 账号与企业 / 自备证书全面双模并存**：\n  - 「续签 / 证书」页顶部新增 `[ 个人账号 | 企业 / 自备证书 ]` 快速切换栏；首页与「已签应用」同屏展示两套签名来源的应用且互不隐藏，重签与管理操作均按所属签名方式独立执行。\n  - IPA 导入配置页新增 `[ 容器导入 | 证书安装 | Apple ID 安装 ]` 三选一快捷方式。\n- **「发现」页全面升级：专属图标、软件源自动分类与万级目录分页**：\n  - 为「发现」底栏定制纯净放大镜矢量图标，重构顶部遥测条、横向来源胶囊筛选、独立「管理订阅源」抽屉与横向卡片化「源动态」。\n  - 为未自带分类字段的大型第三方软件源新增多字段解析 + 智能自动归类，并对超大型源启用 120 项分页按需加载。\n- **无线配对序列号标识化 & Apple ID 登录一键换线重试**：\n  - 将无线配对设备序列号由 `AAAAAAAAAAAA` 替换为清晰易识别的 `OUROPAIRING0`。\n  - Apple ID 登录遇环境校验或握手异常时，弹窗直接提供 **「切换线路并重试」** 一键轮换内置验证线路并重试；优化「固定到主屏幕」说明文案。\n\n---\n\n### English Release Notes\n- **Fixed Silent Certificate Import Dismissal & Self-Signed Multi-File Import**:\n  - Fixed silent sheet dismissal when `.p12` / `.mobileprovision` / `.zip` imports fail; errors now display clearly inside the sheet, distinguish missing vs. wrong passwords, and retain selected ZIP archives for immediate retry.\n  - Replaced the self-signed-incompatible folder picker with **Multi-File Import** (`asCopy: true`), added optional password file picking in **Select Separately**, and supported extensionless password files (`password`, `pwd`, etc.).\n- **Added Universal Sideload IPA (`OuroApp-Universal.ipa`) & Same-Version In-Place Full Upgrade**:\n  - Added zero-extension, 1-App-ID **`OuroApp-Universal.ipa`** for 100% compatibility with SideStore, iloader, AltStore, and Sideloadly, plus 1-tap same-version in-place upgrade",
-          "minOSVersion": "17.0"
-        }
-      ],
-      "version": "0.4.6",
-      "versionDate": "2026-12-28T16:16:50Z",
-      "size": 15405845,
-      "downloadURL": "https://github.com/mengangs/Ouro/releases/download/v0.4.6/OuroApp.ipa",
-      "versionDescription": "## Ouro v0.4.6 (Build 17)\n\n### 中文更新说明\n- **彻底修复自备证书导入静默退场与文件夹无法选中问题**：\n  - 修复导入 `.p12` / `.mobileprovision` / `.zip` 证书包报错时弹窗直接静默关闭且不显示错误原因的问题；现在在导入页内清晰展示错误原因，精准区分「需要填写证书口令」与「证书口令不正确」，口令错误时不再丢弃已选压缩包。\n  - 将自签下不可用的「文件夹导入」升级为自签完全可用的 **「多选文件导入」**（一次多选 `.p12` + `.mobileprovision` + 密码文件），并在「分别选文件」新增可选口令文件读取；升级密码提取引擎，支持无扩展名口令文件（如 `密码`、`口令`、`password`、`pwd`）。\n- **同步提供通用第三方侧载版 `OuroApp-Universal.ipa` 与同版本一键原地升级完整版**：\n  - 针对 SideStore、iloader、AltStore、Sideloadly 等部分外部工具安装含扩展完整版偶发报错或个人额度紧张的场景，同步提供零扩展、仅占 1 个免费 App ID 的 **`OuroApp-Universal.ipa`**。\n  - 安装通用版进入 Ouro 后，点击组件提示中的 **「下载完整版原地覆盖启用」**（支持同版本原地覆盖），即可通过 Ouro 自研签名引擎补齐全部扩展能力。\n- **个人 Apple 账号与企业 / 自备证书全面双模并存**：\n  - 「续签 / 证书」页顶部新增 `[ 个人账号 | 企业 / 自备证书 ]` 快速切换栏；首页与「已签应用」同屏展示两套签名来源的应用且互不隐藏，重签与管理操作均按所属签名方式独立执行。\n  - IPA 导入配置页新增 `[ 容器导入 | 证书安装 | Apple ID 安装 ]` 三选一快捷方式。\n- **「发现」页全面升级：专属图标、软件源自动分类与万级目录分页**：\n  - 为「发现」底栏定制纯净放大镜矢量图标，重构顶部遥测条、横向来源胶囊筛选、独立「管理订阅源」抽屉与横向卡片化「源动态」。\n  - 为未自带分类字段的大型第三方软件源新增多字段解析 + 智能自动归类，并对超大型源启用 120 项分页按需加载。\n- **无线配对序列号标识化 & Apple ID 登录一键换线重试**：\n  - 将无线配对设备序列号由 `AAAAAAAAAAAA` 替换为清晰易识别的 `OUROPAIRING0`。\n  - Apple ID 登录遇环境校验或握手异常时，弹窗直接提供 **「切换线路并重试」** 一键轮换内置验证线路并重试；优化「固定到主屏幕」说明文案。\n\n---\n\n### English Release Notes\n- **Fixed Silent Certificate Import Dismissal & Self-Signed Multi-File Import**:\n  - Fixed silent sheet dismissal when `.p12` / `.mobileprovision` / `.zip` imports fail; errors now display clearly inside the sheet, distinguish missing vs. wrong passwords, and retain selected ZIP archives for immediate retry.\n  - Replaced the self-signed-incompatible folder picker with **Multi-File Import** (`asCopy: true`), added optional password file picking in **Select Separately**, and supported extensionless password files (`password`, `pwd`, etc.).\n- **Added Universal Sideload IPA (`OuroApp-Universal.ipa`) & Same-Version In-Place Full Upgrade**:\n  - Added zero-extension, 1-App-ID **`OuroApp-Universal.ipa`** for 100% compatibility with SideStore, iloader, AltStore, and Sideloadly, plus 1-tap same-version in-place upgrade",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "Apps inside Ouro may request camera access for scanning, photos, or video calls."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "Apps inside Ouro may request microphone access for voice input, recording, or calls."
-        },
-        {
-          "type": "location",
-          "usageDescription": "Apps inside Ouro may request your location while in use."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Apps inside Ouro may request access to your contacts."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "Ouro and its apps may request photo library access to pick icons, images, or media."
-        },
-        {
-          "type": "reminders",
-          "usageDescription": "Apps inside Ouro may request access to Reminders."
-        },
-        {
-          "type": "music",
-          "usageDescription": "Apps inside Ouro may request access to your media library."
-        },
-        {
-          "type": "speech-recognition",
-          "usageDescription": "Apps inside Ouro may request speech recognition access."
-        },
-        {
-          "type": "bluetooth",
-          "usageDescription": "Apps inside Ouro may use Bluetooth to connect to accessories or peripherals."
-        },
-        {
-          "type": "calendars",
-          "usageDescription": "Apps inside Ouro may read or create calendar events."
-        },
-        {
-          "type": "faceid",
-          "usageDescription": "Apps inside Ouro may use Face ID for sign-in or unlocking."
-        },
-        {
-          "type": "motion",
-          "usageDescription": "Apps inside Ouro may request motion and fitness data."
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
-        }
-      ]
-    },
-    {
       "name": "PiliPlus",
       "bundleIdentifier": "com.example.piliplus",
       "developerName": "bggRGjQaUbCoE",
@@ -379,31 +216,6 @@
           "usageDescription": "App需要您的同意,才能访问媒体资料库"
         }
       ]
-    },
-    {
-      "name": "Proxly",
-      "bundleIdentifier": "top.canmoqiu.proxly",
-      "developerName": "CanMoqiu",
-      "subtitle": "Proxly 是基于 Flutter 的 Android / iOS 软路由代理管理客户端，支持 OpenClash、Nikki 及 Mihomo 兼容控制器，",
-      "localizedDescription": "Proxly（CanMoqiu/Proxly）：Proxly 是基于 Flutter 的 Android / iOS 软路由代理管理客户端，支持 OpenClash、Nikki 及 Mihomo 兼容控制器，提供运行状态与流量监控、代理与规则切换、连接管理、YAML 配置管理、快捷设置，并集成 Zashboard 与 SSH/SFTP 功能。",
-      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/top.canmoqiu.proxly.png?v=fd99ab2c",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "26.15.0",
-          "date": "2026-12-31T11:12:54Z",
-          "downloadURL": "https://github.com/CanMoqiu/Proxly/releases/download/v26.15.0/Proxly-iOS-26.15.ipa",
-          "size": 23582908,
-          "localizedDescription": "## 更新内容\n\n- 新增对标 Zashboard 的原生代理、连接、规则和日志功能，以及代理组图标管理。\n- 新增并优化外观主题设置，包括悬浮底栏、底栏效果和切换动画。\n- 新增软路由配置备份与恢复。\n- 优化首次引导的外观与面板设置。\n- 优化首页刷新与图表性能。\n- 优化缓存清理，减少网页面板的重复占用。\n- 优化 Android 应用内更新的安装包选择。\n- 修复了已知问题。\n\n## 版本信息\n\n- 版本：26.15\n- 平台：Android 7.0+、iOS 18+\n- Android APK（通用）SHA-256：`f47e5b27e59236eb9c9907fb32b0c9ee92f2d2d82affb53f9685885f1ea98623`\n- Android APK（arm64-v8a）SHA-256：`52d107ab53ae52ffca6eb2a2aee23a558f5742b01e1decc83fc02f11d42d4dc2`\n- Android APK（x86_64）SHA-256：`ed9c1e1680ac667d147549483fdec2e55fd02eb5d0f4b20df866099cb714e8fa`\n- iOS IPA SHA-256：`55df5768ea16644351c9c8675281ace4f98652690763aa8ee92df3b9e7dcc6cf`\n\n<details>\n<summary>English</summary>\n\n## Updates\n\n- Added native proxy, connection, rule, and log views modeled on Zashboard, along with proxy group icon management.\n- Expanded and refined appearance settings with floating navigation, navigation bar effects, and tab transitions.\n- Added router-hosted configuration backup and restore.\n- Improved appearance and panel settings during onboarding.\n- Improved dashboard refresh and chart performance.\n- Improved cache cleanup and reduced duplicate storage across web panels.\n- Improved APK selection for Android in-app updates.\n- Fixed known issues.\n\n## Version information\n\n- Version: 26.15\n- Platforms: Android 7.0+, iOS 18+\n- Android APK (Universal) SHA-256: `f47e5b27e59236eb9c9907fb32b0c9ee92f2d2d82affb53f9685885f1ea98623`\n- Android APK (arm64-v8a) SHA-256: `52d107ab53ae52ffca6eb2a2aee23a558f5742b01e1decc83fc02f11d42d4dc2`\n- Android APK (x86_64) SHA-256: `ed9c1e1680ac667d147549483fdec2e55fd02eb5d0f4b20df866099cb714e8fa`\n- iOS IPA SHA-256: `55df5768ea16644351c9c8675281ace4f98652690763aa8ee92df3b9e7dcc6cf`\n\n</details>\n",
-          "minOSVersion": "18.0"
-        }
-      ],
-      "version": "26.15.0",
-      "versionDate": "2026-12-31T11:12:54Z",
-      "size": 23582908,
-      "downloadURL": "https://github.com/CanMoqiu/Proxly/releases/download/v26.15.0/Proxly-iOS-26.15.ipa",
-      "versionDescription": "## 更新内容\n\n- 新增对标 Zashboard 的原生代理、连接、规则和日志功能，以及代理组图标管理。\n- 新增并优化外观主题设置，包括悬浮底栏、底栏效果和切换动画。\n- 新增软路由配置备份与恢复。\n- 优化首次引导的外观与面板设置。\n- 优化首页刷新与图表性能。\n- 优化缓存清理，减少网页面板的重复占用。\n- 优化 Android 应用内更新的安装包选择。\n- 修复了已知问题。\n\n## 版本信息\n\n- 版本：26.15\n- 平台：Android 7.0+、iOS 18+\n- Android APK（通用）SHA-256：`f47e5b27e59236eb9c9907fb32b0c9ee92f2d2d82affb53f9685885f1ea98623`\n- Android APK（arm64-v8a）SHA-256：`52d107ab53ae52ffca6eb2a2aee23a558f5742b01e1decc83fc02f11d42d4dc2`\n- Android APK（x86_64）SHA-256：`ed9c1e1680ac667d147549483fdec2e55fd02eb5d0f4b20df866099cb714e8fa`\n- iOS IPA SHA-256：`55df5768ea16644351c9c8675281ace4f98652690763aa8ee92df3b9e7dcc6cf`\n\n<details>\n<summary>English</summary>\n\n## Updates\n\n- Added native proxy, connection, rule, and log views modeled on Zashboard, along with proxy group icon management.\n- Expanded and refined appearance settings with floating navigation, navigation bar effects, and tab transitions.\n- Added router-hosted configuration backup and restore.\n- Improved appearance and panel settings during onboarding.\n- Improved dashboard refresh and chart performance.\n- Improved cache cleanup and reduced duplicate storage across web panels.\n- Improved APK selection for Android in-app updates.\n- Fixed known issues.\n\n## Version information\n\n- Version: 26.15\n- Platforms: Android 7.0+, iOS 18+\n- Android APK (Universal) SHA-256: `f47e5b27e59236eb9c9907fb32b0c9ee92f2d2d82affb53f9685885f1ea98623`\n- Android APK (arm64-v8a) SHA-256: `52d107ab53ae52ffca6eb2a2aee23a558f5742b01e1decc83fc02f11d42d4dc2`\n- Android APK (x86_64) SHA-256: `ed9c1e1680ac667d147549483fdec2e55fd02eb5d0f4b20df866099cb714e8fa`\n- iOS IPA SHA-256: `55df5768ea16644351c9c8675281ace4f98652690763aa8ee92df3b9e7dcc6cf`\n\n</details>\n",
-      "beta": false
     },
     {
       "name": "Reza",
@@ -504,37 +316,6 @@
         {
           "type": "photos",
           "usageDescription": "用于选择图片发布动态、回复或发送私信。"
-        }
-      ]
-    },
-    {
-      "name": "TiebaPure",
-      "bundleIdentifier": "dev.infinityf4p.tiebapure",
-      "developerName": "infinityf4p",
-      "subtitle": "原生 SwiftUI 构建的非官方贴吧 iOS 客户端，支持浏览、搜索、收藏、媒体查看与本地阅读记录。",
-      "localizedDescription": "TiebaPure（infinityf4p/TiebaPure-iOS）：原生 SwiftUI 构建的非官方贴吧 iOS 客户端，支持浏览、搜索、收藏、媒体查看与本地阅读记录。",
-      "iconURL": "https://raw.githubusercontent.com/phyasiko/ipa-source/main/icons/dev.infinityf4p.tiebapure.png?v=15117cc5",
-      "tintColor": "#3580F0",
-      "versions": [
-        {
-          "version": "1.5.1",
-          "date": "2026-12-30T22:47:47Z",
-          "downloadURL": "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.1/TiebaPure-v1.5.1-unsigned.ipa",
-          "size": 9595357,
-          "localizedDescription": "## 这次更新\n\n- 修复 iOS 27 再点「首页」不刷新的问题。在推荐或热点列表点当前标签，回到顶部并刷新。正在看首页打开的帖子或搜索结果时，第一次点击先返回列表。\n- 切到后台再回来，保留原来的内容、热点分区和滚动位置。下拉刷新、工具栏刷新和已开启的每日签到仍然可用。\n- 适配 iPhone Duo。横向展开后可同时看列表和帖子，折回外屏、转屏或放大字号时能继续阅读。搜索、作者资料、楼中楼、回复草稿和附件可随窗口切换保留。\n- 修复从楼中楼的头像或昵称开始上滑时，手指松开后偶尔误进用户主页的问题。轻点头像仍能打开主页，滚动和下拉关闭保持原来的操作。\n- 修复偶尔点完楼中楼的「完成」后，灰色遮罩还挡着帖子、无法继续操作的问题。\n- 修复从链接进入指定回复时偶尔停在主楼的问题。开始滑动后，应用会停止自动定位。\n- 回复选图后，给缩略图和移除按钮留出空间，减少键盘弹出时的遮挡。添加、移除和重新打开草稿时会保留正文。\n- 修复点击标题框边缘后文字仍然输入正文的问题。改善小屏横向编辑、进吧页大字号操作和全屏图片居中。修复连续开合后工具栏按钮消失、返回网页后无法再次打开链接，以及恢复阅读位置的提示过早消失等问题。扩大「回到顶部」按钮，把提示放在回复栏上方，避免盖住楼层作者。\n- 把语音播放和视频切换声音时可能耗时的操作移出主线程，减少卡顿。关闭播放器、切到后台或断开耳机后，未完成的加载不会重新启动播放。修复发帖提示关闭时重复更新界面的问题。\n\n## 安装与校验\n\n适用于 iOS 16.4 及以上系统。下载 **TiebaPure-v1.5.1-unsigned.ipa** 后需自行签名。构建号 65，使用 Xcode 27.3 构建。Duo 相关验证使用苹果模拟器。\n\nSHA-256 为 `ca69f34776ec9bc5110f380193f1cce1f1376597913cc57b756188c25737e6d4`。\n\n[版本说明和测试范围](https://github.com/infinityf4p/TiebaPure-iOS/blob/v1.5.1/docs/release-1.5.1.md) · [全部代码变更](https://github.com/infinityf4p/TiebaPure-iOS/compare/v1.5.0...v1.5.1)\n",
-          "minOSVersion": "16.4"
-        }
-      ],
-      "version": "1.5.1",
-      "versionDate": "2026-12-30T22:47:47Z",
-      "size": 9595357,
-      "downloadURL": "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.1/TiebaPure-v1.5.1-unsigned.ipa",
-      "versionDescription": "## 这次更新\n\n- 修复 iOS 27 再点「首页」不刷新的问题。在推荐或热点列表点当前标签，回到顶部并刷新。正在看首页打开的帖子或搜索结果时，第一次点击先返回列表。\n- 切到后台再回来，保留原来的内容、热点分区和滚动位置。下拉刷新、工具栏刷新和已开启的每日签到仍然可用。\n- 适配 iPhone Duo。横向展开后可同时看列表和帖子，折回外屏、转屏或放大字号时能继续阅读。搜索、作者资料、楼中楼、回复草稿和附件可随窗口切换保留。\n- 修复从楼中楼的头像或昵称开始上滑时，手指松开后偶尔误进用户主页的问题。轻点头像仍能打开主页，滚动和下拉关闭保持原来的操作。\n- 修复偶尔点完楼中楼的「完成」后，灰色遮罩还挡着帖子、无法继续操作的问题。\n- 修复从链接进入指定回复时偶尔停在主楼的问题。开始滑动后，应用会停止自动定位。\n- 回复选图后，给缩略图和移除按钮留出空间，减少键盘弹出时的遮挡。添加、移除和重新打开草稿时会保留正文。\n- 修复点击标题框边缘后文字仍然输入正文的问题。改善小屏横向编辑、进吧页大字号操作和全屏图片居中。修复连续开合后工具栏按钮消失、返回网页后无法再次打开链接，以及恢复阅读位置的提示过早消失等问题。扩大「回到顶部」按钮，把提示放在回复栏上方，避免盖住楼层作者。\n- 把语音播放和视频切换声音时可能耗时的操作移出主线程，减少卡顿。关闭播放器、切到后台或断开耳机后，未完成的加载不会重新启动播放。修复发帖提示关闭时重复更新界面的问题。\n\n## 安装与校验\n\n适用于 iOS 16.4 及以上系统。下载 **TiebaPure-v1.5.1-unsigned.ipa** 后需自行签名。构建号 65，使用 Xcode 27.3 构建。Duo 相关验证使用苹果模拟器。\n\nSHA-256 为 `ca69f34776ec9bc5110f380193f1cce1f1376597913cc57b756188c25737e6d4`。\n\n[版本说明和测试范围](https://github.com/infinityf4p/TiebaPure-iOS/blob/v1.5.1/docs/release-1.5.1.md) · [全部代码变更](https://github.com/infinityf4p/TiebaPure-iOS/compare/v1.5.0...v1.5.1)\n",
-      "beta": false,
-      "permissions": [
-        {
-          "type": "photos",
-          "usageDescription": "用于将您选择的贴吧原图保存到系统照片。"
         }
       ]
     },

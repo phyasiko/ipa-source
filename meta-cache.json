@@ -17,14 +17,6 @@
       ],
       "version": "3.0.0"
     },
-    "https://github.com/CanMoqiu/Proxly/releases/download/v26.15.0/Proxly-iOS-26.15.ipa": {
-      "bundle_id": "top.canmoqiu.proxly",
-      "icon": "top.canmoqiu.proxly.png",
-      "min_os": "18.0",
-      "name": "Proxly",
-      "permissions": [],
-      "version": "26.15.0"
-    },
     "https://github.com/Kianuni/Erosion-CN/releases/download/v1.0.19/Erosion_v1.0.19_Bilingual.ipa": {
       "build": "44",
       "bundle_id": "com.jbdotparty.Erosion",
@@ -46,14 +38,6 @@
         }
       ],
       "version": "1.4.0"
-    },
-    "https://github.com/POf-L/Fanqie-novel-Downloader/releases/download/unsigned-v2026.12.31-911-r989/FanqieNovelDownloader-2026.12.31-911-Fanqie.Novel.Downloader.ipa": {
-      "bundle_id": "com.pofl.fanqienoveldownloader",
-      "icon": "com.pofl.fanqienoveldownloader.png",
-      "min_os": "14.0",
-      "name": "Fanqie Novel Downloader",
-      "permissions": [],
-      "version": "2026.12.31"
     },
     "https://github.com/RegramDev/Regram-ios/releases/download/v13.5-b34676/Reza-13.5-b34676.ipa": {
       "bundle_id": "app.swiftgram.ios",
@@ -125,48 +109,6 @@
       ],
       "version": "2.2.2"
     },
-    "https://github.com/ccch1mneyyy/dsh-Go/releases/download/v2.3.0/dsh-go-2.3.0-ios-unsigned.ipa": {
-      "build": "1",
-      "bundle_id": "io.github.ccch1mneyyy.dshgo",
-      "icon": "io.github.ccch1mneyyy.dshgo.png",
-      "min_os": "15.0",
-      "name": "DSH Go",
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "Takes photos to send to DSH as attachments."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "Used for voice input."
-        },
-        {
-          "type": "location",
-          "usageDescription": "Reads your location for requests you approve. If you enable background location protection, location updates support active on-device tasks; the protection feature does not store or send coordinates."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Looks up or adds contacts when you approve a request from the on-device engine."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "Picks images to send to DSH as attachments."
-        },
-        {
-          "type": "reminders",
-          "usageDescription": "Reads or changes reminders when you approve a request from the on-device engine."
-        },
-        {
-          "type": "speech-recognition",
-          "usageDescription": "Turns voice input into text. Where the phone can't do it by itself, the audio goes to Apple's speech service."
-        },
-        {
-          "type": "calendars",
-          "usageDescription": "Opens the calendar editor when you approve adding an event."
-        }
-      ],
-      "version": "2.3.0"
-    },
     "https://github.com/hseons/WQManager/releases/download/v0.7.3/WQManager-0.7.3.ipa": {
       "build": "13",
       "bundle_id": "mumu.pduola.WQManager",
@@ -211,80 +153,6 @@
       ],
       "version": "1.2.4"
     },
-    "https://github.com/infinityf4p/TiebaPure-iOS/releases/download/v1.5.1/TiebaPure-v1.5.1-unsigned.ipa": {
-      "bundle_id": "dev.infinityf4p.tiebapure",
-      "icon": "dev.infinityf4p.tiebapure.png",
-      "min_os": "16.4",
-      "name": "TiebaPure",
-      "permissions": [
-        {
-          "type": "photos",
-          "usageDescription": "用于将您选择的贴吧原图保存到系统照片。"
-        }
-      ],
-      "version": "1.5.1"
-    },
-    "https://github.com/mengangs/Ouro/releases/download/v0.4.6/OuroApp.ipa": {
-      "bundle_id": "app.ouro.host",
-      "icon": "app.ouro.host.png",
-      "min_os": "17.0",
-      "name": "Ouro",
-      "permissions": [
-        {
-          "type": "camera",
-          "usageDescription": "Apps inside Ouro may request camera access for scanning, photos, or video calls."
-        },
-        {
-          "type": "microphone",
-          "usageDescription": "Apps inside Ouro may request microphone access for voice input, recording, or calls."
-        },
-        {
-          "type": "location",
-          "usageDescription": "Apps inside Ouro may request your location while in use."
-        },
-        {
-          "type": "contacts",
-          "usageDescription": "Apps inside Ouro may request access to your contacts."
-        },
-        {
-          "type": "photos",
-          "usageDescription": "Ouro and its apps may request photo library access to pick icons, images, or media."
-        },
-        {
-          "type": "reminders",
-          "usageDescription": "Apps inside Ouro may request access to Reminders."
-        },
-        {
-          "type": "music",
-          "usageDescription": "Apps inside Ouro may request access to your media library."
-        },
-        {
-          "type": "speech-recognition",
-          "usageDescription": "Apps inside Ouro may request speech recognition access."
-        },
-        {
-          "type": "bluetooth",
-          "usageDescription": "Apps inside Ouro may use Bluetooth to connect to accessories or peripherals."
-        },
-        {
-          "type": "calendars",
-          "usageDescription": "Apps inside Ouro may read or create calendar events."
-        },
-        {
-          "type": "faceid",
-          "usageDescription": "Apps inside Ouro may use Face ID for sign-in or unlocking."
-        },
-        {
-          "type": "motion",
-          "usageDescription": "Apps inside Ouro may request motion and fitness data."
-        },
-        {
-          "type": "background-fetch",
-          "usageDescription": "后台获取内容"
-        }
-      ],
-      "version": "0.4.6"
-    },
     "https://github.com/sinspired/CloudflareBestIP/releases/download/v2.5.6/CloudflareBestIP-ios-device-unsigned.ipa": {
       "bundle_id": "com.sinspired.cloudflarebestip",
       "icon": "com.sinspired.cloudflarebestip.png",
@@ -304,19 +172,14 @@
   },
   "icons": [
     "app.asxw.s001.ios.png",
-    "app.ouro.host.png",
     "app.swiftgram.ios.png",
     "cn.naivetomcat.hotcards.png",
     "com.example.piliplus.png",
     "com.huami.facet.png",
     "com.huami.gestultx.png",
     "com.jbdotparty.Erosion.png",
-    "com.pofl.fanqienoveldownloader.png",
     "com.sinspired.cloudflarebestip.png",
     "com.sociart.fpsync.png",
-    "dev.infinityf4p.tiebapure.png",
-    "io.github.ccch1mneyyy.dshgo.png",
-    "mumu.pduola.WQManager.png",
-    "top.canmoqiu.proxly.png"
+    "mumu.pduola.WQManager.png"
   ]
 }
